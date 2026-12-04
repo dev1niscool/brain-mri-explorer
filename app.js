@@ -5,7 +5,7 @@ const VIEW_IDS = ['brain2print','slices','volume','print','statistics','ai-inter
 const resolveView = view => VIEW_IDS.includes(view) ? view : 'brain2print';
 let activeView='brain2print', manifest, manifestError;
 let sliceStudio, sliceStudioPromise, printStudio, printStudioPromise, statistics, statisticsPromise, volumeStudio, volumeStudioPromise;
-let imageReviewPromise;
+let imageReviewPromise, brainVolumePromise;
 let brain2printStarted=false, brain2printExtras, brain2printExtrasPromise;
 
 function revealActiveTab() {
@@ -69,6 +69,16 @@ async function navigate(view) {
       });
   }
 
+  if(view==='ai-interpretation'&&!brainVolumePromise) {
+    brainVolumePromise=import('./brain-volume-chart.js?v=1')
+      .then(({initializeBrainVolumeChart})=>initializeBrainVolumeChart($('#brain-volume-comparison')))
+      .catch(error=>{
+        console.error('Brain volume graph could not load',error);
+        $('#brain-volume-comparison [data-volume-plot]').textContent='The graph could not load. The volume estimates are shown above.';
+        brainVolumePromise=null;
+      });
+  }
+
   statistics?.setActive(view==='statistics');
   if(view==='statistics'&&!statisticsPromise) {
     statisticsPromise=import('./statistics.js?v='+ASSET_VERSION).then(({Statistics})=>{
@@ -124,17 +134,37 @@ function focusHeading(view) {
   heading.focus({preventScroll:true});
 }
 
-function jumpToViewer() {
-  const target=$('#interactive-brain');
+function jumpToSection(selector) {
+  const target=$(selector);
   target.focus({preventScroll:true});
   target.scrollIntoView({block:'start'});
 }
 
+async function openBrainVolumeSection() {
+  const heading='#brain-volume-heading';
+  jumpToSection(heading);
+  const interaction=new AbortController();
+  for (const type of ['pointerdown','wheel','keydown','touchstart']) {
+    window.addEventListener(type,()=>interaction.abort(),{once:true,passive:true,signal:interaction.signal});
+  }
+  const loaded=document.readyState==='complete' ? Promise.resolve() :
+    new Promise(resolve=>window.addEventListener('load',resolve,{once:true}));
+  // Native fragment navigation and scroll restoration can precede the AI panels' layout.
+  try {
+    await Promise.all([loaded,imageReviewPromise,brainVolumePromise,document.fonts.ready]);
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    if(location.hash==='#brain-volume-comparison'&&!interaction.signal.aborted)jumpToSection(heading);
+  } finally {
+    interaction.abort();
+  }
+}
+
 function readRoute(moveFocus=false) {
   const fragment=location.hash.slice(1);
-  const view=resolveView(fragment);
+  const view=fragment==='brain-volume-comparison' ? 'ai-interpretation' : resolveView(fragment);
   navigate(view);
-  if (fragment==='interactive-brain') jumpToViewer();
+  if (fragment==='interactive-brain') jumpToSection('#interactive-brain');
+  else if (fragment==='brain-volume-comparison') openBrainVolumeSection();
   else if (moveFocus && VIEW_IDS.includes(fragment)) focusHeading(view);
 }
 
