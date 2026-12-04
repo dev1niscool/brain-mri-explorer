@@ -28,6 +28,7 @@
       return;
     }
     if (html.dataset.welcome === 'leaving') return;
+    if (!document.querySelector('main') && document.readyState === 'loading') return;
     html.dataset.welcome = 'leaving';
     screen.addEventListener('transitionend', done, { once: true });
     finishTimer = setTimeout(done, 220);
@@ -76,7 +77,7 @@
       // its load listener active without continuing to poll a background tab.
       if (!status.hidden) document.querySelector('#welcome-frame-link').hidden = false;
     }, 8000);
-    if (location.hash && location.hash !== '#brain2print') handOff();
+    if (performance.now() >= deadline || (location.hash && location.hash !== '#brain2print')) handOff();
     checkFrame();
   }
 

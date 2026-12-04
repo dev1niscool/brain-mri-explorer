@@ -28,8 +28,8 @@
       "bytes": 6498
     },
     "app.css": {
-      "sha256": "0a002d539e950c1f8e78c76039a4ac6e3f812974aabb9030b698b1e80785c5a4",
-      "bytes": 4089
+      "sha256": "04bd14b9120302ba35245b6df86a20231aa579e3962aa7604553c72430adc13e",
+      "bytes": 1453
     },
     "brainchop-parameters.js": {
       "sha256": "5da165e1de384e53c378a522b30c06ab192a57118736388763baedf4356d5ac5",
@@ -44,24 +44,24 @@
       "bytes": 7968
     },
     "context.css": {
-      "sha256": "0f6811a8736d5919677cc2d1e8d642fcf340a176215a925ead2d715e4660674f",
-      "bytes": 3769
+      "sha256": "c18de24886126a89e6b9c544b1412ed5f48497227678026e38b18542197ea38e",
+      "bytes": 755
     },
     "context.html": {
-      "sha256": "56277fd6900472eeb4596aacbe6a4a650ec71e2860819d0c63123fc6011fe09c",
-      "bytes": 4230
+      "sha256": "daf4372f6c349384fa0f825043c684b03c73e27e34c14c2b780779d0baf290b5",
+      "bytes": 4286
     },
     "context.js": {
-      "sha256": "2a4ff06bac6f869bc60a816aa95cc8625bab655c527f19e6cc31399e8985b1d5",
-      "bytes": 8138
+      "sha256": "1ca96d9b7c0a08f1dd43d7b65304351fd58fa4fd48d34a2c12c8f4656da44b24",
+      "bytes": 8144
     },
     "index.html": {
-      "sha256": "4698df911aca517f92d26d61672f2e15e233d4fe62786eec8fc2fed95a6b0cc9",
-      "bytes": 3505
+      "sha256": "f8265523c21e363b7d4547d45a666c05685dea6a9d00c6fa0dbd45043656329a",
+      "bytes": 3561
     },
     "main.js": {
-      "sha256": "3d7d08cbe6b9119451b7af705b04362d28d30e23a46f5d0cbc750dc4eb8064ea",
-      "bytes": 15215
+      "sha256": "884db007971d825dafe95e468629ea44eac23de5ce7eec0c603ed42c22fa4961",
+      "bytes": 15223
     },
     "package-lock.json": {
       "sha256": "f87ce649ecc3c70d7e10a054dac4362fa0c28e468d6005313ebed1c948e3b342",
@@ -286,6 +286,10 @@
     "public/models/model5_gw_ae/model.json": {
       "sha256": "7aabd59933bd3528f120107165f5dd577c5b749cf91fc2f949987d7bc620ce59",
       "bytes": 9356
+    },
+    "public/viewer-gallery-v1.css": {
+      "sha256": "644aa6264e5631d8dc04bfe3a4f9dd94479de5b26de599d462101292cad67842",
+      "bytes": 4934
     },
     "surface-niivue.js": {
       "sha256": "3b8e9191d76d69346fda2de6364d1825a952e33d3d64b23ca15647aefe93137e",

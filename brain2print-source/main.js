@@ -179,7 +179,7 @@ async function makeMesh() {
 }
 
 async function main() {
-  nv=new BrainSurfaceNiivue({backColor:[.045,.08,.13,1],show3Dcrosshair:false,isOrientCube:true,isRadiologicalConvention:true,sagittalNoseLeft:true,isSliceMM:true,meshThicknessOn2D:0,multiplanarLayout:2,crosshairColor:[.6,.8,.75,.8],dragAndDropEnabled:false,onLocationChange:data=>{const value=data?.values?.[1]?.value;const label=tissueColors.labels[Math.round(value)];if(label)$('picked-label').textContent='Predicted label: '+label.replaceAll('-',' ');}});
+  nv=new BrainSurfaceNiivue({backColor:[17/255,23/255,20/255,1],show3Dcrosshair:false,isOrientCube:true,isRadiologicalConvention:true,sagittalNoseLeft:true,isSliceMM:true,meshThicknessOn2D:0,multiplanarLayout:2,crosshairColor:[.6,.8,.75,.8],dragAndDropEnabled:false,onLocationChange:data=>{const value=data?.values?.[1]?.value;const label=tissueColors.labels[Math.round(value)];if(label)$('picked-label').textContent='Predicted label: '+label.replaceAll('-',' ');}});
   await nv.attachToCanvas($('brain2print-canvas'));
   nv.opts.dragMode=nv.dragModes.pan; nv.opts.multiplanarForceRender=true; nv.opts.yoke3Dto2DZoom=false; nv.opts.crosshairGap=9; nv.volScaleMultiplier=1.65;
   $('run').onclick=run; $('mesh').onclick=makeMesh;

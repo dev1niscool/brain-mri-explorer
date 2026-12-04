@@ -1,74 +1,55 @@
-/** A short printer vignette using the actual captured-head preview. */
+/** Play the existing printer vignette on request, after its preview is ready. */
 export class PrintIntro {
   constructor(stage) {
     this.stage = stage;
     this.overlay = stage.querySelector('#print-intro');
     this.content = stage.querySelector('#print-content');
     this.image = stage.querySelector('#printer-head-preview');
-    this.welcome = document.querySelector('#welcome-screen');
+    this.trigger = stage.querySelector('.print-animation-trigger');
     this.motion = matchMedia('(prefers-reduced-motion: reduce)');
-    this.active = false;
-    this.pending = false;
-    this.ready = false;
-    this.playing = false;
-    this.entry = 0;
-    this.timer = null;
-    document.addEventListener('keydown', event => {
-      if (this.playing && event.key === 'Escape') { event.preventDefault(); this.finish(); }
+    this.trigger.addEventListener('click', () => {
+      if (this.overlay.hidden) this.play();
+      else this.finish();
     });
-    this.motion.addEventListener('change', () => { if (this.motion.matches) this.finish(); });
-    if (this.welcome) {
-      // Mutation observers run after welcome.js restores the page's focus and inert state.
-      this.welcomeObserver = new MutationObserver(() => this.tryStart());
-      this.welcomeObserver.observe(this.welcome, {attributes: true, attributeFilter: ['hidden']});
-    }
+    this.motion.addEventListener('change', () => {
+      if (this.motion.matches) this.finish();
+    });
+    document.addEventListener('keydown', event => {
+      if (!this.overlay.hidden && event.key === 'Escape') {
+        event.preventDefault();
+        this.finish();
+      }
+    });
   }
 
   setActive(active) {
-    if (this.active === active) return;
-    this.entry++;
-    this.active = active;
-    this.finish();
-    this.pending = active;
-    this.tryStart();
+    if (!active) this.finish();
   }
 
   async setPreview(url) {
     this.image.src = url;
     try {
       await this.image.decode();
-      this.ready = true;
-      this.tryStart();
+      this.trigger.disabled = false;
     } catch {
-      // A missing preview must never hide the downloadable models.
-      this.ready = false;
-      this.finish();
+      this.trigger.hidden = true;
     }
   }
 
-  tryStart() {
-    if (!this.active || !this.pending || this.playing || !this.ready || (this.welcome && !this.welcome.hidden)) return;
-    this.pending = false;
-    if (this.motion.matches) return;
-    this.playing = true;
-    const entry = this.entry;
+  play() {
+    if (this.motion.matches || this.trigger.disabled) return;
+    this.trigger.textContent = 'End animation';
     this.content.inert = true;
     this.overlay.hidden = false;
     this.stage.classList.add('is-printing');
-    this.stage.setAttribute('aria-busy', 'true');
-    this.timer = setTimeout(() => { if (entry === this.entry) this.finish(); }, 1300);
+    this.timer = setTimeout(() => this.finish(), 1300);
   }
 
   finish() {
     clearTimeout(this.timer);
-    this.timer = null;
-    this.pending = false;
-    const restoreFocus = this.overlay.contains(document.activeElement);
-    this.playing = false;
     this.stage.classList.remove('is-printing');
-    this.stage.removeAttribute('aria-busy');
     this.overlay.hidden = true;
     this.content.inert = false;
-    if (restoreFocus) document.querySelector('.tab.active')?.focus({preventScroll: true});
+    this.trigger.textContent = 'Play printer animation';
   }
 }

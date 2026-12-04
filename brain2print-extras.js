@@ -59,14 +59,13 @@ export class Brain2PrintExtras {
   ensureContext() {
     if (this.started || !this.active) return;
     this.started = true; this.retry.hidden = true;
-    const url = new URL(this.frame.dataset.src, document.baseURI); url.searchParams.set('v', this.version);
     this.status.textContent = 'Loading the brain inside its MRI…'; this.status.hidden = false;
     clearTimeout(this.loadTimer);
     this.loadTimer = setTimeout(() => {
       this.status.hidden = false; this.status.textContent = 'The MRI cutaway is taking longer than expected. You can keep waiting or try again.';
       this.retry.hidden = false;
     }, 45000);
-    this.frame.hidden = false; this.frame.src = url.href;
+    this.frame.hidden = false; this.frame.src = this.frame.dataset.src;
   }
 
   updateScale() {

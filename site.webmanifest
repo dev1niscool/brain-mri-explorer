@@ -7,8 +7,8 @@
   "start_url": "./#brain2print",
   "scope": "./",
   "display": "standalone",
-  "theme_color": "#0d1522",
-  "background_color": "#0d1522",
+  "theme_color": "#eeeae0",
+  "background_color": "#eeeae0",
   "icons": [
     {
       "src": "./public/images/icon-192.png",
