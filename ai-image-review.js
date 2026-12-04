@@ -1,4 +1,5 @@
 const assetDirectory = new URL('./public/images/ai-review/', import.meta.url);
+const assetVersion = new URL(import.meta.url).search;
 
 const cases = [
   {
@@ -38,8 +39,8 @@ const cases = [
     tab: 'Right sinus',
     title: 'One small spot in the right maxillary sinus',
     images: ['right-sinus-axial', 'right-sinus-coronal'],
-    guide: 'The arrows point to the edge of the same smooth, roughly 8 mm spot in the air space under the right cheek. The axial view cuts across it. The coronal view shows it along the sinus floor. Black masking below that floor hides surrounding tissue. Switch off Landmarks to see the underlying spot.',
-    comparison: 'A separate review of the MRI noticed the spot. MedGemma 2 described the sinuses as clear. The radiologist reported the sinuses within normal limits. A small mucus-retention cyst or polyp is one possible explanation, and remains unconfirmed.',
+    guide: 'The gold circles mark the same roughly 8 mm spot in the air space under the right cheek. Patient right is on the left of both images. In the coronal view, the spot sits along the sinus floor. Switch off Landmarks to see it without the circles.',
+    comparison: 'A separate review of these two MRI views flagged the spot. MedGemma 2 described the sinuses as clear, and the radiologist reported them within normal limits. A small mucus-retention cyst or polyp could have this appearance. That interpretation remains unconfirmed.',
   },
 ];
 
@@ -81,9 +82,7 @@ function calloutsFor(image) {
       next = point.labelY;
     }
   }
-  return positioned.map(point => point.arrowFrom
-    ? { ...point, labelX: point.arrowFrom[0], labelY: point.arrowFrom[1] }
-    : point);
+  return positioned;
 }
 
 function scanFigure(image, numbers) {
@@ -96,7 +95,9 @@ function scanFigure(image, numbers) {
   const frame = element('div', 'air-scan-frame');
   frame.style.setProperty('--air-ratio', image.width / image.height);
   const img = element('img');
-  img.src = new URL(image.file, assetDirectory).href;
+  const asset = new URL(image.file, assetDirectory);
+  asset.search = assetVersion;
+  img.src = asset.href;
   img.alt = image.alt;
   img.width = image.width;
   img.height = image.height;
@@ -108,17 +109,16 @@ function scanFigure(image, numbers) {
   const lines = svgElement('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' });
   marks.append(lines);
   for (const mark of calloutsFor(image)) {
-    const line = svgElement('line', { x1: mark.labelX * 100, y1: mark.labelY * 100, x2: mark.x * 100, y2: mark.y * 100, 'vector-effect': 'non-scaling-stroke' });
-    if (mark.arrowFrom) {
-      const arrowId = 'air-arrow-' + image.file.split('.')[0] + '-' + mark.id;
-      const defs = svgElement('defs', {});
-      const head = svgElement('marker', { id: arrowId, viewBox: '0 0 10 8', refX: 10, refY: 4, markerWidth: 4, markerHeight: 3.4, markerUnits: 'userSpaceOnUse', orient: 'auto' });
-      head.append(svgElement('path', { d: 'M0 0 L10 4 L0 8 Z', fill: '#ffe091' }));
-      defs.append(head);
-      lines.append(defs);
-      line.setAttribute('marker-end', 'url(#' + arrowId + ')');
-      line.classList.add('air-focus-arrow');
+    if (mark.ring) {
+      const ring = svgElement('ellipse', {
+        cx: mark.x * 100, cy: mark.y * 100, rx: mark.ring.rx * 100, ry: mark.ring.ry * 100,
+        class: 'air-focus-ring', 'vector-effect': 'non-scaling-stroke',
+      });
+      ring.dataset.landmark = mark.id;
+      lines.append(ring);
+      continue;
     }
+    const line = svgElement('line', { x1: mark.labelX * 100, y1: mark.labelY * 100, x2: mark.x * 100, y2: mark.y * 100, 'vector-effect': 'non-scaling-stroke' });
     line.dataset.landmark = mark.id;
     lines.append(line);
     const target = element('i', 'air-target');
@@ -129,8 +129,7 @@ function scanFigure(image, numbers) {
     number.dataset.landmark = mark.id;
     number.style.left = (mark.labelX * 100) + '%';
     number.style.top = (mark.labelY * 100) + '%';
-    if (!mark.arrowFrom) marks.append(target);
-    marks.append(number);
+    marks.append(target, number);
   }
   frame.append(marks);
   stage.append(frame);
@@ -181,7 +180,7 @@ function render(root, images) {
     figures.classList.toggle('air-pair', item.images.length > 1);
     const unique = new Map();
     for (const key of item.images) {
-      for (const mark of images[key].landmarks) unique.set(mark.id, mark.label);
+      for (const mark of images[key].landmarks) unique.set(mark.id, mark);
     }
     const numbers = new Map([...unique.keys()].map((id, i) => [id, i + 1]));
     for (const key of item.images) figures.append(scanFigure(images[key], numbers));
@@ -198,11 +197,15 @@ function render(root, images) {
         mark.classList.toggle('air-muted-mark', selected !== null && mark.dataset.landmark !== selected);
       }
     }
-    for (const [id, label] of unique) {
+    for (const [id, mark] of unique) {
+      if (mark.ring) {
+        legend.append(element('span', 'air-ring-legend', mark.label));
+        continue;
+      }
       const button = element('button', 'air-legend-item');
       button.type = 'button';
       button.setAttribute('aria-pressed', 'false');
-      button.append(element('span', 'air-key', String(numbers.get(id))), document.createTextNode(label));
+      button.append(element('span', 'air-key', String(numbers.get(id))), document.createTextNode(mark.label));
       button.addEventListener('click', () => highlight(id));
       legendButtons.set(id, button);
       legend.append(button);
@@ -261,7 +264,9 @@ export async function initializeImageReview(root) {
   root.setAttribute('aria-busy', 'true');
   root.replaceChildren(element('p', 'air-loading', 'Loading MRI images…'));
   try {
-    const response = await fetch(new URL('images.json?v=2', assetDirectory));
+    const index = new URL('images.json', assetDirectory);
+    index.search = assetVersion;
+    const response = await fetch(index);
     if (!response.ok) throw new Error('Image index unavailable');
     const images = await response.json();
     render(root, images);

@@ -26,13 +26,66 @@
   <meta name="twitter:image" content="https://dev1niscool.github.io/brain-mri-explorer/public/images/inside-devin-social-v1.png">
   <meta name="twitter:image:alt" content="A pink 8-bit cartoon brain with pixel stars on a dark blue background.">
   <title>Inside Devin</title>
+  <!-- Keep the first welcome frame independent of the interactive views and their styles. -->
+  <style>
+    html { background: #0d1625; color-scheme: dark; }
+    .welcome-symbols { position: absolute; pointer-events: none; }
+    #welcome-screen { display: none; }
+    html[data-welcome] #welcome-screen {
+      position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center;
+      color: #e4edf7; background: radial-gradient(ellipse at 64% 55%, #182d3d, #0d1625 70%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      opacity: 1; transition: opacity 180ms ease-out;
+    }
+    html[data-welcome="leaving"] #welcome-screen { opacity: 0; pointer-events: none; }
+    .welcome-content { padding: 20px; text-align: center; }
+    .welcome-brain { width: 108px; height: 108px; display: block; margin: 0 auto 24px; filter: drop-shadow(0 8px 18px #070d1d80); }
+    #welcome-title { color: #e4edf7; font-size: clamp(32px, 4.4vw, 55px); line-height: 1.15; font-weight: 450; letter-spacing: -.04em; margin: 0; }
+    #welcome-title span { color: #b2d9ca; }
+    #welcome-skip { margin: 24px 0 0; padding: 10px 16px; min-height: 44px; font: inherit; font-size: 14px; color: #cfdfeb; background: transparent; border: 1px solid #657788; border-radius: 99px; cursor: pointer; }
+    #welcome-skip:focus-visible { outline: 2px solid #a7dac8; outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { html[data-welcome] #welcome-screen { display: none; transition: none; } }
+  </style>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const navigation = performance.getEntriesByType('navigation')[0];
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || (navigation && navigation.type !== 'navigate')) return;
+      root.dataset.welcome = 'opening';
+      const watch = new AbortController();
+      const options = { signal: watch.signal };
+      function dismiss() {
+        root.removeAttribute('data-welcome');
+        watch.abort();
+        if (document.activeElement?.closest('#welcome-screen')) document.querySelector('.tab.active')?.focus({ preventScroll: true });
+      }
+      // Accept skip even before the external controller arrives over a slow connection.
+      document.addEventListener('click', e => { if (e.target.closest('#welcome-skip')) dismiss(); }, options);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') dismiss(); }, options);
+      window.addEventListener('pagehide', dismiss, options);
+      setTimeout(dismiss, 1600);
+    })();
+  </script>
   <link rel="canonical" href="https://dev1niscool.github.io/brain-mri-explorer/">
   <link rel="manifest" href="./site.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="./public/images/apple-touch-icon.png">
   <link rel="icon" href="./public/images/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="./public/images/favicon-16.png" type="image/png" sizes="16x16">
   <link rel="icon" href="./favicon.svg?v=protected-nifti-1" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=protected-nifti-1">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}</script>
+</head>
+<body>
+  <svg class="welcome-symbols" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true"><symbol id="welcome-brain" viewBox="0 0 24 24"><path d="M5 3H10V2H14V3H19V5H21V8H22V15H20V18H17V20H13V19H11V20H7V18H4V15H2V8H3V5H5Z" fill="#C87595"/><path d="M6 4H10V3H14V4H18V6H20V9H21V14H19V17H16V19H13V17H11V19H8V17H5V14H3V9H4V6H6Z" fill="#EDB2C7"/><path d="M6 5H10V6H7V9H5V8H6ZM14 4H17V6H14ZM4 10H6V12H4ZM7 13H10V14H8V16H7ZM15 9H18V10H16V12H15ZM17 14H19V15H17V17H15V16H17Z" fill="#F9DCE6"/><path d="M11 4H12V7H11V10H13V13H12V17H11V13H10V10H9V9H10V7H11ZM7 8H8V11H6V10H7ZM15 6H17V7H15V9H14V7H15ZM17 11H20V12H18V14H17ZM5 13H7V14H5Z" fill="#B96E8C"/></symbol></svg>
+  <section id="welcome-screen" aria-labelledby="welcome-title">
+    <div class="welcome-content">
+      <svg class="welcome-brain" viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges"><use href="#welcome-brain"/></svg>
+      <h1 id="welcome-title">Welcome to<br><span>Devin’s Brain.</span></h1>
+      <button type="button" id="welcome-skip">Skip intro</button>
+    </div>
+  </section>
+  <script src="./welcome.js?v=welcome-2" async></script>
+
+  <link rel="stylesheet" href="./style.css?v=welcome-2">
   <link rel="stylesheet" href="./print-intro.css?v=protected-nifti-1">
   <link rel="stylesheet" href="./brain2print.css?v=protected-nifti-1">
   <link rel="stylesheet" href="./nifti-downloads.css?v=protected-nifti-1">
@@ -40,15 +93,7 @@
   <link rel="stylesheet" href="./statistics.css?v=protected-nifti-1">
   <link rel="stylesheet" href="./volume.css?v=protected-nifti-1">
   <link rel="stylesheet" href="./ai-interpretation.css?v=1">
-  <link rel="stylesheet" href="./ai-image-review.css?v=2">
-  <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}</script>
-</head>
-<body>
-  <div id="welcome-screen" class="welcome-screen" hidden tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
-    <div class="welcome-particles" aria-hidden="true"><span style="--i:0;--x:12%;--y:18%;--delay:0.00s;--size:30px"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" shape-rendering="crispEdges"><path d="M5 3H10V2H14V3H19V5H21V8H22V15H20V18H17V20H13V19H11V20H7V18H4V15H2V8H3V5H5Z" fill="#C87595"/><path d="M6 4H10V3H14V4H18V6H20V9H21V14H19V17H16V19H13V17H11V19H8V17H5V14H3V9H4V6H6Z" fill="#EDB2C7"/><path d="M6 5H10V6H7V9H5V8H6ZM14 4H17V6H14ZM4 10H6V12H4ZM7 13H10V14H8V16H7ZM15 9H18V10H16V12H15ZM17 14H19V15H17V17H15V16H17Z" fill="#F9DCE6"/><path d="M11 4H12V7H11V10H13V13H12V17H11V13H10V10H9V9H10V7H11ZM7 8H8V11H6V10H7ZM15 6H17V7H15V9H14V7H15ZM17 11H20V12H18V14H17ZM5 13H7V14H5Z" fill="#B96E8C"/></svg></span><span style="--i:1;--x:27%;--y:73%;--delay:-0.31s;--size:15px">✦</span><span style="--i:2;--x:79%;--y:16%;--delay:-0.62s;--size:20px">✦</span><span style="--i:3;--x:86%;--y:70%;--delay:-0.93s;--size:36px"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" shape-rendering="crispEdges"><path d="M5 3H10V2H14V3H19V5H21V8H22V15H20V18H17V20H13V19H11V20H7V18H4V15H2V8H3V5H5Z" fill="#C87595"/><path d="M6 4H10V3H14V4H18V6H20V9H21V14H19V17H16V19H13V17H11V19H8V17H5V14H3V9H4V6H6Z" fill="#EDB2C7"/><path d="M6 5H10V6H7V9H5V8H6ZM14 4H17V6H14ZM4 10H6V12H4ZM7 13H10V14H8V16H7ZM15 9H18V10H16V12H15ZM17 14H19V15H17V17H15V16H17Z" fill="#F9DCE6"/><path d="M11 4H12V7H11V10H13V13H12V17H11V13H10V10H9V9H10V7H11ZM7 8H8V11H6V10H7ZM15 6H17V7H15V9H14V7H15ZM17 11H20V12H18V14H17ZM5 13H7V14H5Z" fill="#B96E8C"/></svg></span><span style="--i:4;--x:8%;--y:56%;--delay:-1.24s;--size:16px">✦</span><span style="--i:5;--x:67%;--y:83%;--delay:-1.55s;--size:16px">✦</span><span style="--i:6;--x:33%;--y:13%;--delay:-1.86s;--size:26px"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" shape-rendering="crispEdges"><path d="M5 3H10V2H14V3H19V5H21V8H22V15H20V18H17V20H13V19H11V20H7V18H4V15H2V8H3V5H5Z" fill="#C87595"/><path d="M6 4H10V3H14V4H18V6H20V9H21V14H19V17H16V19H13V17H11V19H8V17H5V14H3V9H4V6H6Z" fill="#EDB2C7"/><path d="M6 5H10V6H7V9H5V8H6ZM14 4H17V6H14ZM4 10H6V12H4ZM7 13H10V14H8V16H7ZM15 9H18V10H16V12H15ZM17 14H19V15H17V17H15V16H17Z" fill="#F9DCE6"/><path d="M11 4H12V7H11V10H13V13H12V17H11V13H10V10H9V9H10V7H11ZM7 8H8V11H6V10H7ZM15 6H17V7H15V9H14V7H15ZM17 11H20V12H18V14H17ZM5 13H7V14H5Z" fill="#B96E8C"/></svg></span><span style="--i:7;--x:92%;--y:34%;--delay:-2.17s;--size:18px">✦</span><span style="--i:8;--x:16%;--y:86%;--delay:-2.48s;--size:22px">✦</span><span style="--i:9;--x:73%;--y:41%;--delay:-2.79s;--size:22px"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" shape-rendering="crispEdges"><path d="M5 3H10V2H14V3H19V5H21V8H22V15H20V18H17V20H13V19H11V20H7V18H4V15H2V8H3V5H5Z" fill="#C87595"/><path d="M6 4H10V3H14V4H18V6H20V9H21V14H19V17H16V19H13V17H11V19H8V17H5V14H3V9H4V6H6Z" fill="#EDB2C7"/><path d="M6 5H10V6H7V9H5V8H6ZM14 4H17V6H14ZM4 10H6V12H4ZM7 13H10V14H8V16H7ZM15 9H18V10H16V12H15ZM17 14H19V15H17V17H15V16H17Z" fill="#F9DCE6"/><path d="M11 4H12V7H11V10H13V13H12V17H11V13H10V10H9V9H10V7H11ZM7 8H8V11H6V10H7ZM15 6H17V7H15V9H14V7H15ZM17 11H20V12H18V14H17ZM5 13H7V14H5Z" fill="#B96E8C"/></svg></span><span style="--i:10;--x:48%;--y:91%;--delay:-3.10s;--size:12px">✦</span><span style="--i:11;--x:57%;--y:10%;--delay:-3.41s;--size:16px">✦</span></div>
-    <div class="welcome-content"><div class="pixel-brain" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" shape-rendering="crispEdges"><path d="M5 3H10V2H14V3H19V5H21V8H22V15H20V18H17V20H13V19H11V20H7V18H4V15H2V8H3V5H5Z" fill="#C87595"/><path d="M6 4H10V3H14V4H18V6H20V9H21V14H19V17H16V19H13V17H11V19H8V17H5V14H3V9H4V6H6Z" fill="#EDB2C7"/><path d="M6 5H10V6H7V9H5V8H6ZM14 4H17V6H14ZM4 10H6V12H4ZM7 13H10V14H8V16H7ZM15 9H18V10H16V12H15ZM17 14H19V15H17V17H15V16H17Z" fill="#F9DCE6"/><path d="M11 4H12V7H11V10H13V13H12V17H11V13H10V10H9V9H10V7H11ZM7 8H8V11H6V10H7ZM15 6H17V7H15V9H14V7H15ZM17 11H20V12H18V14H17ZM5 13H7V14H5Z" fill="#B96E8C"/></svg></div><h1 id="welcome-title" class="welcome-title">Welcome to<br><span>Devin’s Brain.</span></h1><div class="welcome-progress" aria-hidden="true"><span></span></div></div>
-  </div>
-  <script src="./welcome.js?v=protected-nifti-1" defer></script>
+  <link rel="stylesheet" href="./ai-image-review.css?v=3">
 
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
@@ -137,7 +182,10 @@
       <div class="section-heading"><div><h1>Devin’s Brain.</h1></div></div>
       <div class="b2p-introduction"><p>Rotate the brain model, compare it with the MRI, and prepare a copy for 3D printing.</p></div>
       <div class="b2p-jumps" aria-label="Explore Devin’s Brain"><button class="small-button" data-b2p-jump="b2p-inside">Inside the scan <span aria-hidden="true">↓</span></button><button class="small-button" data-b2p-jump="b2p-printing">Prepare a print <span aria-hidden="true">↓</span></button></div>
-      <div class="b2p-frame-shell"><iframe id="brain2print-frame" title="Brain2Print interactive viewer with Devin’s MRI" data-src="./vendor/brain2print/index.html" allow="fullscreen" loading="lazy"></iframe></div>
+      <div class="b2p-frame-shell welcome-frame-shell">
+        <div id="welcome-frame-status" hidden role="status"><svg viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges"><use href="#welcome-brain"/></svg><span>Loading the 3D viewer…</span><a id="welcome-frame-link" href="./vendor/brain2print/index.html" hidden>Open viewer directly</a></div>
+        <noscript><style>#brain2print-frame { display: none; }</style><p>The interactive 3D viewer requires JavaScript.</p></noscript>
+        <iframe id="brain2print-frame" title="Brain2Print interactive viewer with Devin’s MRI" data-src="./vendor/brain2print/index.html" allow="fullscreen" loading="lazy"></iframe></div>
       <div class="b2p-context"><p><strong>From scan to surface.</strong> This model uses Brain2Print’s BrainChop model and ITK-Wasm mesh tools. Its 17 foreground labels estimate tissues and internal structures; they do not trace individual lobes.</p><p><strong>An experimental reconstruction.</strong> This model leaves some tissue near the top of the brain unlabeled. Use MRI + labels to inspect its estimates. The source has 5 mm slices with gaps; smoothing cannot recover missing detail.</p></div>
       <section id="b2p-inside" class="b2p-feature" aria-labelledby="b2p-inside-title">
         <div class="b2p-feature-heading"><div><span class="b2p-kicker">IN CONTEXT</span><h2 id="b2p-inside-title" tabindex="-1">The brain, inside the scan.</h2></div><p>Open the MRI volume around the saved brain surface. Both come from the same Brain2Print run and keep their shared spatial coordinates.</p></div>
@@ -229,7 +277,7 @@
         <section>
           <h2>The small sinus observation</h2>
           <p>A mucus-retention cyst is a small pocket of mucus that can form when a gland in the sinus lining becomes blocked. A polyp is a soft growth of the lining. Either can look rounded on MRI. The two views show why a cyst or polyp was considered, but they cannot establish which, if either, is present.</p>
-          <p><a id="ai-sinus-link" href="?case=right-sinus#ai-interpretation">View the two arrow-marked sinus images</a></p>
+          <p><a id="ai-sinus-link" href="?case=right-sinus#ai-interpretation">View the circled area on both sinus images</a></p>
         </section>
       </div>
 
@@ -290,7 +338,7 @@
     </form>
   </dialog>
   <div id="toast" role="status" class="toast" hidden></div>
-  <script type="module" src="./app.js?v=sinus-views-1"></script>
+  <script type="module" src="./app.js?v=sinus-context-2"></script>
   <script type="module" src="./nifti-downloads.js?v=protected-nifti-1"></script>
 </body>
 </html>
