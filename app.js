@@ -2,6 +2,10 @@ const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const ASSET_VERSION = 'mri-display-2';
 const VIEW_IDS = ['brain2print','slices','volume','print','statistics','ai-interpretation'];
+const aiSections = new Map([
+  ['brain-volume-comparison', '#brain-volume-heading'],
+  ['skull-measurements', '#skull-measurements'],
+]);
 const resolveView = view => VIEW_IDS.includes(view) ? view : 'brain2print';
 let activeView='brain2print', manifest, manifestError;
 let sliceStudio, sliceStudioPromise, printStudio, printStudioPromise, statistics, statisticsPromise, volumeStudio, volumeStudioPromise;
@@ -140,9 +144,8 @@ function jumpToSection(selector) {
   target.scrollIntoView({block:'start'});
 }
 
-async function openBrainVolumeSection() {
-  const heading='#brain-volume-heading';
-  jumpToSection(heading);
+async function openAiSection(fragment, target) {
+  jumpToSection(target);
   const interaction=new AbortController();
   for (const type of ['pointerdown','wheel','keydown','touchstart']) {
     window.addEventListener(type,()=>interaction.abort(),{once:true,passive:true,signal:interaction.signal});
@@ -153,7 +156,7 @@ async function openBrainVolumeSection() {
   try {
     await Promise.all([loaded,imageReviewPromise,brainVolumePromise,document.fonts.ready]);
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-    if(location.hash==='#brain-volume-comparison'&&!interaction.signal.aborted)jumpToSection(heading);
+    if(location.hash.slice(1)===fragment&&!interaction.signal.aborted)jumpToSection(target);
   } finally {
     interaction.abort();
   }
@@ -161,10 +164,11 @@ async function openBrainVolumeSection() {
 
 function readRoute(moveFocus=false) {
   const fragment=location.hash.slice(1);
-  const view=fragment==='brain-volume-comparison' ? 'ai-interpretation' : resolveView(fragment);
+  const target=aiSections.get(fragment);
+  const view=target ? 'ai-interpretation' : resolveView(fragment);
   navigate(view);
   if (fragment==='interactive-brain') jumpToSection('#interactive-brain');
-  else if (fragment==='brain-volume-comparison') openBrainVolumeSection();
+  else if (target) openAiSection(fragment,target);
   else if (moveFocus && VIEW_IDS.includes(fragment)) focusHeading(view);
 }
 

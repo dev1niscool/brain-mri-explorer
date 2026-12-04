@@ -208,7 +208,7 @@ main > .view {
 }
 .exhibit-viewer-heading .small-button + .small-button { margin-left: .4rem; }
 .exhibit-viewer-heading .small-button:hover { color: var(--exhibit-accent); }
-:is(#interactive-brain, #brain-volume-heading, #brain-volume-comparison) { scroll-margin-top: 4.5rem; }
+:is(#interactive-brain, #brain-volume-heading, #brain-volume-comparison, #skull-measurements) { scroll-margin-top: 4.5rem; }
 #view-brain2print .b2p-frame-shell {
   border: 1px solid var(--exhibit-well-rule);
   border-radius: 4px;
@@ -321,7 +321,7 @@ dialog#about-dialog h2, dialog.nifti-dialog h2 {
     justify-content: space-between;
   }
   .site-header .tabs .tab { font-size: .91rem; }
-  :is(#interactive-brain, #brain-volume-heading, #brain-volume-comparison) { scroll-margin-top: 6.1rem; }
+  :is(#interactive-brain, #brain-volume-heading, #brain-volume-comparison, #skull-measurements) { scroll-margin-top: 6.1rem; }
 }
 @media (max-width: 38rem) {
   .site-header .tabs {
@@ -343,7 +343,7 @@ dialog#about-dialog h2, dialog.nifti-dialog h2 {
   .exhibit-viewer-heading h1 { font-size: 1.4rem; }
   .exhibit-viewer-heading .b2p-jumps { gap: 0 .35rem; }
   .exhibit-viewer-heading .small-button { font-size: .85rem; }
-  :is(#interactive-brain, #brain-volume-heading, #brain-volume-comparison) { scroll-margin-top: 8.9rem; }
+  :is(#interactive-brain, #brain-volume-heading, #brain-volume-comparison, #skull-measurements) { scroll-margin-top: 8.9rem; }
 }
 @media (prefers-contrast: more) {
   :root { --exhibit-muted: #d1ddec; --exhibit-rule: #738ca9; }

@@ -42,8 +42,8 @@
 #brain-volume-comparison .bv-diamond, #brain-volume-comparison .bv-marker-label { fill: var(--bv-marker); }
 #brain-volume-comparison .bv-marker-label { font-size: 14px; font-weight: 600; }
 #brain-volume-comparison [data-volume-status] { color: var(--exhibit-ink, #e2eaf2); font-weight: 600; font-variant-numeric: tabular-nums; }
-#brain-volume-comparison :is(.bv-counts, .brain-volume-methods) { margin: .5rem 0; color: var(--exhibit-muted, #abbcd0); }
-#brain-volume-comparison :is(.bv-counts, .brain-volume-methods) summary { width: fit-content; cursor: pointer; padding-block: .55rem; color: #b3d2ed; }
+#brain-volume-comparison :is(.bv-counts, .brain-volume-methods, .brain-volume-difference) { margin: .5rem 0; color: var(--exhibit-muted, #abbcd0); }
+#brain-volume-comparison :is(.bv-counts, .brain-volume-methods, .brain-volume-difference) summary { width: fit-content; cursor: pointer; padding-block: .55rem; color: #b3d2ed; }
 #brain-volume-comparison .bv-counts table { width: min(100%, 27rem); margin-block: .3rem 1rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 #brain-volume-comparison .bv-counts caption { text-align: left; padding-block: .45rem; color: var(--exhibit-muted, #abbcd0); letter-spacing: normal; }
 #brain-volume-comparison .bv-counts :is(th, td) { border-bottom: 1px solid var(--exhibit-rule, #34465d); padding: .35rem .5rem; text-align: left; }
