@@ -1,0 +1,51 @@
+#brain-volume-comparison {
+  --bv-bar: #50779b;
+  --bv-curve: #b7daff;
+  --bv-marker: #f8c583;
+  margin-block-start: clamp(2rem, 5vw, 4.5rem);
+  padding-block-start: clamp(1.4rem, 3vw, 2.3rem);
+  border-top: 1px solid var(--exhibit-rule, #34465d);
+  color: var(--exhibit-ink, #e2eaf2);
+}
+#brain-volume-comparison h2 { margin: 0 0 .6rem; font: 600 clamp(1.45rem, 2.35vw, 2rem)/1.15 var(--exhibit-sans, system-ui); letter-spacing: -.025em; }
+#brain-volume-comparison > p { max-width: 72ch; line-height: 1.55; color: var(--exhibit-muted, #abbcd0); }
+#brain-volume-comparison .brain-volume-switch { display: flex; flex-wrap: wrap; gap: .45rem; margin-block: 1rem .75rem; }
+#brain-volume-comparison [data-volume-marker], #brain-volume-comparison .bv-retry {
+  cursor: pointer; margin: 0; border: 1px solid #4b6078; border-radius: 3px; min-height: 44px;
+  padding: .42rem .92rem; background: #142236; color: #d5e3f0;
+  font: 600 .95rem/1.35 var(--exhibit-sans, system-ui); font-variant-numeric: tabular-nums;
+}
+#brain-volume-comparison [data-volume-marker][aria-pressed="true"] { border-color: var(--bv-marker); color: #ffe0b4; background: #302b25; }
+#brain-volume-comparison button:hover:enabled { border-color: #aecceb; }
+#brain-volume-comparison button:disabled { cursor: default; }
+#brain-volume-comparison :is(button, summary):focus-visible { outline: 2px solid #9bc8ff; outline-offset: 3px; }
+#brain-volume-comparison .brain-volume-legend {
+  display: flex; flex-wrap: wrap; gap: .4rem 1.35rem; padding: 0; margin: .75rem 0;
+  list-style: none; color: var(--exhibit-muted, #abbcd0); font-size: .9rem;
+}
+#brain-volume-comparison .brain-volume-legend li { display: inline-flex; gap: .5rem; align-items: center; }
+#brain-volume-comparison [data-volume-swatch] { display: inline-block; width: 1.2rem; flex: none; }
+#brain-volume-comparison [data-volume-swatch="histogram"] { height: .62rem; background: var(--bv-bar); }
+#brain-volume-comparison [data-volume-swatch="curve"] { border-top: 3px solid var(--bv-curve); }
+#brain-volume-comparison [data-volume-swatch="marker"] { border-top: 2px dashed var(--bv-marker); }
+#brain-volume-comparison [data-volume-plot] { width: 100%; min-width: 0; box-sizing: border-box; margin: 0; }
+#brain-volume-comparison .bv-chart {
+  display: block; width: 100%; background: var(--exhibit-well, #07101a); border-radius: 3px;
+  overflow: hidden; font: 400 13px/1 var(--exhibit-sans, system-ui); font-variant-numeric: tabular-nums;
+}
+#brain-volume-comparison .bv-axis-title { fill: #dae7f3; font-size: 14px; font-weight: 600; }
+#brain-volume-comparison .bv-axis-label { fill: #adc0d2; }
+#brain-volume-comparison .bv-grid { stroke: #34465a; stroke-width: 1; }
+#brain-volume-comparison .bv-bar { fill: var(--bv-bar); }
+#brain-volume-comparison .bv-curve { fill: none; stroke: var(--bv-curve); stroke-width: 2.6; stroke-linejoin: round; }
+#brain-volume-comparison .bv-marker { stroke: var(--bv-marker); stroke-width: 2; stroke-dasharray: 6 4; }
+#brain-volume-comparison .bv-diamond, #brain-volume-comparison .bv-marker-label { fill: var(--bv-marker); }
+#brain-volume-comparison .bv-marker-label { font-size: 14px; font-weight: 600; }
+#brain-volume-comparison [data-volume-status] { color: var(--exhibit-ink, #e2eaf2); font-weight: 600; font-variant-numeric: tabular-nums; }
+#brain-volume-comparison :is(.bv-counts, .brain-volume-methods) { margin: .5rem 0; color: var(--exhibit-muted, #abbcd0); }
+#brain-volume-comparison :is(.bv-counts, .brain-volume-methods) summary { width: fit-content; cursor: pointer; padding-block: .55rem; color: #b3d2ed; }
+#brain-volume-comparison .bv-counts table { width: min(100%, 27rem); margin-block: .3rem 1rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+#brain-volume-comparison .bv-counts caption { text-align: left; padding-block: .45rem; color: var(--exhibit-muted, #abbcd0); letter-spacing: normal; }
+#brain-volume-comparison .bv-counts :is(th, td) { border-bottom: 1px solid var(--exhibit-rule, #34465d); padding: .35rem .5rem; text-align: left; }
+#brain-volume-comparison .bv-counts tbody th { font-weight: 400; }
+#brain-volume-comparison .bv-counts tr > :last-child { text-align: right; }

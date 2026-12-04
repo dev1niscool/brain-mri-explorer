@@ -63,10 +63,11 @@
   <link rel="stylesheet" href="./volume.css?v=protected-nifti-1">
   <link rel="stylesheet" href="./ai-interpretation.css?v=1">
   <link rel="stylesheet" href="./ai-image-review.css?v=3">
-  <link rel="stylesheet" href="./exhibit.css?v=navy-studio-1">
+  <link rel="stylesheet" href="./exhibit.css?v=brain-volume-1">
   <link rel="stylesheet" href="./exhibit-tools.css?v=navy-studio-1">
   <link rel="stylesheet" href="./exhibit-views.css?v=navy-studio-1">
   <link rel="stylesheet" href="./native-slice-navigation.css?v=1">
+  <link rel="stylesheet" href="./brain-volume-chart.css?v=1">
 </head>
 <body>
   <svg class="welcome-symbols" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true"><symbol id="welcome-brain" viewBox="0 0 24 24"><path d="M5 3H10V2H14V3H19V5H21V8H22V15H20V18H17V20H13V19H11V20H7V18H4V15H2V8H3V5H5Z" fill="#C87595"/><path d="M6 4H10V3H14V4H18V6H20V9H21V14H19V17H16V19H13V17H11V19H8V17H5V14H3V9H4V6H6Z" fill="#EDB2C7"/><path d="M6 5H10V6H7V9H5V8H6ZM14 4H17V6H14ZM4 10H6V12H4ZM7 13H10V14H8V16H7ZM15 9H18V10H16V12H15ZM17 14H19V15H17V17H15V16H17Z" fill="#F9DCE6"/><path d="M11 4H12V7H11V10H13V13H12V17H11V13H10V10H9V9H10V7H11ZM7 8H8V11H6V10H7ZM15 6H17V7H15V9H14V7H15ZM17 11H20V12H18V14H17ZM5 13H7V14H5Z" fill="#B96E8C"/></symbol></svg>
@@ -259,6 +260,7 @@
           <h2 id="ai-measure-heading">One scan, two volume estimates</h2>
           <p>SynthSeg outlined the same structures separately on the axial T1 and T2 images. Each number is the estimated volume in milliliters, summed across both sides for paired structures.</p>
           <p>The cerebellar estimates differ by <strong>13.8 mL</strong> within the same exam. The two image contrasts show tissue boundaries differently, and the 5 mm slices have 1.5 mm gaps. That difference illustrates measurement uncertainty.</p>
+          <p><a href="#brain-volume-comparison">See the whole-brain tissue volume comparison</a></p>
           <figure class="ai-seg-figure">
             <div class="ai-seg-pair">
               <div><img src="./public/images/ai-review/cerebellum-t1.png" width="246" height="162" loading="lazy" alt="Axial T1 crop showing the brainstem and both sides of the cerebellum."><span>T1 crop</span></div>
@@ -292,6 +294,27 @@
           <div><dt><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></dt><dd>The local inference software loaded the quantized MedGemma weights and their matching vision projectors, which convert image pixels into inputs the language model can use.</dd></div>
         </dl>
       </section>
+      <section id="brain-volume-comparison" aria-labelledby="brain-volume-heading">
+        <h2 id="brain-volume-heading" tabindex="-1">Brain tissue volume in a male reference group</h2>
+        <p>The T1 estimate is <strong>1,294 mL</strong>, close to the <strong>1,293 mL</strong> median for 445 young adult men in the AOMIC ID1000 study. The T2 estimate is <strong>1,311 mL</strong>. Both fall in the middle half of the group (1,229–1,355 mL).</p>
+        <div class="brain-volume-switch" role="group" aria-label="Scan estimate shown on the graph">
+          <button type="button" data-volume-marker="t1" aria-pressed="true" disabled>T1 · 1,294 mL</button>
+          <button type="button" data-volume-marker="t2" aria-pressed="false" disabled>T2 · 1,311 mL</button>
+        </div>
+        <ul class="brain-volume-legend" aria-label="Graph legend">
+          <li><i data-volume-swatch="histogram" aria-hidden="true"></i>Observed counts</li>
+          <li><i data-volume-swatch="curve" aria-hidden="true"></i>Fitted bell curve</li>
+          <li><i data-volume-swatch="marker" aria-hidden="true"></i>This scan</li>
+        </ul>
+        <div data-volume-plot></div>
+        <p data-volume-status aria-live="polite" aria-atomic="true">223 of 445 reference measurements were below the T1 estimate (50%).</p>
+        <details class="brain-volume-methods">
+          <summary>How the comparison was made</summary>
+          <p>Brain tissue volume here is the sum of cerebral gray and white matter, deep brain structures, cerebellum and brainstem. Volumes are in milliliters and exclude cerebrospinal fluid. SynthSeg estimated these volumes separately on T1 and T2. The reference study used FreeSurfer on 1 mm isotropic T1 images. This scan used thicker slices. Image resolution and how each tool draws tissue boundaries can shift the estimates.</p>
+          <p>Each bar counts participants in a 50 mL interval. The bell curve uses the observed mean (1,293 mL) and standard deviation (101 mL). The percentages count actual measurements below each estimate and describe this one cohort.</p>
+          <p><a href="https://openneuro.org/datasets/ds003097/versions/1.2.1">AOMIC ID1000 dataset</a> · <a href="https://doi.org/10.1038/s41597-021-00870-6">Study methods</a> · <a href="https://surfer.nmr.mgh.harvard.edu/fswiki/SynthSeg">SynthSeg</a></p>
+        </details>
+      </section>
       <nav class="exhibit-related" aria-label="Related image review views"><a href="#slices">Explore the source slices <span aria-hidden="true">→</span></a><a href="#statistics">See model measurements <span aria-hidden="true">→</span></a></nav>
     </section>
 
@@ -312,7 +335,7 @@
     </form>
   </dialog>
   <div id="toast" role="status" class="toast" hidden></div>
-  <script type="module" src="./app.js?v=navy-studio-1"></script>
+  <script type="module" src="./app.js?v=brain-volume-1"></script>
   <script type="module" src="./nifti-downloads.js?v=protected-nifti-1"></script>
 </body>
 </html>
