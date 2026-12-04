@@ -1,38 +1,111 @@
-/* A brief introduction. MRI loading proceeds independently. */
+// The home iframe owns its renderer. Hand the page back as soon as that frame
+// has a surface or a loading message, with an in-place fallback on slow loads.
 (() => {
+  const html = document.documentElement;
   const screen = document.querySelector('#welcome-screen');
-  if (!screen) return;
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const page = [...document.querySelectorAll('.skip-link, .site-header, main, .site-footer')];
-  let dismissed = false;
-  let timer;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const minimum = 300;
+  const deadline = 1000;
+  let releaseTimer;
+  let finishTimer;
+  let frame;
+  let status;
+  let framePoll;
+  let frameTimeout;
+  let frameMounted = false;
 
-  function finish() {
-    if (dismissed) return;
-    dismissed = true;
-    clearTimeout(timer);
-    document.removeEventListener('keydown', onKey);
-    screen.classList.add('welcome-leaving');
-    const restoreFocus = screen.contains(document.activeElement);
-    // Leave the underlying page inert until the overlay has finished fading.
-    setTimeout(() => {
-      screen.hidden = true;
-      document.body.classList.remove('welcoming');
-      page.forEach(element => { element.inert = false; });
-      if (restoreFocus) document.querySelector('.tab.active')?.focus({preventScroll: true});
-    }, reducedMotion ? 0 : 225);
+  function done() {
+    clearTimeout(releaseTimer);
+    clearTimeout(finishTimer);
+    html.removeAttribute('data-welcome');
+    if (screen.contains(document.activeElement)) document.querySelector('.tab.active')?.focus({ preventScroll: true });
   }
 
-  function onKey(event) {
-    if (event.key === 'Escape') { event.preventDefault(); finish(); }
-    // Keep focus on the brief modal until it automatically reveals the page.
-    if (event.key === 'Tab' && !dismissed) { event.preventDefault(); screen.focus(); }
+  function leave(immediate = false) {
+    if (!html.hasAttribute('data-welcome')) return;
+    if (immediate || reduced.matches || document.hidden) {
+      done();
+      return;
+    }
+    if (html.dataset.welcome === 'leaving') return;
+    html.dataset.welcome = 'leaving';
+    screen.addEventListener('transitionend', done, { once: true });
+    finishTimer = setTimeout(done, 220);
   }
 
-  screen.hidden = false;
-  document.body.classList.add('welcoming');
-  page.forEach(element => { element.inert = true; });
-  document.addEventListener('keydown', onKey);
-  screen.focus({preventScroll: true});
-  timer = setTimeout(finish, reducedMotion ? 350 : 2500);
+  function handOff() {
+    if (html.dataset.welcome !== 'opening') return;
+    clearTimeout(releaseTimer);
+    releaseTimer = setTimeout(leave, Math.max(0, minimum - performance.now()));
+  }
+
+  function stopWatchingFrame() {
+    clearInterval(framePoll);
+    clearTimeout(frameTimeout);
+    frame?.removeEventListener('load', checkFrame);
+  }
+
+  function checkFrame() {
+    if (!frame?.getAttribute('src')) return;
+    try {
+      const doc = frame.contentDocument;
+      if (!doc || doc.URL === 'about:blank') return;
+      // This node is present in the iframe's HTML, before any model download.
+      // If navigation failed, let the browser/iframe present its own error UI.
+      if (!doc.querySelector('#loading') && doc.readyState !== 'complete') return;
+    } catch {
+      // The browser can supply its own error document.
+    }
+    status.hidden = true;
+    stopWatchingFrame();
+    handOff();
+  }
+
+  function mountFrame() {
+    if (frameMounted) return;
+    frame = document.querySelector('#brain2print-frame');
+    status = document.querySelector('#welcome-frame-status');
+    if (!frame || !status) return;
+    frameMounted = true;
+    status.hidden = false;
+    frame.addEventListener('load', checkFrame);
+    framePoll = setInterval(checkFrame, 100);
+    frameTimeout = setTimeout(() => {
+      clearInterval(framePoll);
+      // A slow document may still be about:blank. Keep its status visible and
+      // its load listener active without continuing to poll a background tab.
+      if (!status.hidden) document.querySelector('#welcome-frame-link').hidden = false;
+    }, 8000);
+    if (location.hash && location.hash !== '#brain2print') handOff();
+    checkFrame();
+  }
+
+  const observer = new MutationObserver(() => {
+    mountFrame();
+    if (frameMounted) observer.disconnect();
+  });
+  mountFrame();
+  if (!frameMounted) observer.observe(document.documentElement, { childList: true, subtree: true });
+
+  if (html.dataset.welcome === 'opening') {
+    releaseTimer = setTimeout(leave, Math.max(0, deadline - performance.now()));
+    document.addEventListener('focusin', (e) => {
+      if (html.hasAttribute('data-welcome') && !screen.contains(e.target)) leave(true);
+    });
+    reduced.addEventListener('change', () => { if (reduced.matches) leave(true); });
+  }
+  window.addEventListener('pagehide', () => {
+    done();
+    observer.disconnect();
+    stopWatchingFrame();
+  });
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    done();
+    if (frame && status && !status.hidden) {
+      frame.addEventListener('load', checkFrame);
+      document.querySelector('#welcome-frame-link').hidden = false;
+      checkFrame();
+    }
+  });
 })();

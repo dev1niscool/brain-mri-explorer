@@ -255,29 +255,15 @@ dialog > p { font-size: 14px; line-height: 1.8; color: #a9b9cf; }
 .skip-link:focus { top: 12px; }
 
 /* Brief page-entry introduction. */
-body.welcoming { overflow: hidden; }
-.welcome-screen { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; overflow: hidden; background: radial-gradient(ellipse at 27% 25%, #15233879, transparent 48%), radial-gradient(ellipse at 77% 65%, #152338b3, transparent 50%), #152338; opacity: 1; transition: opacity .225s ease, visibility .225s; }
-.welcome-screen:before, .welcome-screen:after { content: ""; position: absolute; width: 38vmax; height: 38vmax; border: 1px solid #526c8a55; border-radius: 50%; pointer-events: none; }
-.welcome-screen:before { transform: translate(-29vw, 30vh); }
-.welcome-screen:after { transform: translate(33vw, -30vh); width: 48vmax; height: 48vmax; }
-.welcome-screen.welcome-leaving { opacity: 0; visibility: hidden; pointer-events: none; }
-.welcome-content { position: relative; z-index: 2; text-align: center; padding: 32px; animation: welcome-appear .4s ease both; }
-.pixel-brain { position: relative; display: grid; place-items: center; width: 146px; height: 146px; margin: 0 auto 31px; animation: brain-float 3s ease-in-out infinite; }
-.pixel-brain:before { content: ""; position: absolute; inset: -18px; z-index: -1; background: radial-gradient(ellipse, #1d304863 0, #1d30483b 43%, transparent 72%); filter: blur(9px); }
-.pixel-brain svg { display: block; width: 112px; height: 112px; image-rendering: pixelated; filter: drop-shadow(0 10px 10px #03091066); }
-.welcome-title { font-size: clamp(31px, 4.4vw, 55px); line-height: 1.17; font-weight: 450; letter-spacing: -1.8px; color: #a9b9cf; margin: 0; }
-.welcome-title span { color: #a9b9cf; background: linear-gradient(105deg, #2b425b, #2b425b); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-.welcome-progress { width: 120px; height: 3px; border-radius: 99px; background: #1d3048; overflow: hidden; margin: 33px auto 0; }
-.welcome-progress > span { display: block; height: 100%; width: 100%; border-radius: inherit; background: linear-gradient(90deg, #2b425b, #2b425b); transform-origin: left; animation: welcome-progress 2.5s linear both; }
-.welcome-particles { position: absolute; inset: 0; pointer-events: none; }
-.welcome-particles > span { position: absolute; left: var(--x, 50%); top: var(--y, 50%); width: var(--size, 12px); height: var(--size, 12px); font-size: var(--size, 12px); color: #a9b9cf; opacity: .4; line-height: 1; animation: particle-drift 5s ease-in-out infinite; animation-delay: var(--delay, 0s); }
-.welcome-particles svg { width: 100%; height: 100%; }
+/* The branded handoff stays inside the home viewer while its own UI starts. */
+.welcome-frame-shell { position: relative; }
+#welcome-frame-status { position: absolute; z-index: 1; inset: 0; display: flex; gap: 12px; align-items: flex-start; justify-content: center; padding-top: clamp(75px, 18vh, 160px); background: #101c2c; color: #b9cbd9; font-size: 15px; }
+#welcome-frame-status svg { width: 32px; height: 32px; }
+#welcome-frame-status span, #welcome-frame-link { line-height: 32px; }
+#welcome-frame-link { color: #a7dac8; text-underline-offset: .15em; }
+@media (max-width: 480px) { #welcome-frame-status { flex-wrap: wrap; align-content: flex-start; } #welcome-frame-link { flex-basis: 100%; text-align: center; } }
 
 @keyframes spin { to { transform: rotate(360deg); } }
-@keyframes brain-float { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-9px) rotate(2deg); } }
-@keyframes welcome-appear { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes welcome-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes particle-drift { 0%, 100% { transform: translateY(0) rotate(-10deg); opacity: .28; } 50% { transform: translateY(-16px) rotate(12deg); opacity: .58; } }
 
 @media (min-width: 1600px) {
   .viewer-panel { min-height: 658px; }
@@ -393,12 +379,9 @@ body.welcoming { overflow: hidden; }
   .dialog-heading .eyebrow { font-size: 9px; }
   .toast { width: max-content; text-align: center; border-radius: 18px; }
   .viewer-heading .pill { font-size: 8px; }
-  .welcome-title { font-size: 40px; letter-spacing: -1.4px; }
-  .pixel-brain { margin-bottom: 25px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *:before, *:after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
-  .welcome-progress > span { transform: scaleX(1); }
 }
 @media (prefers-contrast: more) {
   :root { --muted: #e5edf8; --stroke: #526c8a55; }
@@ -488,15 +471,6 @@ dialog h2 { color: #bad0f8; }
 dialog > p, .about-grid p { color: #b7c6da; }
 .about-grid h3 { color: #d0e4de; }
 .skip-link { background: #1e3a45; border-color: #8bbca875; color: #dff4ed; }
-.welcome-screen { background: radial-gradient(ellipse at 27% 25%, #23487057, transparent 48%), radial-gradient(ellipse at 77% 65%, #1e4a3d61, transparent 50%), #0d1625; }
-.welcome-screen:before, .welcome-screen:after { border-color: #8ab2c616; }
-.pixel-brain:before { background: radial-gradient(ellipse, #739fb631 0, #6baa9830 43%, transparent 72%); }
-.pixel-brain svg { filter: drop-shadow(0 10px 15px #030b1b66); }
-.welcome-title { color: #e4edf7; }
-.welcome-title span { color: #b9d5d1; background: linear-gradient(105deg, #b8cff5, #a7d8bd); -webkit-background-clip: text; background-clip: text; }
-.welcome-progress { background: #293e55; }
-.welcome-progress > span { background: linear-gradient(90deg, #a4bfeb, #96c7b1); }
-.welcome-particles > span { color: #8bc1b8; }
 @media (prefers-contrast: more) {
   :root { --muted: #cbd6e4; --stroke: #7592ad; }
   .panel, .print-card, .slice-panel { background: #132137; border-color: #7b9ab6; }

@@ -105,5 +105,13 @@
   #ai-image-review .air-figure-heading { gap: 5px 12px; }
 }
 
-#ai-image-review .air-callouts .air-focus-arrow { stroke: #ffe091; stroke-width: 2.5; }
+#ai-image-review .air-focus-ring {
+  fill: none; stroke: #ffe091; stroke-width: 2.25;
+  filter: drop-shadow(0 0 1px #211703) drop-shadow(0 1px 1px #211703);
+}
+#ai-image-review .air-ring-legend { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
+#ai-image-review .air-ring-legend::before {
+  content: ''; width: 16px; height: 16px; flex: none;
+  border-radius: 50%; border: 2px solid #ffe091;
+}
 #ai-sinus-link { color: var(--ai-accent); text-decoration: underline; text-underline-offset: .22em; }

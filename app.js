@@ -68,7 +68,7 @@ async function navigate(view) {
 
   if(view==='ai-interpretation'&&!imageReviewPromise) {
     const root=$('#ai-image-review');
-    imageReviewPromise=import('./ai-image-review.js?v=2')
+    imageReviewPromise=import('./ai-image-review.js?v=3')
       .then(({initializeImageReview})=>initializeImageReview(root))
       .catch(error=>{
         console.error('Annotated images could not load',error);
