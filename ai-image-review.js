@@ -33,6 +33,14 @@ const cases = [
     guide: 'FLAIR suppresses the bright signal from fluid. Use the dark ventricles and the line between the hemispheres to orient yourself.',
     comparison: 'MedGemma 1.5 saw no conspicuous focal change on four FLAIR slices. MedGemma 2 described right frontal and parietal white matter changes and mild midline shift on those same slices. Review of neighboring slices, axial T2 and coronal FLAIR did not confirm that pattern or shift.',
   },
+  {
+    id: 'right-sinus',
+    tab: 'Right sinus',
+    title: 'One small spot in the right maxillary sinus',
+    images: ['right-sinus-axial', 'right-sinus-coronal'],
+    guide: 'The arrows point to the edge of the same smooth, roughly 8 mm spot in the air space under the right cheek. The axial view cuts across it. The coronal view shows it along the sinus floor. Black masking below that floor hides surrounding tissue. Switch off Landmarks to see the underlying spot.',
+    comparison: 'A separate review of the MRI noticed the spot. MedGemma 2 described the sinuses as clear. The radiologist reported the sinuses within normal limits. A small mucus-retention cyst or polyp is one possible explanation, and remains unconfirmed.',
+  },
 ];
 
 const svgNamespace = 'http://www.w3.org/2000/svg';
@@ -73,7 +81,9 @@ function calloutsFor(image) {
       next = point.labelY;
     }
   }
-  return positioned;
+  return positioned.map(point => point.arrowFrom
+    ? { ...point, labelX: point.arrowFrom[0], labelY: point.arrowFrom[1] }
+    : point);
 }
 
 function scanFigure(image, numbers) {
@@ -98,7 +108,17 @@ function scanFigure(image, numbers) {
   const lines = svgElement('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' });
   marks.append(lines);
   for (const mark of calloutsFor(image)) {
-    const line = svgElement('line', { x1: mark.x * 100, y1: mark.y * 100, x2: mark.labelX * 100, y2: mark.labelY * 100, 'vector-effect': 'non-scaling-stroke' });
+    const line = svgElement('line', { x1: mark.labelX * 100, y1: mark.labelY * 100, x2: mark.x * 100, y2: mark.y * 100, 'vector-effect': 'non-scaling-stroke' });
+    if (mark.arrowFrom) {
+      const arrowId = 'air-arrow-' + image.file.split('.')[0] + '-' + mark.id;
+      const defs = svgElement('defs', {});
+      const head = svgElement('marker', { id: arrowId, viewBox: '0 0 10 8', refX: 10, refY: 4, markerWidth: 4, markerHeight: 3.4, markerUnits: 'userSpaceOnUse', orient: 'auto' });
+      head.append(svgElement('path', { d: 'M0 0 L10 4 L0 8 Z', fill: '#ffe091' }));
+      defs.append(head);
+      lines.append(defs);
+      line.setAttribute('marker-end', 'url(#' + arrowId + ')');
+      line.classList.add('air-focus-arrow');
+    }
     line.dataset.landmark = mark.id;
     lines.append(line);
     const target = element('i', 'air-target');
@@ -109,14 +129,15 @@ function scanFigure(image, numbers) {
     number.dataset.landmark = mark.id;
     number.style.left = (mark.labelX * 100) + '%';
     number.style.top = (mark.labelY * 100) + '%';
-    marks.append(target, number);
+    if (!mark.arrowFrom) marks.append(target);
+    marks.append(number);
   }
   frame.append(marks);
   stage.append(frame);
   figure.append(stage);
   const orientation = element('p', 'air-orientation');
   orientation.append(element('b', '', 'R'), document.createTextNode(' Patient right at left'),
-    element('span', 'air-orientation-dot', '·'), document.createTextNode('Anterior at top'));
+    element('span', 'air-orientation-dot', '·'), document.createTextNode(image.orientationTop || 'Anterior at top'));
   figure.append(orientation);
   img.addEventListener('error', () => {
     frame.replaceChildren(element('span', 'air-missing', 'This image could not be loaded.'));
@@ -221,7 +242,17 @@ function render(root, images) {
     switchCase(next);
     nav.children[next].focus();
   });
-  switchCase(0);
+  const requested = new URLSearchParams(location.search).get('case');
+  switchCase(Math.max(0, cases.findIndex(item => item.id === requested)));
+  const sinusLink = document.querySelector('#ai-sinus-link');
+  sinusLink?.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    const index = cases.findIndex(item => item.id === 'right-sinus');
+    switchCase(index);
+    nav.children[index].focus();
+    root.scrollIntoView({ block: 'start' });
+  });
 }
 
 export async function initializeImageReview(root) {
@@ -230,7 +261,7 @@ export async function initializeImageReview(root) {
   root.setAttribute('aria-busy', 'true');
   root.replaceChildren(element('p', 'air-loading', 'Loading MRI images…'));
   try {
-    const response = await fetch(new URL('images.json', assetDirectory));
+    const response = await fetch(new URL('images.json?v=2', assetDirectory));
     if (!response.ok) throw new Error('Image index unavailable');
     const images = await response.json();
     render(root, images);

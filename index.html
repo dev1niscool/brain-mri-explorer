@@ -40,7 +40,7 @@
   <link rel="stylesheet" href="./statistics.css?v=protected-nifti-1">
   <link rel="stylesheet" href="./volume.css?v=protected-nifti-1">
   <link rel="stylesheet" href="./ai-interpretation.css?v=1">
-  <link rel="stylesheet" href="./ai-image-review.css?v=1">
+  <link rel="stylesheet" href="./ai-image-review.css?v=2">
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}</script>
 </head>
 <body>
@@ -228,7 +228,8 @@
         </section>
         <section>
           <h2>The small sinus observation</h2>
-          <p>A separate image review noted a smooth focus of roughly 8 mm at the floor of the right maxillary sinus on two views. A small retention cyst or polyp was considered. MedGemma 2 described the sinuses as clear, and the radiologist reported them within normal limits. The proposed cyst or polyp remains unconfirmed.</p>
+          <p>A mucus-retention cyst is a small pocket of mucus that can form when a gland in the sinus lining becomes blocked. A polyp is a soft growth of the lining. Either can look rounded on MRI. The two views show why a cyst or polyp was considered, but they cannot establish which, if either, is present.</p>
+          <p><a id="ai-sinus-link" href="?case=right-sinus#ai-interpretation">View the two arrow-marked sinus images</a></p>
         </section>
       </div>
 
@@ -289,7 +290,7 @@
     </form>
   </dialog>
   <div id="toast" role="status" class="toast" hidden></div>
-  <script type="module" src="./app.js?v=mri-display-2"></script>
+  <script type="module" src="./app.js?v=sinus-views-1"></script>
   <script type="module" src="./nifti-downloads.js?v=protected-nifti-1"></script>
 </body>
 </html>

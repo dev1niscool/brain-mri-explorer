@@ -166,5 +166,47 @@
         "y": 0.549479
       }
     ]
+  },
+  "right-sinus-axial": {
+    "file": "right-sinus-axial.png",
+    "sequence": "Axial T2",
+    "slice": "Native slice 5 of 29",
+    "width": 32,
+    "height": 32,
+    "orientationTop": "Anterior at top",
+    "alt": "Magnified axial crop of the right maxillary sinus with a small rounded focus against its wall.",
+    "landmarks": [
+      {
+        "id": "sinus-focus",
+        "label": "Right maxillary sinus focus",
+        "x": 0.640625,
+        "y": 0.515625,
+        "arrowFrom": [
+          0.890625,
+          0.140625
+        ]
+      }
+    ]
+  },
+  "right-sinus-coronal": {
+    "file": "right-sinus-coronal.png",
+    "sequence": "Coronal fat-suppressed FLAIR",
+    "slice": "Native slice 26 of 34",
+    "width": 32,
+    "height": 26,
+    "orientationTop": "Superior at top",
+    "alt": "Magnified frontal crop of the right maxillary sinus floor, showing the same small focus. The black mask below the floor conceals surrounding anatomy.",
+    "landmarks": [
+      {
+        "id": "sinus-focus",
+        "label": "Right maxillary sinus focus",
+        "x": 0.703125,
+        "y": 0.519231,
+        "arrowFrom": [
+          0.890625,
+          0.173077
+        ]
+      }
+    ]
   }
 }
