@@ -39,6 +39,8 @@
   <link rel="stylesheet" href="./print-studio.css?v=protected-nifti-1">
   <link rel="stylesheet" href="./statistics.css?v=protected-nifti-1">
   <link rel="stylesheet" href="./volume.css?v=protected-nifti-1">
+  <link rel="stylesheet" href="./ai-interpretation.css?v=1">
+  <link rel="stylesheet" href="./ai-image-review.css?v=1">
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}</script>
 </head>
 <body>
@@ -57,6 +59,7 @@
       <button class="tab" data-view="volume" aria-pressed="false"><span>03</span> Volume Studio</button>
       <button class="tab" data-view="print" aria-pressed="false"><span>04</span> Print lab</button>
       <button class="tab" data-view="statistics" aria-pressed="false"><span>05</span> Statistics</button>
+      <button class="tab" data-view="ai-interpretation" aria-pressed="false"><span>06</span> AI interpretation</button>
     </nav>
     <button class="icon-button about-trigger" aria-label="About this MRI">i</button>
   </header>
@@ -203,10 +206,76 @@
       </div>
     </section>
 
+    <section id="view-ai-interpretation" class="view" hidden aria-labelledby="ai-review-title">
+      <div class="ai-intro">
+        <div>
+          <h1 id="ai-review-title">AI interpretation.</h1>
+          <p>Explore what two versions of MedGemma saw on the same MRI, how their observations were checked, and what software could measure.</p>
+        </div>
+        <aside class="ai-impression" aria-label="Radiologist’s impression">
+          <span>Radiologist’s impression</span>
+          <blockquote>“No significant abnormality.”</blockquote>
+          <p>The clinical report describes no infarct, hemorrhage, mass or mass effect. It describes the ventricles and midline structures as within normal limits.</p>
+        </aside>
+      </div>
+
+      <div id="ai-image-review"><p>Loading the annotated images…</p></div>
+
+      <div class="ai-reading-notes">
+        <section>
+          <h2>What happened with all 29 slices?</h2>
+          <p>MedGemma 2 received the axial FLAIR images in order. It placed a right frontal-lobe finding on slice 4. That slice passes through the face and upper neck, below the frontal lobes. On images that actually show the frontal lobes, the review found no convincing corresponding mass effect.</p>
+        </section>
+        <section>
+          <h2>The small sinus observation</h2>
+          <p>A separate image review noted a smooth focus of roughly 8 mm at the floor of the right maxillary sinus on two views. A small retention cyst or polyp was considered. MedGemma 2 described the sinuses as clear, and the radiologist reported them within normal limits. The proposed cyst or polyp remains unconfirmed.</p>
+        </section>
+      </div>
+
+      <section class="ai-measurements" aria-labelledby="ai-measure-heading">
+        <div class="ai-measure-copy">
+          <h2 id="ai-measure-heading">One scan, two volume estimates</h2>
+          <p>SynthSeg outlined the same structures separately on the axial T1 and T2 images. Each number is the estimated volume in milliliters, summed across both sides for paired structures.</p>
+          <p>The cerebellar estimates differ by <strong>13.8 mL</strong> within the same exam. The two image contrasts show tissue boundaries differently, and the 5 mm slices have 1.5 mm gaps. That difference illustrates measurement uncertainty.</p>
+          <figure class="ai-seg-figure">
+            <div class="ai-seg-pair">
+              <div><img src="./public/images/ai-review/cerebellum-t1.png" width="246" height="162" loading="lazy" alt="Axial T1 crop showing the brainstem and both sides of the cerebellum."><span>T1 crop</span></div>
+              <div><img src="./public/images/ai-review/cerebellum-overlay.png" width="246" height="162" loading="lazy" alt="The same crop with the brainstem outlined in teal and the two cerebellar hemispheres in violet."><span>SynthSeg labels</span></div>
+            </div>
+            <figcaption>The violet region is cerebellum and the teal region is brainstem. The table uses the full series.</figcaption>
+          </figure>
+        </div>
+        <table>
+          <caption>Research estimates in milliliters</caption>
+          <thead><tr><th scope="col">Structure</th><th scope="col">T1 · mL</th><th scope="col">T2 · mL</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Intracranial contents, including fluid</th><td>1,551.7</td><td>1,552.1</td></tr>
+            <tr><th scope="row">Cerebral cortex</th><td>563.2</td><td>562.5</td></tr>
+            <tr><th scope="row">Cerebral white matter</th><td>502.6</td><td>506.9</td></tr>
+            <tr><th scope="row">Brainstem</th><td>26.1</td><td>26.6</td></tr>
+            <tr class="ai-measure-example"><th scope="row">Cerebellum</th><td>138.5</td><td>152.4</td></tr>
+            <tr><th scope="row">Lateral ventricles, including inferior horns</th><td>10.6</td><td>11.9</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="ai-methods" aria-labelledby="ai-methods-heading">
+        <h2 id="ai-methods-heading">Models and software</h2>
+        <p>The image descriptions and tissue measurements were generated locally. Both MedGemma versions saw the same selected T2, diffusion and FLAIR panels. The prompts and settings differed, so this comparison illustrates their behavior on one exam.</p>
+        <dl>
+          <div><dt><a href="https://github.com/Project-MONAI/MONAI">MONAI Core 1.5.1</a></dt><dd>This open-source imaging toolkit used scan coordinates to reorient 263 diagnostic images. Checking slice order, spacing and laterality made it possible to compare matching anatomy across sequences.</dd></div>
+          <div><dt><a href="https://huggingface.co/google/medgemma-1.5-4b-it">MedGemma 1.5 4B</a></dt><dd>Google’s open-weight image-and-text model described three sets of selected slices. It identified the main posterior-fossa structures and raised a possible pontine diffusion finding for review.</dd></div>
+          <div><dt><a href="https://huggingface.co/google/medgemma-2-E4B-it">MedGemma 2 E4B</a></dt><dd>Six visual runs included the original comparison panels, sinus views, all 29 axial FLAIR slices in order, and a separate check at the actual thalamic levels. Giving it the correct anatomy changed its diffusion interpretation.</dd></div>
+          <div><dt><a href="https://surfer.nmr.mgh.harvard.edu/fswiki/SynthSeg">SynthSeg-robust 2.0</a></dt><dd>This segmentation model assigns anatomical labels to image regions. Its independent T1 and T2 runs produced the volumes in the table.</dd></div>
+          <div><dt><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></dt><dd>The local inference software loaded the quantized MedGemma weights and their matching vision projectors, which convert image pixels into inputs the language model can use.</dd></div>
+        </dl>
+      </section>
+    </section>
+
   </main>
   <footer class="site-footer"><span>INSIDE DEVIN</span><div><button class="text-button about-trigger">About this scan <span class="info-dot">i</span></button></div></footer>
 
-  <dialog id="about-dialog"><div class="dialog-heading"><p class="eyebrow">THE STORY BEHIND THE SCAN</p><button id="close-about" class="icon-button" aria-label="Close about panel">×</button></div><h2>Devin’s Brain.<br>A shared curiosity.</h2><div class="about-grid"><section><h3>Privacy & consent</h3><p>Identifying DICOM metadata has been removed from the derived dataset. Devin explicitly chose to publish the full head and face. Facial anatomy can be recognizable: this collection is <strong>not anonymous</strong>.</p></section><section><h3>What you’re seeing</h3><p>Real MRI images and automatically reconstructed surfaces. Pink is an illustrative display color; MRI does not capture tissue color. Brain2Print’s colored labels are automated estimates of tissues and structures; they do not trace individual lobes. No diagnosis or clinical interpretation is provided.</p></section><section><h3>Resolution matters</h3><p>The anatomical scans use 5 mm slices separated by 6.5 mm center to center. Smooth 3D views interpolate across the gaps. Interpolation does not create new anatomical detail.</p></section><section><h3>Head, brain, and bone</h3><p>The outer model represents the head surface. Conventional MRI does not reliably separate skull bone. The brain surface is an automated approximation and has not been reviewed for clinical use.</p></section></div><h3>Learn more</h3><div id="source-links" class="source-links"><a href="https://www.nimh.nih.gov/news/media/2023/get-to-know-your-brain" target="_blank" rel="noopener noreferrer">NIMH · Get to know your brain ↗</a><a href="https://github.com/niivue/brain2print" target="_blank" rel="noopener noreferrer">Brain2Print · Project & methods ↗</a></div><p class="fine-print">Images load from this website and are explored in your browser. No accounts, analytics, or tracking cookies are used.</p></dialog>
+  <dialog id="about-dialog"><div class="dialog-heading"><p class="eyebrow">THE STORY BEHIND THE SCAN</p><button id="close-about" class="icon-button" aria-label="Close about panel">×</button></div><h2>Devin’s Brain.<br>A shared curiosity.</h2><div class="about-grid"><section><h3>Privacy & consent</h3><p>Identifying DICOM metadata has been removed from the derived dataset. Devin explicitly chose to publish the full head and face. Facial anatomy can be recognizable: this collection is <strong>not anonymous</strong>.</p></section><section><h3>What you’re seeing</h3><p>Real MRI images and automatically reconstructed surfaces. Pink is an illustrative display color; MRI does not capture tissue color. Brain2Print’s colored labels are automated estimates of tissues and structures; they do not trace individual lobes. These reconstructions illustrate anatomy. The AI interpretation tab includes the radiologist’s impression and an educational image review.</p></section><section><h3>Resolution matters</h3><p>The anatomical scans use 5 mm slices separated by 6.5 mm center to center. Smooth 3D views interpolate across the gaps. Interpolation does not create new anatomical detail.</p></section><section><h3>Head, brain, and bone</h3><p>The outer model represents the head surface. Conventional MRI does not reliably separate skull bone. The brain surface is an automated approximation and has not been reviewed for clinical use.</p></section></div><h3>Learn more</h3><div id="source-links" class="source-links"><a href="https://www.nimh.nih.gov/news/media/2023/get-to-know-your-brain" target="_blank" rel="noopener noreferrer">NIMH · Get to know your brain ↗</a><a href="https://github.com/niivue/brain2print" target="_blank" rel="noopener noreferrer">Brain2Print · Project & methods ↗</a></div><p class="fine-print">Images load from this website and are explored in your browser. No accounts, analytics, or tracking cookies are used.</p></dialog>
   <dialog id="nifti-download-dialog" class="nifti-dialog" aria-labelledby="nifti-download-title" aria-describedby="nifti-download-description nifti-download-file">
     <form id="nifti-download-form" autocomplete="off">
       <div class="nifti-dialog-heading"><span class="nifti-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg></span><button type="button" class="icon-button" data-nifti-cancel aria-label="Close download dialog">×</button></div>
@@ -220,7 +289,7 @@
     </form>
   </dialog>
   <div id="toast" role="status" class="toast" hidden></div>
-  <script type="module" src="./app.js?v=protected-nifti-1"></script>
+  <script type="module" src="./app.js?v=ai-interpretation-1"></script>
   <script type="module" src="./nifti-downloads.js?v=protected-nifti-1"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Inside Devin
 
-A personal MRI exhibit: a rotatable Brain2Print reconstruction, brain-in-MRI cutaways, original and linked axial/coronal/sagittal images, interactive MRI volume rendering, 3D-print downloads, and geometric model statistics.
+A personal MRI exhibit: a rotatable Brain2Print reconstruction, brain-in-MRI cutaways, original and linked axial/coronal/sagittal images, interactive MRI volume rendering, 3D-print downloads, geometric model statistics, and an annotated AI image review.
 
 ## Run locally
 
@@ -14,7 +14,9 @@ Open `http://localhost:8765/`. Serve this folder over HTTP; browser modules and 
 
 ## Interface
 
-The five tabs are **Devin’s Brain**, **Slice Studio**, **Volume Studio**, **Print lab** and **Statistics**. Devin’s Brain is the landing view. Existing links to these views open their named tabs; the logo, the former `#explore` link and unrecognized links return to the landing view. The former Explore tab and its renderer have been removed. Print lab loads its own model preview when needed.
+The six tabs are **Devin’s Brain**, **Slice Studio**, **Volume Studio**, **Print lab**, **Statistics** and **AI interpretation**. Devin’s Brain is the landing view. Existing links to these views open their named tabs; the logo, the former `#explore` link and unrecognized links return to the landing view. The former Explore tab and its renderer have been removed. Print lab loads its own model preview when needed.
+
+The final tab opens at `#ai-interpretation`. It pairs cropped images with toggleable anatomical landmarks, the radiologist’s impression, image checks of MedGemma 1.5 and MedGemma 2 observations, and same-exam SynthSeg volume estimates. Model and software references appear at the end of the tab.
 
 The landing page also includes a lazy-loaded MRI cutaway using the saved brain mesh and its matching conformed T1 volume. Its print section offers the exact 96,828-triangle surface and a 40,000-triangle compact STL, both in original millimeter coordinates, plus a size planner and slicer instructions. `public/data/b2p-print-editions.json` records mesh checks and sampled simplification differences. These checks do not establish anatomical accuracy; the automated reconstruction remains incomplete near the upper cortex.
 

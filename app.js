@@ -3,10 +3,11 @@ import {PrintIntro} from './print-intro.js?v=protected-nifti-1';
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const ASSET_VERSION = 'protected-nifti-1';
-const VIEW_IDS = ['brain2print','slices','volume','print','statistics'];
+const VIEW_IDS = ['brain2print','slices','volume','print','statistics','ai-interpretation'];
 const resolveView = view => VIEW_IDS.includes(view) ? view : 'brain2print';
 let activeView='brain2print', manifest, manifestError;
 let sliceStudio, sliceStudioPromise, printStudio, printStudioPromise, statistics, statisticsPromise, volumeStudio, volumeStudioPromise;
+let imageReviewPromise;
 let brain2printStarted=false, brain2printExtras, brain2printExtrasPromise, printPreviewStarted=false;
 const printIntro = new PrintIntro($('.print-stage'));
 
@@ -63,6 +64,17 @@ async function navigate(view) {
       $('#volume-status-text').textContent='Volume Studio could not load. Reopen this tab to try again.';
       volumeStudioPromise=null;
     });
+  }
+
+  if(view==='ai-interpretation'&&!imageReviewPromise) {
+    const root=$('#ai-image-review');
+    imageReviewPromise=import('./ai-image-review.js?v=1')
+      .then(({initializeImageReview})=>initializeImageReview(root))
+      .catch(error=>{
+        console.error('Annotated images could not load',error);
+        root.textContent='The annotated images could not load. Reopen this tab to try again.';
+        imageReviewPromise=null;
+      });
   }
 
   statistics?.setActive(view==='statistics');

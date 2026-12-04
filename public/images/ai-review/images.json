@@ -1,0 +1,170 @@
+{
+  "posterior-fossa-t2": {
+    "file": "posterior-fossa-t2.png",
+    "sequence": "Axial T2",
+    "slice": "Native slice 10 of 29",
+    "width": 130,
+    "height": 120,
+    "alt": "Axial T2 crop showing the pons, fourth ventricle, and cerebellar hemispheres.",
+    "landmarks": [
+      {
+        "id": "pons",
+        "label": "Pons",
+        "x": 0.465385,
+        "y": 0.2375
+      },
+      {
+        "id": "fourth-ventricle",
+        "label": "Fourth ventricle",
+        "x": 0.473077,
+        "y": 0.504167
+      },
+      {
+        "id": "cerebellum",
+        "label": "Right cerebellar hemisphere",
+        "x": 0.126923,
+        "y": 0.779167
+      },
+      {
+        "id": "cpa-cistern",
+        "label": "Right cerebellopontine cistern",
+        "x": 0.142308,
+        "y": 0.170833
+      }
+    ]
+  },
+  "pons-dwi": {
+    "file": "pons-dwi.png",
+    "sequence": "Axial DWI, b = 1000 s/mm²",
+    "slice": "Native slice 10 of 29",
+    "width": 64,
+    "height": 59,
+    "alt": "Diffusion-weighted axial image through the pons, with the cerebellum behind it.",
+    "landmarks": [
+      {
+        "id": "pons",
+        "label": "Pons",
+        "x": 0.476562,
+        "y": 0.279661
+      },
+      {
+        "id": "fourth-ventricle",
+        "label": "Fourth ventricle",
+        "x": 0.476562,
+        "y": 0.516949
+      },
+      {
+        "id": "cerebellum",
+        "label": "Left cerebellar hemisphere",
+        "x": 0.820312,
+        "y": 0.805085
+      }
+    ]
+  },
+  "pons-adc": {
+    "file": "pons-adc.png",
+    "sequence": "Axial ADC map",
+    "slice": "Native slice 10 of 29",
+    "width": 64,
+    "height": 59,
+    "alt": "ADC map through the same pons and cerebellar level as the diffusion image.",
+    "landmarks": [
+      {
+        "id": "pons",
+        "label": "Pons",
+        "x": 0.476562,
+        "y": 0.279661
+      },
+      {
+        "id": "fourth-ventricle",
+        "label": "Fourth ventricle",
+        "x": 0.476562,
+        "y": 0.516949
+      },
+      {
+        "id": "cerebellum",
+        "label": "Left cerebellar hemisphere",
+        "x": 0.820312,
+        "y": 0.805085
+      }
+    ]
+  },
+  "thalamus-dwi": {
+    "file": "thalamus-dwi.png",
+    "sequence": "Axial DWI, b = 1000 s/mm²",
+    "slice": "Native slice 16 of 29",
+    "width": 87,
+    "height": 75,
+    "alt": "Diffusion-weighted axial image through the right and left thalami.",
+    "landmarks": [
+      {
+        "id": "right-thalamus",
+        "label": "Right thalamus",
+        "x": 0.373563,
+        "y": 0.553333
+      },
+      {
+        "id": "left-thalamus",
+        "label": "Left thalamus",
+        "x": 0.614943,
+        "y": 0.553333
+      }
+    ]
+  },
+  "thalamus-adc": {
+    "file": "thalamus-adc.png",
+    "sequence": "Axial ADC map",
+    "slice": "Native slice 16 of 29",
+    "width": 87,
+    "height": 75,
+    "alt": "ADC map through the same right and left thalami as the diffusion image.",
+    "landmarks": [
+      {
+        "id": "right-thalamus",
+        "label": "Right thalamus",
+        "x": 0.373563,
+        "y": 0.553333
+      },
+      {
+        "id": "left-thalamus",
+        "label": "Left thalamus",
+        "x": 0.614943,
+        "y": 0.553333
+      }
+    ]
+  },
+  "midline-flair": {
+    "file": "midline-flair.png",
+    "sequence": "Axial T2 FLAIR",
+    "slice": "Native slice 18 of 29",
+    "width": 191,
+    "height": 192,
+    "alt": "Axial FLAIR image showing the lateral ventricles on either side of the cerebral midline.",
+    "landmarks": [
+      {
+        "id": "midline",
+        "label": "Interhemispheric midline",
+        "x": 0.5,
+        "y": 0.106771
+      },
+      {
+        "id": "right-ventricle",
+        "label": "Right lateral ventricle",
+        "x": 0.437173,
+        "y": 0.570312
+      },
+      {
+        "id": "left-ventricle",
+        "label": "Left lateral ventricle",
+        "x": 0.54712,
+        "y": 0.580729
+      },
+      {
+        "id": "white-matter",
+        "label": "Deep white matter",
+        "x": 0.23822,
+        "y": 0.549479
+      }
+    ]
+  }
+}
