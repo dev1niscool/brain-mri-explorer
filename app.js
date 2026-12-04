@@ -1,5 +1,3 @@
-import {PrintIntro} from './print-intro.js?v=gallery-1';
-
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const ASSET_VERSION = 'mri-display-2';
@@ -8,8 +6,7 @@ const resolveView = view => VIEW_IDS.includes(view) ? view : 'brain2print';
 let activeView='brain2print', manifest, manifestError;
 let sliceStudio, sliceStudioPromise, printStudio, printStudioPromise, statistics, statisticsPromise, volumeStudio, volumeStudioPromise;
 let imageReviewPromise;
-let brain2printStarted=false, brain2printExtras, brain2printExtrasPromise, printPreviewStarted=false;
-const printIntro = new PrintIntro($('.print-stage'));
+let brain2printStarted=false, brain2printExtras, brain2printExtrasPromise;
 
 function revealActiveTab() {
   const nav=$('.tabs'),tab=$('.tab.active');
@@ -32,14 +29,8 @@ async function navigate(view) {
   });
   revealActiveTab();
 
-  printIntro.setActive(view==='print');
   printStudio?.setActive(view==='print');
   if(view==='print') {
-    if(!printPreviewStarted) {
-      printPreviewStarted=true;
-      // The captured-head image is already rendered; no extra 3D scene is needed.
-      printIntro.setPreview(`./public/images/captured-head-preview.png?v=${ASSET_VERSION}`);
-    }
     if(!printStudioPromise) {
       printStudioPromise=import('./print-studio.js?v='+ASSET_VERSION).then(({PrintStudio})=>{
         printStudio=new PrintStudio($('#print-studio'),ASSET_VERSION);
@@ -93,7 +84,7 @@ async function navigate(view) {
   if(view!=='slices')sliceStudio?.pause?.();
   if(view==='slices'&&!manifest)$('#slice-workspace').textContent=manifestError||'Loading the MRI series…';
   if(view==='slices'&&manifest&&!sliceStudio&&!sliceStudioPromise) {
-    sliceStudioPromise=import('./slices.js?v='+ASSET_VERSION).then(({SliceStudio})=>{
+    sliceStudioPromise=import('./slices.js?v=navy-studio-1').then(({SliceStudio})=>{
       if(activeView==='slices')sliceStudio=new SliceStudio($('#slice-workspace'),manifest);
     }).catch(error=>{
       console.error('Slice Studio could not load',error);
@@ -104,7 +95,7 @@ async function navigate(view) {
   brain2printExtras?.setActive(view==='brain2print');
   if(view==='brain2print') {
     if(!brain2printExtrasPromise) {
-      brain2printExtrasPromise=import('./brain2print-extras.js?v=gallery-1').then(({Brain2PrintExtras})=>{
+      brain2printExtrasPromise=import('./brain2print-extras.js?v=navy-studio-1').then(({Brain2PrintExtras})=>{
         brain2printExtras=new Brain2PrintExtras($('#view-brain2print'),ASSET_VERSION);
         brain2printExtras.setActive(activeView==='brain2print');
       }).catch(error=>{
@@ -150,16 +141,11 @@ function readRoute(moveFocus=false) {
 document.addEventListener('click',event=>{
   if (event.defaultPrevented || event.button!==0 ||
       event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  const link=event.target.closest('a[href],button[data-go]');
+  const link=event.target.closest('a[href]');
   if (!link || (link.target && link.target!=='_self') || link.hasAttribute('download')) return;
-  const url=new URL(link.href || '#'+link.dataset.go,location.href);
+  const url=new URL(link.href);
   if (url.origin!==location.origin || url.pathname!==location.pathname || url.search!==location.search) return;
 
-  if (link.matches('[data-viewer-jump]')) {
-    event.preventDefault();
-    jumpToViewer();
-    return;
-  }
   if (link.matches('.skip-link')) {
     event.preventDefault();
     const main=$('#main');

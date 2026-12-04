@@ -2,13 +2,13 @@
   "id": "/brain-mri-explorer/",
   "name": "Devin’s Brain",
   "short_name": "Devin’s Brain",
-  "description": "Explore Devin’s MRI in 3D, browse the scan, and discover a brain you can print.",
+  "description": "Interactive brain MRI, acquired slices and printable models.",
   "lang": "en",
   "start_url": "./#brain2print",
   "scope": "./",
   "display": "standalone",
-  "theme_color": "#eeeae0",
-  "background_color": "#eeeae0",
+  "theme_color": "#0c1625",
+  "background_color": "#0c1625",
   "icons": [
     {
       "src": "./public/images/icon-192.png",

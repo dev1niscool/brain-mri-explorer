@@ -1,6 +1,6 @@
 # Inside Devin
 
-A personal MRI exhibit: a rotatable Brain2Print reconstruction, brain-in-MRI cutaways, original and linked axial/coronal/sagittal images, interactive MRI volume rendering, 3D-print downloads, geometric model statistics, and an annotated AI image review.
+An interactive MRI viewer with a Brain2Print reconstruction, acquired slices, linked MRI planes, volume rendering, print files, model measurements and an annotated AI review.
 
 ## Run locally
 
@@ -14,21 +14,23 @@ Open `http://localhost:8765/`. Serve this folder over HTTP; browser modules and 
 
 ## Interface
 
-The six tabs are **Devin’s Brain**, **Slice Studio**, **Volume Studio**, **Print lab**, **Statistics** and **AI interpretation**. Devin’s Brain is the landing view. Existing links to these views open their named tabs; the logo, the former `#explore` link and unrecognized links return to the landing view. The former Explore tab and its renderer have been removed. Print lab loads its own model preview when needed.
+The six views are **3D brain**, **Slice Studio**, **Volume Studio**, **Print lab**, **Statistics** and **AI interpretation**. The home URL and legacy `#explore` link open the interactive brain. Each view has its own URL and supports browser Back and Forward.
 
 The final tab opens at `#ai-interpretation`. It pairs cropped images with toggleable anatomical landmarks, the radiologist’s impression, image checks of MedGemma 1.5 and MedGemma 2 observations, and same-exam SynthSeg volume estimates. Model and software references appear at the end of the tab.
 
 The landing page also includes a lazy-loaded MRI cutaway using the saved brain mesh and its matching conformed T1 volume. Its print section offers the exact 96,828-triangle surface and a 40,000-triangle compact STL, both in original millimeter coordinates, plus a size planner and slicer instructions. `public/data/b2p-print-editions.json` records mesh checks and sampled simplification differences. These checks do not establish anatomical accuracy; the automated reconstruction remains incomplete near the upper cortex.
 
-The site pairs warm paper with dark imaging workspaces. The homepage shows a still rendered from the full-detail Brain2Print mesh and links directly to the 3D viewer, MRI slices and AI review. All six views have shareable links and support browser Back and Forward. On a fresh visit, the pixel-brain welcome screen appears with the first paint and fades as the page becomes usable. Skip intro and Escape dismiss it. Reload, history navigation and reduced-motion visits bypass it. The 3D viewer shows its own loading status.
-
-Print lab opens directly on the model. “Play printer animation” shows a short illustration using the existing captured-head preview. The visitor can end it with the same button or Escape. Leaving Print lab also ends playback. The animation control is hidden for reduced-motion visits.
+The site opens on the 3D viewer against a dark navy background. The small pixel brain in the header fills in over 480 milliseconds on a fresh navigation. The page is interactive throughout. Reduced motion, reloads and history navigation show the finished mark.
 
 Slice Studio opens in **Original slices** mode. Its axial T1, coronal FLAIR, and sagittal T1 panels show each acquisition’s own 512 × 512 pixel grid, with no spatial resampling. They are separate acquisitions: contrast and slice positions differ, and they are browsed independently. Intensity values are windowed into 8-bit browser previews; this does not alter the source files. All three image windows remain centered and preserve physical proportions.
 
+The original-slice viewer includes five brain-masked preview positions for each acquisition. The number under each preview is the acquired slice it opens. **Source** uses the original display window. **Brain** linearly maps the 2nd and 98th percentiles of nonzero intensities inside a conservative brain mask to black and white, separately for each acquisition. Both settings use the same acquired slice positions.
+
+To rebuild the previews and windows from the public display data, run `python tools/export_slice_navigation.py` with MONAI Core 1.5.1 and the dependencies listed in the script. It maps the masks into each native acquisition using MRI spatial coordinates, applies the per-series contrast window to the masked preview pixels, and downsamples each preview to 96 × 96. The JSON index links those previews to the native sliders.
+
 **Linked volume** samples public 8-bit display copies on the original native grids, using each file’s sform affine and linear interpolation. Spatial dimensions and affines are unchanged; full-range intensity quantization removes the original scalar precision. Normal-window differences are at most 1–2 of 255 gray levels. It avoids the older spatially resampled 1.25 mm intermediate preview. Crosshairs connect three RAS planes in one selected volume. The Axial · T1, Coronal · FLAIR and Sagittal · T1 shortcuts select the acquisition with finer sampling in the preferred direction; they change the source for all three views together. They do not fuse acquisitions. Thickness and spacing still limit the other two directions. The 0.5 mm navigation grid represents interpolated positions, not acquired resolution. The axial tilt control rotates only the displayed image, crosshairs and direction markers; click locations are mapped back to the same RAS navigation positions. It does not register anatomy or modify MRI files. The initial axial T1 view uses an approximate +6° clockwise display adjustment, supported by checks across central slices. Other sequences start at their native angle. Each sequence remembers its manual adjustment while the page is open. Native angle restores the original display orientation.
 
-The **Devin’s Brain** tab opens a saved result computed from Devin’s scan with the actual Brain2Print pipeline. Visitors can compare predicted tissue and subcortical labels with the MRI, use the label legend, rotate the surface, download its STL, or rerun the model on their own device. A compact illustration with 01–04 buttons below the viewer explains the scan-to-labels-to-mesh process; its schematic shapes are separate from the actual MRI result. Print lab makes this Brain2Print surface the primary download. The earlier HD-BET brain and its fitted stand remain under “Earlier reconstruction & stand,” and Statistics continues to measure the HD-BET brain and captured-head models.
+The **3D brain** tab opens a saved result computed from Devin’s scan with the actual Brain2Print pipeline. Visitors can compare predicted tissue and subcortical labels with the MRI, use the label legend, rotate the surface, download its STL, or rerun the model on their own device. A compact illustration with 01–04 buttons below the viewer explains the scan-to-labels-to-mesh process; its schematic shapes are separate from the actual MRI result. Print lab makes this Brain2Print surface the primary download. The earlier HD-BET brain and its fitted stand remain under “Earlier reconstruction & stand,” and Statistics continues to measure the HD-BET brain and captured-head models.
 
 ## Volume Studio
 
@@ -104,7 +106,7 @@ Box, rotated rectangle, circle and ellipse checks verify units and formulas. All
 
 ## Brain2Print
 
-The first tab is titled “Devin’s Brain.” Its footer credits Brain2Print and links to the team’s [2025 paper in Scientific Reports](https://www.nature.com/articles/s41598-025-00014-5), a Nature Portfolio journal. The publication credit refers to the software.
+The first tab’s footer credits Brain2Print and links to the team’s [2025 paper in Scientific Reports](https://www.nature.com/articles/s41598-025-00014-5), a Nature Portfolio journal. The publication credit refers to the software.
 
 The dedicated tab embeds an adaptation of [niivue/brain2print at commit `efd4adaca25f07384bb088de27f93bc6528cd999`](https://github.com/niivue/brain2print/tree/efd4adaca25f07384bb088de27f93bc6528cd999). Its saved segmentation and mesh were computed from Devin’s axial T1-FLAIR scan. The same model can run again in the visitor’s browser using TensorFlow.js and WebGL, subject to the device’s graphics and memory limits. The saved result can be explored without rerunning inference. The viewer exports STL. At the owner’s request, links beneath “Made with Brain2Print” offer all 11 original NIfTI files individually and together as a ZIP, alongside brain2print.org. Every download opens a password dialog and calls the separate Cloudflare service; no password, verifier or original file bytes are embedded in the public site. The nine scan volumes preserve their stored resolution; the two Brain2Print outputs are the resampled input MRI and predicted label volume. The ZIP contains those exact files and a README explaining their provenance and geometry. Experimental local intermediates are not additional acquisitions and are not included. The three-plane localizer remains in the DICOM archive because it is not one coherent 3D volume.
 
@@ -128,6 +130,6 @@ The website has no accounts, analytics or tracking cookies. Its imaging interact
 
 ## Home-screen icons and link previews
 
-The home-screen icon, favicon, and sharing banner reuse the pink pixel brain from the welcome animation. `site.webmanifest` keeps installed shortcuts inside `/brain-mri-explorer/` and opens Devin’s Brain. iOS also has an explicit 180-pixel Apple touch icon; other launchers have 192- and 512-pixel icons and a separate maskable version.
+The home-screen icon, favicon, and sharing banner reuse the pink pixel brain from the site header. `site.webmanifest` keeps installed shortcuts inside `/brain-mri-explorer/` and opens Devin’s Brain. iOS also has an explicit 180-pixel Apple touch icon; other launchers have 192- and 512-pixel icons and a separate maskable version.
 
 Open Graph and Twitter card metadata are in the initial HTML, so messaging apps can read them without running JavaScript. The 1200 × 630 PNG sharing image is an illustration, not an MRI rendering. It uses an absolute HTTPS URL and stays below 1 MB. The site requires a connection; no offline cache or service worker is installed.

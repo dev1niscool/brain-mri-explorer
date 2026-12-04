@@ -1,10 +1,9 @@
 /* Legend swatches mirror the saved MRI label overlay. */
 .gray { background: #d6989e; }
 .white { background: #91cbb9; }
-.live-dot { display: none; }
 .controls > button, .controls details button { display: block; width: 100%; margin-top: 8px; }
-.controls button.primary { background: var(--text); color: #202520; border-color: var(--text); }
-.controls button.primary:hover:not(:disabled) { background: #fffaf0; border-color: #fffaf0; }
+.controls button.primary { background: var(--accent); color: #0c1625; border-color: var(--accent); }
+.controls button.primary:hover:not(:disabled) { background: #bddcff; border-color: #bddcff; }
 .adjustments { margin: 18px 0 12px; }
 .controls label { display: block; margin: 12px 0; }
 select { display: block; width: 100%; margin-top: 6px; }
