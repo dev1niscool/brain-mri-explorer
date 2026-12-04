@@ -1,0 +1,50 @@
+/* Compact navigation among previewed positions in the original acquisition. */
+.native-slice-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(.2rem, .6vw, .45rem);
+  padding: 0 clamp(.6rem, 1.3vw, 1.15rem) .75rem;
+}
+.native-slice-strip button {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: end;
+  justify-items: center;
+  min-inline-size: 0;
+  min-height: 44px;
+  padding: .22rem .12rem .16rem;
+  border: 1px solid #354a63;
+  border-bottom: 2px solid #354a63;
+  border-radius: 3px;
+  background: var(--exhibit-well);
+  color: var(--exhibit-muted);
+}
+.native-slice-strip img {
+  display: block;
+  inline-size: 100%;
+  max-block-size: 3.25rem;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.native-slice-strip span {
+  margin-block-start: .12rem;
+  font: 600 .73rem/1.3 var(--exhibit-sans);
+  font-variant-numeric: tabular-nums;
+}
+.native-slice-strip button:hover, .native-window-control button:hover { background: #1b3048; color: var(--exhibit-ink); }
+.native-slice-strip button[aria-current="true"] { border-color: #719ac4; border-bottom-color: #b1d8ff; color: #e6efff; }
+.native-slice-strip button:focus-visible, .native-window-control button:focus-visible { outline: 2px solid #a4d1ff; outline-offset: 2px; }
+.native-window-control { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; color: var(--exhibit-muted); }
+.native-window-control button {
+  min-height: 40px;
+  min-width: 4rem;
+  padding: .32rem .7rem;
+  border: 1px solid #48607c;
+  border-radius: 3px;
+  background: var(--exhibit-panel);
+  color: var(--exhibit-ink);
+}
+.native-window-control button[aria-pressed="true"] { border-color: #91bae5; background: #243e5c; }
+.native-monai-note { margin: 0; padding: .25rem clamp(.75rem, 1.5vw, 1.25rem) .85rem; color: var(--exhibit-muted); font-size: .88rem; line-height: 1.48; max-width: 86ch; }
+.native-monai-note a { color: var(--exhibit-accent); text-underline-offset: .18em; }
+@media (max-width: 760px) { .native-window-control button { min-height: 44px; } }

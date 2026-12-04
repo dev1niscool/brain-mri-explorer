@@ -127,7 +127,7 @@ async function run() {
           if(token!==runToken)return;
           const seconds=(performance.now()-startTime)/1000;
           segmentationSeconds=seconds;
-          $('result-label').textContent='COMPUTED IN THIS BROWSER';
+          $('result-label').textContent='Computed in this browser';
           $('result-description').textContent='Brain2Print has predicted labels from the public 8-bit display MRI. This can differ from the saved original-source result. Build a surface from their combined foreground.';
           $('run').textContent='Run segmentation again';
           setView('both'); finish(`Tissue segmentation complete in ${Math.round(seconds)} seconds. Creating the surface next…`);
@@ -173,13 +173,13 @@ async function makeMesh() {
     styleMesh(); setView('surface');
     const seconds=Math.round((performance.now()-startTime)/1000);
     finish(`Brain2Print surface ready. Mesh creation took ${seconds} seconds.`);
-    $('result-label').textContent=freshSegmentation?'COMPUTED IN THIS BROWSER':'MESH REBUILT IN THIS BROWSER';
+    $('result-label').textContent=freshSegmentation?'Computed in this browser':'Rebuilt in this browser';
     $('result-description').textContent=freshSegmentation?'This surface was computed from the public 8-bit MRI copy. It can differ from the saved original-source result.':'This surface was rebuilt from the 1.25 mm public label display. Its boundaries can differ from the saved original-label result.';
   }catch(error){if(token===runToken)fail(error);}
 }
 
 async function main() {
-  nv=new BrainSurfaceNiivue({backColor:[17/255,23/255,20/255,1],show3Dcrosshair:false,isOrientCube:true,isRadiologicalConvention:true,sagittalNoseLeft:true,isSliceMM:true,meshThicknessOn2D:0,multiplanarLayout:2,crosshairColor:[.6,.8,.75,.8],dragAndDropEnabled:false,onLocationChange:data=>{const value=data?.values?.[1]?.value;const label=tissueColors.labels[Math.round(value)];if(label)$('picked-label').textContent='Predicted label: '+label.replaceAll('-',' ');}});
+  nv=new BrainSurfaceNiivue({backColor:[7/255,16/255,26/255,1],show3Dcrosshair:false,isOrientCube:true,isRadiologicalConvention:true,sagittalNoseLeft:true,isSliceMM:true,meshThicknessOn2D:0,multiplanarLayout:2,crosshairColor:[.6,.8,.75,.8],dragAndDropEnabled:false,onLocationChange:data=>{const value=data?.values?.[1]?.value;const label=tissueColors.labels[Math.round(value)];if(label)$('picked-label').textContent='Predicted label: '+label.replaceAll('-',' ');}});
   await nv.attachToCanvas($('brain2print-canvas'));
   nv.opts.dragMode=nv.dragModes.pan; nv.opts.multiplanarForceRender=true; nv.opts.yoke3Dto2DZoom=false; nv.opts.crosshairGap=9; nv.volScaleMultiplier=1.65;
   $('run').onclick=run; $('mesh').onclick=makeMesh;
@@ -205,10 +205,10 @@ async function main() {
     overlay.setColormapLabel(tissueColors);overlay.opacity=.45;await nv.addVolume(overlay);hasLabels=true;
     await nv.loadMeshes([{url:new URL(saved.meshFile,dataBase).href}]);
     styleMesh();
-    $('result-label').textContent='SAVED BRAIN2PRINT RESULT';
-    $('result-description').textContent='The saved surface is Brain2Print’s actual original-source result. MRI intensities are reduced for public display, and the label overlay uses a 1.25 mm grid. Reruns use a public 8-bit MRI copy and can differ.';
+    $('result-label').textContent='Saved reconstruction';
+    $('result-description').textContent='The surface comes from the original scan. The public label overlay uses a 1.25 mm grid. Reruns use an 8-bit MRI copy and may produce a different surface.';
     $('run').textContent='Rerun on display MRI';
-    status('Saved result loaded. No new processing has run on this device.');
+    status('Saved surface loaded.');
   }catch(error){
     while(nv.meshes.length)nv.removeMesh(nv.meshes[0]);
     await nv.loadVolumes([{url:sourceUrl}]);hasLabels=false;

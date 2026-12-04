@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "series": [
+    {
+      "id": "native-t1-axial",
+      "brainWindow": [
+        27.0,
+        106.0
+      ],
+      "previews": [
+        {
+          "index": 9,
+          "file": "axial-09.png"
+        },
+        {
+          "index": 12,
+          "file": "axial-12.png"
+        },
+        {
+          "index": 15,
+          "file": "axial-15.png"
+        },
+        {
+          "index": 19,
+          "file": "axial-19.png"
+        },
+        {
+          "index": 22,
+          "file": "axial-22.png"
+        }
+      ]
+    },
+    {
+      "id": "native-flair-coronal",
+      "brainWindow": [
+        82.0,
+        192.0
+      ],
+      "previews": [
+        {
+          "index": 5,
+          "file": "coronal-05.png"
+        },
+        {
+          "index": 9,
+          "file": "coronal-09.png"
+        },
+        {
+          "index": 14,
+          "file": "coronal-14.png"
+        },
+        {
+          "index": 18,
+          "file": "coronal-18.png"
+        },
+        {
+          "index": 23,
+          "file": "coronal-23.png"
+        }
+      ]
+    },
+    {
+      "id": "native-t1-sagittal",
+      "brainWindow": [
+        29.0,
+        106.0
+      ],
+      "previews": [
+        {
+          "index": 4,
+          "file": "sagittal-04.png"
+        },
+        {
+          "index": 8,
+          "file": "sagittal-08.png"
+        },
+        {
+          "index": 12,
+          "file": "sagittal-12.png"
+        },
+        {
+          "index": 16,
+          "file": "sagittal-16.png"
+        },
+        {
+          "index": 20,
+          "file": "sagittal-20.png"
+        }
+      ]
+    }
+  ]
+}

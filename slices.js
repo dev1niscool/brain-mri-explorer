@@ -1,6 +1,6 @@
 import { parseNativeNifti, createLinkedGrid, renderLinkedPlane } from './linked-volume.js?v=protected-nifti-1';
 
-const ASSET_VERSION = new URL(import.meta.url).searchParams.get('v') || 'protected-nifti-1';
+const ASSET_VERSION = 'mri-display-2';
 
 export function sliceAssetUrl(file) {
   const url = new URL(`public/data/${file}`, document.baseURI);
@@ -87,8 +87,7 @@ export class LinkedVolumeViews {
     this.root.replaceChildren();
     this.root.classList.add('slice-studio');
     const detailChoice = this.el('section', 'slice-detail-choice panel');
-    const detailCopy = this.el('div');
-    detailCopy.append(this.el('h2', '', 'Choose the sharpest direction'), this.el('p', 'muted', 'Each scan captures one direction in finer detail. All three views stay linked to whichever scan you choose.'));
+    const shortcuts = this.el('div', 'slice-direction-shortcuts');
     const detailActions = this.el('div', 'slice-detail-actions');
     detailActions.setAttribute('role', 'group'); detailActions.setAttribute('aria-label', 'Preferred detail direction');
     this.detailButtons = new Map();
@@ -98,11 +97,9 @@ export class LinkedVolumeViews {
       this.on(button, 'click', () => { this.select.value = id; this.setActive(id.split('-')[1]); this.load(id); });
       detailActions.append(button); this.detailButtons.set(id, button);
     }
-    detailChoice.append(detailCopy, detailActions);
-    const toolbar = this.el('div', 'slice-toolbar panel');
+    shortcuts.append(this.el('h2', '', 'Select by acquired plane'), detailActions);
     const sequenceLabel = this.el('label', 'control slice-sequence', 'MRI sequence');
     this.select = this.el('select');
-    this.select.style.display = 'block'; this.select.style.marginTop = '8px';
     this.select.setAttribute('aria-label', 'MRI sequence');
     for (const s of this.series) {
       const option = this.el('option', '', String(s.label || s.sequence || s.id));
@@ -110,8 +107,14 @@ export class LinkedVolumeViews {
       this.select.append(option);
     }
     sequenceLabel.append(this.select);
-    toolbar.append(sequenceLabel);
+    detailChoice.append(sequenceLabel);
     this.on(this.select, 'change', () => this.load(this.select.value));
+
+    const displayOptions = this.el('details', 'slice-display-options');
+    displayOptions.open = window.matchMedia('(min-width: 761px)').matches;
+    const toolbar = this.el('div', 'slice-toolbar panel');
+    displayOptions.append(this.el('summary', '', 'Display controls'), toolbar);
+    if (detailActions.childElementCount) toolbar.append(shortcuts);
 
     const makeRange = (name, min, max, value, change) => {
       const label = this.el('label', 'control slice-adjustment');
@@ -215,20 +218,21 @@ export class LinkedVolumeViews {
         if (delta) { event.preventDefault(); this.setActive(plane.id); this.step(plane, delta); }
       });
     }
-    const instructions = this.el('p', 'slice-notes muted', 'Click an image to move the linked crosshairs. Scroll over a view or use its slider to browse. R and L refer to the person’s right and left; A = front, P = back, S = top, I = bottom.');
+    const instructions = this.el('p', 'slice-notes muted', 'Click an image to move all three crosshairs. Scroll, drag a slice slider or use the arrow keys to browse. R/L mark the person’s right/left, A/P front/back, and S/I top/bottom.');
     const tiltNote = this.el('p', 'slice-notes muted', 'T1 axial starts with an approximate +6° display tilt. Adjust Axial tilt to taste, or choose Native angle for 0°. Direction markers and crosshairs follow the image. This does not register the anatomy or change the data or the other two cutting planes.');
     const caveat = this.el('p', 'slice-notes muted', 'Views sample public 8-bit display image values on the original spatial grid, with linear interpolation. Intensity precision is reduced; spatial sampling is unchanged. The fine navigation steps do not represent new acquired slices. Source slices are 5 mm thick, spaced about 6.5 mm apart; the other directions remain softer. Changing scans preserves the nearest scanner position, without correcting for movement or differences in contrast. These views are not for diagnosis.');
     const resolutionHelp = this.el('details', 'slice-resolution-help');
-    resolutionHelp.append(this.el('summary', '', 'What would make all three directions sharper?'), this.el('p', '', 'A whole-brain 3D T1 acquisition with roughly 1 mm isotropic sampling and no slice gaps would provide much more balanced detail. This export contains only 2D acquisitions. Converting DICOM to NIfTI changes the container, not the measured resolution. If a 3D series was acquired during this examination, its complete original export would be useful here.'));
+    resolutionHelp.append(this.el('summary', '', 'Sampling and alignment'), caveat, tiltNote, this.el('p', '', 'A whole-brain 3D T1 acquisition with roughly 1 mm isotropic sampling and no slice gaps would provide much more balanced detail. This export contains only 2D acquisitions. Converting DICOM to NIfTI changes the container, not the measured resolution. If a 3D series was acquired during this examination, its complete original export would be useful here.'));
     const sourceLink = this.el('a', '', 'About 3D T1 acquisition protocols ↗');
     sourceLink.href = 'https://adni.loni.usc.edu/help-faqs/faqs/'; sourceLink.target = '_blank'; sourceLink.rel = 'noopener noreferrer'; resolutionHelp.append(sourceLink);
-    this.root.append(detailChoice, toolbar, this.status, this.retry, this.metadata, this.grid, instructions, tiltNote, caveat, resolutionHelp);
+    this.root.append(detailChoice, displayOptions, this.status, this.retry, this.grid, this.metadata, instructions, resolutionHelp);
     this.setActive(this.active); this.scheduleRender();
   }
 
   setStatus(message, error = false) {
     this.status.textContent = message;
     this.status.classList.toggle('is-error', error);
+    this.status.classList.remove('is-ready');
     this.retry.hidden = !error || this.series.length === 0;
   }
 
@@ -292,8 +296,9 @@ export class LinkedVolumeViews {
       this.straightenButton.hidden = series.id !== 't1-axial';
       const nativeSpacing = Array.isArray(series.nativeSpacing) ? series.nativeSpacing : spacing;
       const format = numbers => numbers.map(n => Number(n).toFixed(2).replace(/\.?0+$/, '')).join(' × ');
-      this.metadata.textContent = `${series.label || series.sequence || 'MRI'} · ${series.sourceSlices} acquired slices · Stored spacing ${format(nativeSpacing)} mm · Display image values · 0.5 mm navigation steps (interpolated)`;
-      this.setStatus(`All three views are linked. This scan has its finest detail in the ${source.sourcePlane.name} direction.`);
+      this.metadata.textContent = `${series.label || series.sequence || 'MRI'} · ${series.sourceSlices} acquired slices · ${format(nativeSpacing)} mm source spacing · 0.5 mm interpolated navigation steps · Sharpest in the ${source.sourcePlane.name.toLowerCase()} plane.`;
+      this.setStatus(`${series.label || series.sequence || 'MRI'} loaded in all three views.`);
+      this.status.classList.add('is-ready');
       this.scheduleRender();
     } catch (error) {
       if (token === this.loadToken && !this.disposed && error.name !== 'AbortError') this.setStatus(error.message || 'The MRI could not be loaded. Please retry.', true);
@@ -512,8 +517,8 @@ export class SliceStudio {
       this.buttons[id].setAttribute('aria-pressed', String(id === mode));
     }
     this.note.textContent = mode === 'native'
-      ? 'Each view uses its own acquisition; contrast and slice positions differ.'
-      : 'Three connected views from public display data on the original spatial grid. Choose a scan below to prioritize detail in its acquired direction.';
+      ? 'Each plane has its own scan and slice position.'
+      : 'Browse the same scan in three linked planes.';
     if (this[mode]) { this[mode].resume(); return; }
     if (mode === 'linked') {
       this.linked = new LinkedVolumeViews(this.roots.linked, this.manifest);
@@ -522,9 +527,7 @@ export class SliceStudio {
     const loading = document.createElement('p'); loading.className = 'slice-status muted'; loading.setAttribute('role', 'status');
     loading.textContent = 'Loading original MRI slices…'; this.roots.native.replaceChildren(loading);
     try {
-      const moduleUrl = new URL('./native-slices.js', import.meta.url);
-      moduleUrl.searchParams.set('v', ASSET_VERSION);
-      const { NativeViews } = await import(moduleUrl.href);
+      const { NativeViews } = await import('./native-slices.js?v=navy-studio-1');
       if (token !== this.token || this.disposed || this.mode !== 'native') return;
       this.native = new NativeViews(this.roots.native, {
         assetUrl: sliceAssetUrl, displayTransform: getSliceDisplayTransform,

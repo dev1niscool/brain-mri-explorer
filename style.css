@@ -254,10 +254,9 @@ dialog > p { font-size: 14px; line-height: 1.8; color: #a9b9cf; }
 .skip-link { position: fixed; top: -80px; left: 20px; background: #152338; border: 1px solid #526c8a55; border-radius: 10px; color: #a9b9cf; padding: 10px 15px; z-index: 999; }
 .skip-link:focus { top: 12px; }
 
-/* Brief page-entry introduction. */
-/* The branded handoff stays inside the home viewer while its own UI starts. */
+/* Loading feedback belongs to the embedded viewer. */
 .welcome-frame-shell { position: relative; }
-#welcome-frame-status { position: absolute; z-index: 1; inset: 0; display: flex; gap: 12px; align-items: flex-start; justify-content: center; padding-top: clamp(75px, 18vh, 160px); background: #101c2c; color: #b9cbd9; font-size: 15px; }
+#welcome-frame-status { position: absolute; z-index: 1; inset: 0; display: flex; gap: 12px; align-items: flex-start; justify-content: center; padding-top: clamp(75px, 18vh, 160px); background: #07101a; color: #b9cbd9; font-size: 15px; }
 #welcome-frame-status svg { width: 32px; height: 32px; }
 #welcome-frame-status span, #welcome-frame-link { line-height: 32px; }
 #welcome-frame-link { color: #a7dac8; text-underline-offset: .15em; }

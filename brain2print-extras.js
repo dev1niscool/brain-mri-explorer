@@ -45,7 +45,7 @@ export class Brain2PrintExtras {
     this.observer = new IntersectionObserver(entries => {
       this.nearViewport = entries.some(entry => entry.isIntersecting);
       if (this.active && this.nearViewport) this.ensureContext();
-    }, { rootMargin: '250px 0px' });
+    });
     this.observer.observe(this.section);
     this.updateScale(); this.loadPrintEditions();
   }
