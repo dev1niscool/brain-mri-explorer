@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0d1522">
+  <meta name="theme-color" content="#eeeae0">
   <meta name="description" content="Explore Devin’s MRI in 3D, browse the scan, and discover a brain you can print.">
   <meta name="application-name" content="Devin’s Brain">
   <meta name="apple-mobile-web-app-title" content="Devin’s Brain">
@@ -28,22 +28,22 @@
   <title>Inside Devin</title>
   <!-- Keep the first welcome frame independent of the interactive views and their styles. -->
   <style>
-    html { background: #0d1625; color-scheme: dark; }
+    html { background: #eeeae0; color-scheme: light; }
     .welcome-symbols { position: absolute; pointer-events: none; }
     #welcome-screen { display: none; }
     html[data-welcome] #welcome-screen {
       position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center;
-      color: #e4edf7; background: radial-gradient(ellipse at 64% 55%, #182d3d, #0d1625 70%);
+      color: #f0eadc; background: #111714;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       opacity: 1; transition: opacity 180ms ease-out;
     }
     html[data-welcome="leaving"] #welcome-screen { opacity: 0; pointer-events: none; }
     .welcome-content { padding: 20px; text-align: center; }
     .welcome-brain { width: 108px; height: 108px; display: block; margin: 0 auto 24px; filter: drop-shadow(0 8px 18px #070d1d80); }
-    #welcome-title { color: #e4edf7; font-size: clamp(32px, 4.4vw, 55px); line-height: 1.15; font-weight: 450; letter-spacing: -.04em; margin: 0; }
-    #welcome-title span { color: #b2d9ca; }
-    #welcome-skip { margin: 24px 0 0; padding: 10px 16px; min-height: 44px; font: inherit; font-size: 14px; color: #cfdfeb; background: transparent; border: 1px solid #657788; border-radius: 99px; cursor: pointer; }
-    #welcome-skip:focus-visible { outline: 2px solid #a7dac8; outline-offset: 3px; }
+    #welcome-title { color: #f0eadc; font-family: Georgia, serif; font-size: clamp(32px, 4.4vw, 55px); line-height: 1.15; font-weight: 450; letter-spacing: -.04em; margin: 0; }
+    #welcome-title span { color: #edb2c7; }
+    #welcome-skip { margin: 24px 0 0; padding: 10px 16px; min-height: 44px; font: inherit; font-size: 14px; color: #dfded4; background: transparent; border: 1px solid #69756c; border-radius: 3px; cursor: pointer; }
+    #welcome-skip:focus-visible { outline: 2px solid #f0c3ae; outline-offset: 3px; }
     @media (prefers-reduced-motion: reduce) { html[data-welcome] #welcome-screen { display: none; transition: none; } }
   </style>
   <script>
@@ -63,7 +63,12 @@
       document.addEventListener('click', e => { if (e.target.closest('#welcome-skip')) dismiss(); }, options);
       document.addEventListener('keydown', e => { if (e.key === 'Escape') dismiss(); }, options);
       window.addEventListener('pagehide', dismiss, options);
-      setTimeout(dismiss, 1600);
+      setTimeout(() => {
+        if (!root.hasAttribute('data-welcome')) return;
+        // A blocking stylesheet can leave the welcome as the only parsed content.
+        if (document.querySelector('main') || document.readyState !== 'loading') dismiss();
+        else document.addEventListener('DOMContentLoaded', dismiss, { once: true, signal: watch.signal });
+      }, 1600);
     })();
   </script>
   <link rel="canonical" href="https://dev1niscool.github.io/brain-mri-explorer/">
@@ -83,7 +88,7 @@
       <button type="button" id="welcome-skip">Skip intro</button>
     </div>
   </section>
-  <script src="./welcome.js?v=welcome-2" async></script>
+  <script src="./welcome.js?v=gallery-1" async></script>
 
   <link rel="stylesheet" href="./style.css?v=welcome-2">
   <link rel="stylesheet" href="./print-intro.css?v=protected-nifti-1">
@@ -94,27 +99,32 @@
   <link rel="stylesheet" href="./volume.css?v=protected-nifti-1">
   <link rel="stylesheet" href="./ai-interpretation.css?v=1">
   <link rel="stylesheet" href="./ai-image-review.css?v=3">
+  <link rel="stylesheet" href="./exhibit.css?v=gallery-1">
+  <link rel="stylesheet" href="./exhibit-tools.css?v=gallery-1">
+  <link rel="stylesheet" href="./exhibit-views.css?v=gallery-1">
 
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <a class="brand" href="#brain2print" aria-label="Inside Devin, home"><span class="brand-mark" aria-hidden="true">◉</span><span>inside<span class="brand-light">devin</span></span></a>
     <nav class="tabs" aria-label="Atlas views">
-      <button class="tab active" data-view="brain2print" aria-pressed="true"><span>01</span> Devin’s Brain</button>
-      <button class="tab" data-view="slices" aria-pressed="false"><span>02</span> Slice Studio</button>
-      <button class="tab" data-view="volume" aria-pressed="false"><span>03</span> Volume Studio</button>
-      <button class="tab" data-view="print" aria-pressed="false"><span>04</span> Print lab</button>
-      <button class="tab" data-view="statistics" aria-pressed="false"><span>05</span> Statistics</button>
-      <button class="tab" data-view="ai-interpretation" aria-pressed="false"><span>06</span> AI interpretation</button>
+      <a class="tab active" href="#brain2print" data-view="brain2print" aria-current="page">Devin’s Brain</a>
+      <a class="tab" href="#slices" data-view="slices">Slice Studio</a>
+      <a class="tab" href="#volume" data-view="volume">Volume Studio</a>
+      <a class="tab" href="#print" data-view="print">Print lab</a>
+      <a class="tab" href="#statistics" data-view="statistics">Statistics</a>
+      <a class="tab" href="#ai-interpretation" data-view="ai-interpretation">AI interpretation</a>
     </nav>
     <button class="icon-button about-trigger" aria-label="About this MRI">i</button>
   </header>
 
   <main id="main">
-    <section id="view-slices" class="view" hidden aria-label="MRI slice studio"><div class="section-heading"><div><h1>Slice by slice.</h1></div></div><div id="slice-workspace"></div></section>
+    <section id="view-slices" class="view" hidden aria-label="MRI slice studio"><div class="section-heading"><div><h1>Slice Studio</h1><p class="exhibit-deck">Move through the MRI one slice at a time. Switch sequences to see the same anatomy in different contrasts.</p></div></div>
+      <div id="slice-workspace"></div>
+      <nav class="exhibit-related" aria-label="Related MRI views"><a href="#volume">Explore these slices in 3D <span aria-hidden="true">→</span></a><a href="#ai-interpretation">Read the annotated images <span aria-hidden="true">→</span></a></nav>
+    </section>
 
     <section id="view-volume" class="view" hidden aria-label="MRI Volume Studio">
-      <div class="section-heading"><div><h1>Volume Studio.</h1></div></div>
-      <p class="volume-intro">Look through the MRI. Blend its layers, reveal bright structures, or cut through the head.</p>
+      <div class="section-heading"><div><h1>Volume Studio</h1><p class="exhibit-deck">Build a view through the axial T1 scan. Turn the volume, change which tissues show through, or open a cut along the midline.</p></div></div>
       <div id="volume-studio" aria-busy="true">
         <div class="volume-layout panel">
           <div class="volume-stage">
@@ -140,10 +150,12 @@
         <div class="volume-context"><div><p><strong>Your MRI, rendered as a volume.</strong> Every view uses the same axial T1 acquisition. Change the controls to decide which intensities show through.</p><p id="volume-mask-note" hidden>Brain only uses an approximate mask from the earlier HD-BET reconstruction.</p></div><p><strong>Source detail still matters.</strong> The scan has 5 mm slices with approximately 1.5 mm gaps. Interpolation softens the steps; it does not add measured anatomy.</p></div>
       </div>
       <details class="volume-details panel"><summary>How this view works</summary><div><p>The renderer samples through the MRI along each line of sight. Translucent blends the samples, X-ray adds their signal, and Max intensity picks the brightest. “X-ray” names a visual effect on MRI data; it is not an X-ray acquisition or a skull-bone segmentation.</p><p>Whole head shows the captured field of view. Brain only keeps the MRI inside the HD-BET model’s approximate boundary, including its filled internal spaces. The display uses a 1.25 mm interpolated grid and normalized brightness values. Inspired by <a href="https://maxballison.com/" target="_blank" rel="noopener noreferrer">Max Allison’s MRI viewer ↗</a>; built here with Devin’s own scan.</p></div></details>
+      <nav class="exhibit-related" aria-label="Related volume views"><a href="#slices">Inspect the source slices <span aria-hidden="true">→</span></a><a href="#statistics">See model measurements <span aria-hidden="true">→</span></a></nav>
     </section>
 
-    <section id="view-print" class="view" hidden aria-label="3D print lab"><div class="section-heading"><div><h1>A little piece of mind.</h1></div></div>
+    <section id="view-print" class="view" hidden aria-label="3D print lab"><div class="section-heading"><div><h1>Print lab</h1><p class="exhibit-deck">Turn the reconstruction into a physical object. Preview the surface, choose a model and stand, and download the files at their original scale.</p></div></div>
       <div class="print-stage">
+        <button class="print-animation-trigger" type="button" disabled>Play printer animation</button>
         <div id="print-intro" class="print-intro" hidden>
           <div class="mini-printer" aria-hidden="true"><div class="printer-frame"></div><div class="printer-gantry"><div class="printer-nozzle"></div></div><div class="printer-head"><img id="printer-head-preview" alt=""></div><div class="printer-bed"></div><div class="printer-base"><i></i><span>INSIDE DEVIN</span></div></div>
           <p class="printer-caption" role="status">Printing your captured head…</p><div class="printer-progress" aria-hidden="true"><span></span></div>
@@ -157,7 +169,7 @@
           <div class="print-stage-foot"><span>DRAG TO ROTATE · SCROLL TO ZOOM</span><span data-print-dimensions></span></div>
         </div>
         <aside class="print-choice-panel"><h2>Choose your object.</h2>
-          <div class="print-object-options" aria-label="Brain2Print models"><button data-print-object="b2p" aria-pressed="true" disabled><span>01</span> Brain2Print brain</button><button data-print-object="b2p-display" aria-pressed="false" disabled><span>02</span> Brain2Print + stand</button></div>
+          <div class="print-object-options" aria-label="Brain2Print models"><button data-print-object="b2p" aria-pressed="true" disabled>Brain2Print brain</button><button data-print-object="b2p-display" aria-pressed="false" disabled>Brain2Print + stand</button></div>
           <details class="print-other-objects"><summary>More objects</summary><div class="print-object-options" aria-label="Other printable models"><button data-print-object="head" aria-pressed="false" disabled>Captured head</button><button data-print-object="brain" aria-pressed="false" disabled>HD-BET brain</button><button data-print-object="display" aria-pressed="false" disabled>HD-BET brain + stand</button></div></details>
           <p data-print-note>The full-detail Brain2Print surface from Devin’s Brain, ready to download as an STL.</p>
           <span class="control-label">VIEW FROM</span><div class="print-camera-options"><button data-print-camera="front" disabled>Front</button><button data-print-camera="side" disabled>Side</button><button data-print-camera="top" disabled>Top</button></div>
@@ -177,30 +189,50 @@
       <section class="print-scan-note panel"><div><h2>Made from your scan.</h2><p class="measurement">0.47 × 0.47 × 6.5 mm source spacing</p><p>Your individual shape comes from your MRI. The gaps between its 5 mm slices limit the fine folds that can be recovered.</p></div><div><p id="pipeline-summary">The primary print is the saved Brain2Print reconstruction, exported at its original millimeter scale. It leaves some tissue near the top unlabeled. A closed, smooth mesh can be printable while its anatomical boundaries remain approximate.</p><details><summary>Why do the tutorial brains look different?</summary><p>Source resolution, segmentation, sculpting and print scale all affect the result. The second tutorial demonstrates its workflow on a sample MRI and also uses artistic mesh cleanup. This model keeps its connection to your scan; its finer boundaries remain approximate.</p><div class="print-reference-links"><a href="https://www.reddit.com/r/3Dprinting/comments/qpd6my/my_friend_had_to_get_an_mri_of_his_head_we/" target="_blank" rel="noopener noreferrer">Reddit display ↗</a><a href="https://www.youtube.com/watch?v=_etI1yMVegg" target="_blank" rel="noopener noreferrer">Brain2Print tutorial ↗</a><a href="https://www.youtube.com/watch?v=k1WIpwV-8lE" target="_blank" rel="noopener noreferrer">Slicer tutorial ↗</a></div></details><div class="print-reference-links"><a href="https://brain2print.org/" target="_blank" rel="noopener noreferrer">Open Brain2Print ↗</a></div></div></section>
         </div>
       </div>
+      <nav class="exhibit-related" aria-label="Related print views"><a href="#brain2print">Explore the brain surface <span aria-hidden="true">→</span></a><a href="#statistics">Check model dimensions <span aria-hidden="true">→</span></a></nav>
     </section>
     <section id="view-brain2print" class="view active" aria-label="Devin’s Brain in 3D">
-      <div class="section-heading"><div><h1>Devin’s Brain.</h1></div></div>
-      <div class="b2p-introduction"><p>Rotate the brain model, compare it with the MRI, and prepare a copy for 3D printing.</p></div>
-      <div class="b2p-jumps" aria-label="Explore Devin’s Brain"><button class="small-button" data-b2p-jump="b2p-inside">Inside the scan <span aria-hidden="true">↓</span></button><button class="small-button" data-b2p-jump="b2p-printing">Prepare a print <span aria-hidden="true">↓</span></button></div>
+      <div class="exhibit-hero">
+        <div class="exhibit-hero-copy">
+          <p class="exhibit-kicker">A personal MRI atlas</p>
+          <h1 class="exhibit-title">Devin’s Brain.</h1>
+          <p class="exhibit-deck">Explore one brain MRI, from the original slices to a surface you can rotate and print.</p>
+          <div class="exhibit-actions">
+            <a class="exhibit-primary" href="#interactive-brain" data-viewer-jump>Explore in 3D <span aria-hidden="true">↓</span></a>
+            <a class="exhibit-link" href="#slices" data-go="slices">Browse MRI slices</a>
+            <a class="exhibit-link" href="#ai-interpretation" data-go="ai-interpretation">Read the AI review</a>
+          </div>
+        </div>
+        <figure class="exhibit-hero-figure">
+          <img class="exhibit-hero-art" src="./public/images/brain-surface.webp" width="960" height="762" alt="The reconstructed left side of the brain, seen slightly from above." fetchpriority="high">
+          <figcaption><strong>Brain surface</strong><span>T1-weighted MRI · Brain2Print</span>
+            <small class="exhibit-model-note">The automated reconstruction leaves gaps near the top of the model.</small>
+          </figcaption>
+        </figure>
+      </div>
+      <div class="exhibit-viewer-heading">
+        <h2 id="interactive-brain" tabindex="-1">Explore the 3D reconstruction</h2>
+        <div class="b2p-jumps" aria-label="More ways to explore"><button class="small-button" data-b2p-jump="b2p-inside">Inside the scan <span aria-hidden="true">↓</span></button><button class="small-button" data-b2p-jump="b2p-printing">Prepare a print <span aria-hidden="true">↓</span></button></div>
+      </div>
       <div class="b2p-frame-shell welcome-frame-shell">
-        <div id="welcome-frame-status" hidden role="status"><svg viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges"><use href="#welcome-brain"/></svg><span>Loading the 3D viewer…</span><a id="welcome-frame-link" href="./vendor/brain2print/index.html" hidden>Open viewer directly</a></div>
+        <div id="welcome-frame-status" hidden role="status"><svg viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges"><use href="#welcome-brain"/></svg><span>Loading the 3D viewer…</span><a id="welcome-frame-link" href="./vendor/brain2print/index.html?v=gallery-1" hidden>Open viewer directly</a></div>
         <noscript><style>#brain2print-frame { display: none; }</style><p>The interactive 3D viewer requires JavaScript.</p></noscript>
-        <iframe id="brain2print-frame" title="Brain2Print interactive viewer with Devin’s MRI" data-src="./vendor/brain2print/index.html" allow="fullscreen" loading="lazy"></iframe></div>
+        <iframe id="brain2print-frame" title="Brain2Print interactive viewer with Devin’s MRI" data-src="./vendor/brain2print/index.html?v=gallery-1" allow="fullscreen" loading="lazy"></iframe></div>
       <div class="b2p-context"><p><strong>From scan to surface.</strong> This model uses Brain2Print’s BrainChop model and ITK-Wasm mesh tools. Its 17 foreground labels estimate tissues and internal structures; they do not trace individual lobes.</p><p><strong>An experimental reconstruction.</strong> This model leaves some tissue near the top of the brain unlabeled. Use MRI + labels to inspect its estimates. The source has 5 mm slices with gaps; smoothing cannot recover missing detail.</p></div>
       <section id="b2p-inside" class="b2p-feature" aria-labelledby="b2p-inside-title">
-        <div class="b2p-feature-heading"><div><span class="b2p-kicker">IN CONTEXT</span><h2 id="b2p-inside-title" tabindex="-1">The brain, inside the scan.</h2></div><p>Open the MRI volume around the saved brain surface. Both come from the same Brain2Print run and keep their shared spatial coordinates.</p></div>
-        <div class="b2p-frame-shell b2p-context-shell"><p id="b2p-extras-status" role="status">The MRI cutaway loads as you reach this section.</p><iframe id="brain2print-context-frame" title="Brain2Print brain inside its head MRI" data-src="./vendor/brain2print/context.html" loading="lazy" allow="fullscreen" hidden></iframe><button id="b2p-context-retry" class="button" hidden>Retry MRI cutaway</button></div>
+        <div class="b2p-feature-heading"><div><h2 id="b2p-inside-title" tabindex="-1">The brain, inside the scan.</h2></div><p>Open the MRI volume around the saved brain surface. Both come from the same Brain2Print run and keep their shared spatial coordinates.</p></div>
+        <div class="b2p-frame-shell b2p-context-shell"><p id="b2p-extras-status" role="status">The MRI cutaway loads as you reach this section.</p><iframe id="brain2print-context-frame" title="Brain2Print brain inside its head MRI" data-src="./vendor/brain2print/context.html?v=gallery-1" loading="lazy" allow="fullscreen" hidden></iframe><button id="b2p-context-retry" class="button" hidden>Retry MRI cutaway</button></div>
         <p class="b2p-feature-note">The MRI shown here is a public display copy of Brain2Print’s resampled input. It shares the saved surface’s spatial coordinates. This view does not add or correct missing tissue.</p>
       </section>
       <section id="b2p-printing" class="b2p-feature" aria-labelledby="b2p-printing-title">
-        <div class="b2p-feature-heading"><div><span class="b2p-kicker">FROM SCREEN TO SLICER</span><h2 id="b2p-printing-title" tabindex="-1">Print this brain.</h2></div><p>The saved surface has 96,828 triangles. Start with the full STL; use the compact copy if you want a smaller file for editing or slicing.</p></div>
+        <div class="b2p-feature-heading"><div><h2 id="b2p-printing-title" tabindex="-1">Print this brain.</h2></div><p>The saved surface has 96,828 triangles. Start with the full STL; use the compact copy if you want a smaller file for editing or slicing.</p></div>
         <div class="b2p-print-editions">
-          <article class="b2p-print-card panel"><span class="b2p-edition-tag">THE SAVED SURFACE</span><h3>Full detail</h3><strong class="b2p-triangle-count" data-b2p-full-triangles>96,828 <small>triangles</small></strong><div class="b2p-density" aria-hidden="true"><span style="width:100%"></span></div><p>The same geometry as the saved Brain2Print result above, exported as STL.</p><a class="button primary" href="./public/data/b2p-print-full.stl" download="devin-brain2print-full.stl">Download full STL <span aria-hidden="true">↓</span></a><span class="b2p-file-size" data-b2p-full-size>Original millimeter scale</span></article>
-          <article class="b2p-print-card panel"><span class="b2p-edition-tag">LIGHTER TO HANDLE</span><h3>Compact</h3><strong class="b2p-triangle-count" data-b2p-compact-triangles>40,000 <small>triangles</small></strong><div class="b2p-density" aria-hidden="true"><span data-b2p-density style="width:41.3%"></span></div><p>Fewer triangles describe the same surface, with a small measured change in shape.</p><a class="button" href="./public/data/b2p-print-compact.stl" download="devin-brain2print-compact.stl">Download compact STL <span aria-hidden="true">↓</span></a><span class="b2p-file-size" data-b2p-compact-size>Original millimeter scale</span></article>
+          <article class="b2p-print-card panel"><h3>Full detail</h3><strong class="b2p-triangle-count" data-b2p-full-triangles>96,828 <small>triangles</small></strong><div class="b2p-density" aria-hidden="true"><span style="width:100%"></span></div><p>The same geometry as the saved Brain2Print result above, exported as STL.</p><a class="button primary" href="./public/data/b2p-print-full.stl" download="devin-brain2print-full.stl">Download full STL <span aria-hidden="true">↓</span></a><span class="b2p-file-size" data-b2p-full-size>Original millimeter scale</span></article>
+          <article class="b2p-print-card panel"><h3>Compact</h3><strong class="b2p-triangle-count" data-b2p-compact-triangles>40,000 <small>triangles</small></strong><div class="b2p-density" aria-hidden="true"><span data-b2p-density style="width:41.3%"></span></div><p>Fewer triangles describe the same surface, with a small measured change in shape.</p><a class="button" href="./public/data/b2p-print-compact.stl" download="devin-brain2print-compact.stl">Download compact STL <span aria-hidden="true">↓</span></a><span class="b2p-file-size" data-b2p-compact-size>Original millimeter scale</span></article>
         </div>
         <p class="b2p-feature-note" id="b2p-print-verification" role="status">Loading geometry checks…</p>
         <div class="b2p-print-planning panel">
-          <div class="b2p-scale-plan"><span class="b2p-kicker">PLAN THE SIZE</span><h3>How big on your shelf?</h3><label for="b2p-print-scale">Scale in your slicer <output id="b2p-scale-value">75%</output></label><input id="b2p-print-scale" type="range" min="25" max="100" step="5" value="75"><div class="b2p-size-preview" aria-live="polite"><strong id="b2p-print-dimensions">106 × 121 × 91 mm</strong><span>width × depth × height</span></div><p>Apply this percentage in your slicer. Both downloads retain the original millimeter scale.</p></div>
+          <div class="b2p-scale-plan"><h3>How big on your shelf?</h3><label for="b2p-print-scale">Scale in your slicer <output id="b2p-scale-value">75%</output></label><input id="b2p-print-scale" type="range" min="25" max="100" step="5" value="75"><div class="b2p-size-preview" aria-live="polite"><strong id="b2p-print-dimensions">106 × 121 × 91 mm</strong><span>width × depth × height</span></div><p>Apply this percentage in your slicer. Both downloads retain the original millimeter scale.</p></div>
           <div class="b2p-slicer-guide"><h3>Simplify the mesh for your slicer.</h3><ol><li><strong>Try the full STL first.</strong> Triangle count controls mesh complexity. It does not set your printer’s layer height.</li><li><strong>For a lighter mesh, use Compact.</strong> It is already simplified and checked for closed edges.</li><li><strong>To simplify it yourself in PrusaSlicer:</strong> right-click the model → <strong>Simplify model</strong>. Adjust the detail level or triangle reduction, turn on <strong>Show wireframe</strong>, and inspect the preview before applying.</li><li><strong>Check the sliced layers.</strong> Review the folds, thin areas and supports after setting your print size. A smooth screen preview does not guarantee a successful physical print.</li></ol><div class="b2p-print-links"><a href="https://help.prusa3d.com/article/simplify-mesh_238941" target="_blank" rel="noopener noreferrer">PrusaSlicer’s illustrated guide ↗</a><a href="./public/data/b2p-print-notes.txt" download="devin-brain2print-print-notes.txt">Print notes ↓</a></div><p class="b2p-feature-note">These files are the saved Brain2Print result. If you rebuild the model above, use that viewer’s “Download this STL” button for your new version.</p></div>
         </div>
       </section>
@@ -222,9 +254,8 @@
       <div class="b2p-credits"><span>Adapted from Brain2Print · BrainChop · NiiVue · ITK-Wasm</span><a href="./vendor/brain2print/LICENSE" target="_blank" rel="noopener">MIT license ↗</a><a href="./vendor/brain2print/THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener">Credits &amp; licenses ↗</a></div>
     </section>
     <section id="view-statistics" class="view" hidden aria-label="Brain and head statistics">
-      <div class="section-heading"><h1>Statistics.</h1><div class="stats-unit-control" role="group" aria-label="Length units"><button data-stats-unit="mm" aria-pressed="true">mm</button><button data-stats-unit="cm" aria-pressed="false">cm</button></div></div>
+      <div class="section-heading"><div><h1>Statistics</h1><p class="exhibit-deck">Measure the earlier HD-BET brain surface and the captured head model. The rulers show the dimensions of each reconstruction.</p></div><div class="stats-unit-control" role="group" aria-label="Length units"><button data-stats-unit="mm" aria-pressed="true">mm</button><button data-stats-unit="cm" aria-pressed="false">cm</button></div></div>
       <div id="statistics-workspace">
-        <p class="stats-intro">Dimensions and shape measured from the earlier HD-BET brain reconstruction and captured-head model. These estimates are specific to those surfaces and the limits of the scan.</p>
         <p id="statistics-status" role="status">Measuring the models…</p>
         <div id="statistics-content" hidden>
           <div class="stats-measurement-grid panel">
@@ -241,24 +272,25 @@
             </aside>
           </div>
           <div class="stats-facts-grid">
-            <article class="stats-fact panel"><span class="stats-small-label">PROPORTIONS</span><strong data-stats-proportion>—</strong><h2>Front to back, relative to width.</h2><p>The ratio of the two model spans above. It describes this orientation; it is not a clinical head-shape index.</p></article>
-            <article class="stats-fact panel"><span class="stats-small-label">A SIZE YOU CAN PICTURE</span><div class="stats-sphere-line"><span class="stats-sphere" aria-hidden="true"></span><strong data-stats-sphere>—</strong></div><h2>A sphere with the same enclosed volume.</h2><p data-stats-sphere-note>Its diameter gives a scale reference. The sphere is a mathematical comparison, not an average brain.</p></article>
+            <article class="stats-fact panel"><strong data-stats-proportion>—</strong><h2>Front to back, relative to width.</h2><p>The ratio of the two model spans above. It describes this orientation; it is not a clinical head-shape index.</p></article>
+            <article class="stats-fact panel"><div class="stats-sphere-line"><span class="stats-sphere" aria-hidden="true"></span><strong data-stats-sphere>—</strong></div><h2>A sphere with the same enclosed volume.</h2><p data-stats-sphere-note>Its diameter gives a scale reference. The sphere is a mathematical comparison, not an average brain.</p></article>
           </div>
           <section class="stats-shape panel" aria-labelledby="stats-shape-title">
-            <div class="stats-shape-copy"><span class="stats-small-label">YOUR HEAD, IN CROSS SECTION</span><h2 id="stats-shape-title">How round is the outline?</h2><p>Move through horizontal sections of the upper head model. Compare the outline with a circle enclosing the same area.</p><div class="stats-shape-ratio"><strong data-stats-elongation>—</strong><span>as long as it is wide<br><small>1.00× would have equal enclosing spans.</small></span></div><p class="stats-measurement-note">This describes one model outline at the selected height. It is not a clinical cephalic index or a comparison with other people.</p><label class="stats-check"><input id="stats-show-circle" type="checkbox" checked> Circle with the same area</label><label class="stats-check"><input id="stats-show-box" type="checkbox"> Measuring rectangle</label></div>
+            <div class="stats-shape-copy"><h2 id="stats-shape-title">How round is the outline?</h2><p>Move through horizontal sections of the upper head model. Compare the outline with a circle enclosing the same area.</p><div class="stats-shape-ratio"><strong data-stats-elongation>—</strong><span>as long as it is wide<br><small>1.00× would have equal enclosing spans.</small></span></div><p class="stats-measurement-note">This describes one model outline at the selected height. It is not a clinical cephalic index or a comparison with other people.</p><label class="stats-check"><input id="stats-show-circle" type="checkbox" checked> Circle with the same area</label><label class="stats-check"><input id="stats-show-box" type="checkbox"> Measuring rectangle</label></div>
             <div class="stats-shape-workspace"><svg id="stats-contour" viewBox="0 0 520 430" role="img" aria-labelledby="stats-contour-title"><title id="stats-contour-title">Upper head outline compared with an equal-area circle</title></svg><div class="stats-contour-legend"><span><i class="outline-key"></i> Your model outline</span><span><i class="circle-key"></i> Equal-area circle</span></div><div class="stats-contour-control"><div><label for="stats-contour-level">Section height</label><output id="stats-contour-level-label">—</output></div><input id="stats-contour-level" type="range" min="0" max="24" value="12" step="1"><div class="stats-range-labels"><span>Lower in the selected band</span><span>Toward the crown</span></div></div><div class="stats-contour-measures"><span>Length <strong data-stats-contour-length>—</strong></span><span>Width <strong data-stats-contour-width>—</strong></span><span>Area <strong data-stats-contour-area>—</strong></span></div><p class="stats-measurement-note" data-stats-contour-band></p></div>
           </section>
-          <section class="stats-resolution panel"><div><span class="stats-small-label">THE MEASUREMENTS BEHIND THE MODEL</span><h2>Fine pixels. Widely spaced slices.</h2><p>The axial T1 stack has <strong>29 acquired planes</strong>. Interpolation makes a continuous model, but it does not add measured anatomy between those planes.</p></div><div class="stats-sampling"><div><span>Within each image</span><strong>0.47 mm</strong></div><div class="stats-sampling-track"><i style="width:7.21%"></i></div><div><span>Between slice centers</span><strong>6.5 mm</strong></div><div class="stats-sampling-track"><i style="width:100%"></i></div><p>Samples are about 14× farther apart through the stack. Slice thickness is 5 mm, with about 1.5 mm gaps.</p></div></section>
+          <section class="stats-resolution panel"><div><h2>Fine pixels. Widely spaced slices.</h2><p>The axial T1 stack has <strong>29 acquired planes</strong>. Interpolation makes a continuous model, but it does not add measured anatomy between those planes.</p></div><div class="stats-sampling"><div><span>Within each image</span><strong>0.47 mm</strong></div><div class="stats-sampling-track"><i style="width:7.21%"></i></div><div><span>Between slice centers</span><strong>6.5 mm</strong></div><div class="stats-sampling-track"><i style="width:100%"></i></div><p>Samples are about 14× farther apart through the stack. Slice thickness is 5 mm, with about 1.5 mm gaps.</p></div></section>
           <details class="stats-methods panel"><summary>Methods &amp; sources</summary><div><p>Lengths are model bounds along RAS axes (right, anterior, superior). Enclosed volume comes from the closed triangle surface. Dimensions are rounded for display; these values are not clinically validated anatomical measurements.</p><p>Head outlines are the largest closed loops where horizontal planes intersect the model. Length and width are the longer and shorter sides of each outline’s minimum-area enclosing rectangle. The circle has the same enclosed area. Neither the circle nor the rectangle is a population norm.</p><p>The head model includes scalp and face. Its lower field of view is cropped and closed. Brain and head came from separate acquisitions and have not been motion-registered. No brain-to-head occupancy ratio is calculated.</p><p id="stats-source-record"></p><ul><li><a href="https://surfer.nmr.mgh.harvard.edu/fswiki/MorphometryStats" target="_blank" rel="noopener noreferrer">FreeSurfer: definitions of volume measurements</a></li><li><a href="https://surfer.nmr.mgh.harvard.edu/fswiki/FreeSurferBeginnersGuide" target="_blank" rel="noopener noreferrer">FreeSurfer: suitable images for cortical reconstruction</a></li><li><a href="https://github.com/brainchart/Lifespan/blob/main/FAQ.md" target="_blank" rel="noopener noreferrer">Brain Charts: requirements for individual centiles</a></li><li><a href="https://www.nature.com/articles/s41586-022-04554-y" target="_blank" rel="noopener noreferrer">Bethlehem and colleagues: Brain charts for the human lifespan (2022)</a></li></ul></div></details>
         </div>
       </div>
+      <nav class="exhibit-related" aria-label="Related measurement views"><a href="#print">Explore the print files <span aria-hidden="true">→</span></a><a href="#ai-interpretation">Compare the tissue estimates <span aria-hidden="true">→</span></a></nav>
     </section>
 
     <section id="view-ai-interpretation" class="view" hidden aria-labelledby="ai-review-title">
       <div class="ai-intro">
         <div>
-          <h1 id="ai-review-title">AI interpretation.</h1>
-          <p>Explore what two versions of MedGemma saw on the same MRI, how their observations were checked, and what software could measure.</p>
+          <h1 id="ai-review-title">AI interpretation</h1>
+          <p>Compare what MedGemma 1.5 and 2 said with the images they saw. Choose an area below to follow the landmarks and see which observations held up on review.</p>
         </div>
         <aside class="ai-impression" aria-label="Radiologist’s impression">
           <span>Radiologist’s impression</span>
@@ -319,6 +351,7 @@
           <div><dt><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></dt><dd>The local inference software loaded the quantized MedGemma weights and their matching vision projectors, which convert image pixels into inputs the language model can use.</dd></div>
         </dl>
       </section>
+      <nav class="exhibit-related" aria-label="Related image review views"><a href="#slices">Explore the source slices <span aria-hidden="true">→</span></a><a href="#statistics">See model measurements <span aria-hidden="true">→</span></a></nav>
     </section>
 
   </main>
@@ -338,7 +371,7 @@
     </form>
   </dialog>
   <div id="toast" role="status" class="toast" hidden></div>
-  <script type="module" src="./app.js?v=sinus-context-2"></script>
+  <script type="module" src="./app.js?v=gallery-1"></script>
   <script type="module" src="./nifti-downloads.js?v=protected-nifti-1"></script>
 </body>
 </html>

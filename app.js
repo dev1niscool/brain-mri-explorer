@@ -1,4 +1,4 @@
-import {PrintIntro} from './print-intro.js?v=protected-nifti-1';
+import {PrintIntro} from './print-intro.js?v=gallery-1';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -20,15 +20,16 @@ new ResizeObserver(revealActiveTab).observe($('.tabs'));
 
 async function navigate(view) {
   view=resolveView(view);activeView=view;
-  $$('.tab').forEach(button=>{
-    button.classList.toggle('active',button.dataset.view===view);
-    button.setAttribute('aria-pressed',String(button.dataset.view===view));
+  $$('.tab').forEach(link=>{
+    const selected=link.dataset.view===view;
+    link.classList.toggle('active',selected);
+    if (selected) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
   });
   $$('.view').forEach(section=>{
     section.hidden=section.id!==`view-${view}`;
     section.classList.toggle('active',!section.hidden);
   });
-  history.replaceState(null,'',`#${view}`);
   revealActiveTab();
 
   printIntro.setActive(view==='print');
@@ -103,7 +104,7 @@ async function navigate(view) {
   brain2printExtras?.setActive(view==='brain2print');
   if(view==='brain2print') {
     if(!brain2printExtrasPromise) {
-      brain2printExtrasPromise=import('./brain2print-extras.js?v='+ASSET_VERSION).then(({Brain2PrintExtras})=>{
+      brain2printExtrasPromise=import('./brain2print-extras.js?v=gallery-1').then(({Brain2PrintExtras})=>{
         brain2printExtras=new Brain2PrintExtras($('#view-brain2print'),ASSET_VERSION);
         brain2printExtras.setActive(activeView==='brain2print');
       }).catch(error=>{
@@ -119,20 +120,64 @@ async function navigate(view) {
       window.addEventListener('message',event=>{
         if(event.origin===location.origin&&event.source===frame.contentWindow&&event.data?.type==='brain2print:height'&&Number.isFinite(event.data.height))frame.style.height=Math.max(620,Math.min(2200,event.data.height))+'px';
       });
-      const frameUrl=new URL(frame.dataset.src,location.href);
-      frameUrl.searchParams.set('v',ASSET_VERSION);frame.src=frameUrl.href;
+      frame.src=frame.dataset.src;
       import('./brain2print-story.js?v='+ASSET_VERSION).then(({initializeStory})=>initializeStory($('#brain2print-story'))).catch(error=>console.error('Brain2Print story could not load',error));
     } else frame.contentWindow?.postMessage({type:'brain2print:resize'},location.origin);
   }
 }
 
-$$('.tab').forEach(button=>button.addEventListener('click',()=>navigate(button.dataset.view)));
-$$('[data-go]').forEach(button=>button.addEventListener('click',()=>navigate(button.dataset.go)));
-window.addEventListener('hashchange',()=>navigate(location.hash.slice(1)));
-$('.skip-link').addEventListener('click',event=>{
-  event.preventDefault();const main=$('#main');main.tabIndex=-1;
-  main.focus({preventScroll:true});main.scrollIntoView({block:'start'});
+function focusHeading(view) {
+  const heading=$(`#view-${view} h1`);
+  if (!heading) return;
+  heading.tabIndex=-1;
+  heading.focus({preventScroll:true});
+}
+
+function jumpToViewer() {
+  const target=$('#interactive-brain');
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'start'});
+}
+
+function readRoute(moveFocus=false) {
+  const fragment=location.hash.slice(1);
+  const view=resolveView(fragment);
+  navigate(view);
+  if (fragment==='interactive-brain') jumpToViewer();
+  else if (moveFocus && VIEW_IDS.includes(fragment)) focusHeading(view);
+}
+
+document.addEventListener('click',event=>{
+  if (event.defaultPrevented || event.button!==0 ||
+      event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link=event.target.closest('a[href],button[data-go]');
+  if (!link || (link.target && link.target!=='_self') || link.hasAttribute('download')) return;
+  const url=new URL(link.href || '#'+link.dataset.go,location.href);
+  if (url.origin!==location.origin || url.pathname!==location.pathname || url.search!==location.search) return;
+
+  if (link.matches('[data-viewer-jump]')) {
+    event.preventDefault();
+    jumpToViewer();
+    return;
+  }
+  if (link.matches('.skip-link')) {
+    event.preventDefault();
+    const main=$('#main');
+    main.tabIndex=-1;
+    main.focus({preventScroll:true});
+    main.scrollIntoView({block:'start'});
+    return;
+  }
+  const view=url.hash.slice(1);
+  if (!VIEW_IDS.includes(view)) return;
+  event.preventDefault();
+  if (location.hash!==url.hash) history.pushState(null,'',url);
+  navigate(view);
+  focusHeading(view);
+  window.scrollTo({top:0,behavior:'instant'});
 });
+window.addEventListener('hashchange',()=>readRoute(true));
+
 const about=$('#about-dialog');
 $$('.about-trigger').forEach(button=>button.addEventListener('click',()=>about.showModal()));
 $('#close-about').addEventListener('click',()=>about.close());
@@ -144,7 +189,8 @@ about.addEventListener('click',event=>{
 
 async function boot() {
   // Each 3D workspace can open independently of the Slice Studio manifest.
-  await navigate(location.hash.slice(1));
+  if (!location.hash) history.replaceState(history.state,'','#brain2print');
+  readRoute();
   try {
     const response=await fetch(`./public/data/manifest.json?v=${ASSET_VERSION}`);
     if(!response.ok)throw new Error('Imaging manifest could not load');

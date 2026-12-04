@@ -133,7 +133,7 @@ async function load() {
     const saved=result.result;
     if(saved?.conformedFile!=='display-b2p-conformed.nii.gz' || saved?.meshFile!=='b2p-brain.mz3') throw new Error('Unexpected saved result paths.');
     if(disposed) return;
-    nv=new Niivue({backColor:[.051,.094,.153,1],show3Dcrosshair:false,isOrientCube:true,isRadiologicalConvention:true,sagittalNoseLeft:true,isSliceMM:true,meshThicknessOn2D:1.5,multiplanarLayout:2,crosshairColor:[.65,.86,.78,.8],dragAndDropEnabled:false,isColorbar:false,clipPlaneColor:[.8,.85,.88,0]});
+    nv=new Niivue({backColor:[17/255,23/255,20/255,1],show3Dcrosshair:false,isOrientCube:true,isRadiologicalConvention:true,sagittalNoseLeft:true,isSliceMM:true,meshThicknessOn2D:1.5,multiplanarLayout:2,crosshairColor:[.65,.86,.78,.8],dragAndDropEnabled:false,isColorbar:false,clipPlaneColor:[.8,.85,.88,0]});
     await nv.attachToCanvas(canvas);
     if(disposed) {nv.cleanup();return;}
     nv.opts.dragMode=nv.dragModes.pan;
