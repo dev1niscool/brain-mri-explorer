@@ -2,7 +2,7 @@ import {PrintIntro} from './print-intro.js?v=protected-nifti-1';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
-const ASSET_VERSION = 'protected-nifti-1';
+const ASSET_VERSION = 'mri-display-2';
 const VIEW_IDS = ['brain2print','slices','volume','print','statistics','ai-interpretation'];
 const resolveView = view => VIEW_IDS.includes(view) ? view : 'brain2print';
 let activeView='brain2print', manifest, manifestError;
