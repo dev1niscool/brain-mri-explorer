@@ -61,13 +61,13 @@
   <link rel="stylesheet" href="./print-studio.css?v=protected-nifti-1">
   <link rel="stylesheet" href="./statistics.css?v=protected-nifti-1">
   <link rel="stylesheet" href="./volume.css?v=protected-nifti-1">
-  <link rel="stylesheet" href="./ai-interpretation.css?v=1">
+  <link rel="stylesheet" href="./ai-interpretation.css?v=scan-notes-1">
   <link rel="stylesheet" href="./ai-image-review.css?v=3">
-  <link rel="stylesheet" href="./exhibit.css?v=brain-volume-1">
+  <link rel="stylesheet" href="./exhibit.css?v=scan-notes-1">
   <link rel="stylesheet" href="./exhibit-tools.css?v=navy-studio-1">
   <link rel="stylesheet" href="./exhibit-views.css?v=navy-studio-1">
   <link rel="stylesheet" href="./native-slice-navigation.css?v=1">
-  <link rel="stylesheet" href="./brain-volume-chart.css?v=1">
+  <link rel="stylesheet" href="./brain-volume-chart.css?v=scan-notes-1">
 </head>
 <body>
   <svg class="welcome-symbols" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true"><symbol id="welcome-brain" viewBox="0 0 24 24"><path d="M5 3H10V2H14V3H19V5H21V8H22V15H20V18H17V20H13V19H11V20H7V18H4V15H2V8H3V5H5Z" fill="#C87595"/><path d="M6 4H10V3H14V4H18V6H20V9H21V14H19V17H16V19H13V17H11V19H8V17H5V14H3V9H4V6H6Z" fill="#EDB2C7"/><path d="M6 5H10V6H7V9H5V8H6ZM14 4H17V6H14ZM4 10H6V12H4ZM7 13H10V14H8V16H7ZM15 9H18V10H16V12H15ZM17 14H19V15H17V17H15V16H17Z" fill="#F9DCE6"/><path d="M11 4H12V7H11V10H13V13H12V17H11V13H10V10H9V9H10V7H11ZM7 8H8V11H6V10H7ZM15 6H17V7H15V9H14V7H15ZM17 11H20V12H18V14H17ZM5 13H7V14H5Z" fill="#B96E8C"/></symbol></svg>
@@ -308,6 +308,12 @@
         </ul>
         <div data-volume-plot></div>
         <p data-volume-status aria-live="polite" aria-atomic="true">223 of 445 reference measurements were below the T1 estimate (50%).</p>
+        <p><strong>T1 is the closer match for this graph.</strong> The reference group was measured on high-resolution T1 scans. The T2 marker shows how much the estimate shifts when the same brain is measured with a different image contrast. Without an independent measurement of this brain, we can’t tell which estimate is closer to its actual tissue volume.</p>
+        <details class="brain-volume-difference">
+          <summary>Why do the estimates differ by 17.7 mL?</summary>
+          <p>SynthSeg analyzed two series from the same exam. Fluid appears dark on T1 and bright on T2. A voxel at a tissue boundary can contain both tissue and fluid. These scans used 5 mm slices with 1.5 mm gaps, so small shifts in where the software draws that boundary affect the total volume.</p>
+          <p>Using the unrounded values, T2 counted 17.7 mL more tissue than T1, about 1.4% of the T1 estimate. The cerebellum alone accounts for 13.8 mL of that difference. At the cerebellum’s edge, the two label maps show some of the same locations counted as fluid on T1 and as cerebellum on T2. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10154424/">SynthSeg validation study</a></p>
+        </details>
         <details class="brain-volume-methods">
           <summary>How the comparison was made</summary>
           <p>Brain tissue volume here is the sum of cerebral gray and white matter, deep brain structures, cerebellum and brainstem. Volumes are in milliliters and exclude cerebrospinal fluid. SynthSeg estimated these volumes separately on T1 and T2. The reference study used FreeSurfer on 1 mm isotropic T1 images. This scan used thicker slices. Image resolution and how each tool draws tissue boundaries can shift the estimates.</p>
@@ -315,6 +321,15 @@
           <p><a href="https://openneuro.org/datasets/ds003097/versions/1.2.1">AOMIC ID1000 dataset</a> · <a href="https://doi.org/10.1038/s41597-021-00870-6">Study methods</a> · <a href="https://surfer.nmr.mgh.harvard.edu/fswiki/SynthSeg">SynthSeg</a></p>
         </details>
       </section>
+      <details class="ai-skull-note">
+        <summary id="skull-measurements">Can a brain MRI show someone’s race?</summary>
+        <div>
+          <p><strong>This MRI cannot establish someone’s race.</strong> The graph above compares brain tissue volumes. The skull studies measured something different, such as the distance between the cheekbones.</p>
+          <p>Howells recorded measurements from 2,524 skulls in 28 population samples, with 524 more in a separate test collection. Hubbe and colleagues studied how skull measurements varied within and between early South American groups. In forensic anthropology, “population affinity” describes how closely a specimen resembles the reference groups available for comparison. People from different groups can have similar measurements. A resemblance to one group does not establish how someone identifies. <a href="https://volweb.utk.edu/~auerbach/HOWL.htm">Howells collections</a> · <a href="https://doi.org/10.1371/journal.pone.0138090">Hubbe study and data</a> · <a href="https://www.aafs.org/asb-standard/standard-population-affinity-estimation-forensic-anthropology">Forensic standard</a></p>
+          <p><strong>What about the reported 92–96% accuracy?</strong> The example’s chart ranks differences between group averages. Its only labeled accuracy figure is for a separate sex-estimation step. Verifying the regional score would require results on skulls held out of training. Even an independently verified score on that test would describe how often the model chose the recorded region among the options it was given.</p>
+          <p>On this MRI, both dense bone and air can appear dark, making it difficult to locate fine bony landmarks around the nose and eye sockets. More precise bone measurements could improve a comparison with a skull collection, but they still could not determine a person’s racial identity. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10923077/">Skull imaging study</a> · <a href="https://bioanth.org/about/aaba-statement-on-race-racism/">Biological anthropologists’ statement on race</a></p>
+        </div>
+      </details>
       <nav class="exhibit-related" aria-label="Related image review views"><a href="#slices">Explore the source slices <span aria-hidden="true">→</span></a><a href="#statistics">See model measurements <span aria-hidden="true">→</span></a></nav>
     </section>
 
@@ -335,7 +350,7 @@
     </form>
   </dialog>
   <div id="toast" role="status" class="toast" hidden></div>
-  <script type="module" src="./app.js?v=brain-volume-1"></script>
+  <script type="module" src="./app.js?v=scan-notes-1"></script>
   <script type="module" src="./nifti-downloads.js?v=protected-nifti-1"></script>
 </body>
 </html>
