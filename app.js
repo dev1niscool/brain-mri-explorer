@@ -50,8 +50,8 @@ async function navigate(view) {
 
   volumeStudio?.setActive(view==='volume');
   if(view==='volume'&&!volumeStudioPromise) {
-    volumeStudioPromise=import('./volume.js?v='+ASSET_VERSION).then(({VolumeStudio})=>{
-      volumeStudio=new VolumeStudio($('#volume-studio'),ASSET_VERSION);
+    volumeStudioPromise=import('./volume.js?v=detail-1').then(({VolumeStudio})=>{
+      volumeStudio=new VolumeStudio($('#volume-studio'),'detail-1');
       volumeStudio.setActive(activeView==='volume');
     }).catch(error=>{
       console.error('Volume Studio could not load',error);

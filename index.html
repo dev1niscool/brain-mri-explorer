@@ -60,7 +60,7 @@
   <link rel="stylesheet" href="./nifti-downloads.css?v=protected-nifti-1">
   <link rel="stylesheet" href="./print-studio.css?v=protected-nifti-1">
   <link rel="stylesheet" href="./statistics.css?v=protected-nifti-1">
-  <link rel="stylesheet" href="./volume.css?v=protected-nifti-1">
+  <link rel="stylesheet" href="./volume.css?v=detail-1">
   <link rel="stylesheet" href="./ai-interpretation.css?v=astra-1">
   <link rel="stylesheet" href="./ai-image-review.css?v=astra-1">
   <link rel="stylesheet" href="./exhibit.css?v=astra-1">
@@ -93,32 +93,82 @@
     </section>
 
     <section id="view-volume" class="view" hidden aria-label="MRI Volume Studio">
-      <div class="section-heading"><div><h1>Volume Studio</h1><p class="exhibit-deck">Rotate the axial T1 volume or cut through it to see the anatomy inside.</p></div></div>
+      <div class="section-heading"><div><h1>Volume Studio</h1><p class="exhibit-deck">Rotate the brain, cut through a slice, or compare the same detail on T2 and MERGE.</p></div></div>
       <div id="volume-studio" aria-busy="true">
         <div class="volume-layout panel">
           <div class="volume-stage">
-            <div class="volume-toolbar"><div class="volume-segmented" role="group" aria-label="Volume anatomy"><button data-volume-selection="head" data-volume-control aria-pressed="true" disabled>Whole head</button><button data-volume-selection="brain" data-volume-control aria-pressed="false" disabled>Brain only</button></div><button id="volume-reset" class="small-button" data-volume-control disabled>Reset all</button></div>
-            <div data-volume-canvas aria-label="Interactive MRI volume"></div>
-            <div id="volume-status" class="volume-status" role="status"><span id="volume-status-text">The MRI loads when you open this tab.</span><button id="volume-retry" class="small-button" hidden>Try again</button></div>
-            <p id="volume-empty-note" class="volume-empty-note" hidden></p>
-            <div class="volume-stage-foot"><span>DRAG TO ROTATE · SCROLL TO ZOOM</span><span data-volume-sampling>T1 MRI · 29 acquired planes</span></div>
+            <div class="volume-toolbar">
+              <div class="volume-segmented" role="group" aria-label="Volume view">
+                <button data-volume-selection="head" data-volume-control aria-pressed="false" disabled>Whole head</button>
+                <button data-volume-selection="brain" data-volume-control aria-pressed="true" disabled>Brain only</button>
+                <button data-volume-selection="detail" data-volume-control aria-pressed="false" disabled>Vessel detail</button>
+              </div>
+              <button id="volume-reset" class="small-button" data-volume-control disabled>Reset all</button>
+            </div>
+            <div class="volume-viewport">
+              <div data-volume-canvas aria-label="Interactive MRI volume"></div>
+              <div id="volume-status" class="volume-status" role="status"><span id="volume-status-text">The MRI loads when you open this tab.</span><button id="volume-retry" class="small-button" hidden>Try again</button></div>
+              <p id="volume-empty-note" class="volume-empty-note" hidden></p>
+            </div>
+            <div class="volume-stage-foot"><span data-volume-gesture>Drag to rotate · Pinch or scroll to zoom</span><span data-volume-sampling>29 axial slices</span></div>
           </div>
           <aside class="volume-controls" aria-label="Volume render controls">
             <h2>Render controls</h2>
             <div class="volume-control-grid">
-              <div><label for="volume-mode">Mode<select id="volume-mode" data-volume-control disabled><option value="translucent">Translucent</option><option value="xray">X-ray</option><option value="mip">Max intensity</option></select></label><p id="volume-mode-note" class="volume-mode-note">Layers of MRI signal blend together into a see-through volume.</p></div>
-              <label for="volume-quality">Quality<select id="volume-quality" data-volume-control disabled><option value="low">Fast</option><option value="balanced" selected>Balanced</option><option value="high">Fine</option></select><small>Rendering quality; the scan’s detail stays the same.</small></label>
-              <label for="volume-opacity">Opacity<output id="volume-opacity-value" for="volume-opacity">45%</output><input id="volume-opacity" data-volume-control type="range" min="0" max="100" step="1" value="45" disabled></label>
-              <label for="volume-floor">Tissue floor<output id="volume-floor-value" for="volume-floor">5%</output><input id="volume-floor" data-volume-control type="range" min="0" max="99" step="1" value="5" disabled><small>Hide darker MRI signal.</small></label>
-              <label for="volume-ceiling">Brightness ceiling<output id="volume-ceiling-value" for="volume-ceiling">60%</output><input id="volume-ceiling" data-volume-control type="range" min="1" max="100" step="1" value="60" disabled><small>Lower it to brighten the remaining signal.</small></label>
-              <label for="volume-cut">Sagittal cut<output id="volume-cut-value" for="volume-cut">Whole</output><input id="volume-cut" data-volume-control type="range" min="0" max="100" step="1" value="0" disabled><small>Remove the patient’s right side first.</small></label>
+              <label for="volume-source">MRI source
+                <select id="volume-source" data-volume-control disabled><option value="t1">T1</option><option value="t2" selected>T2</option><option value="merge">MERGE</option></select>
+              </label>
+              <label for="volume-quality" data-volume-standard>Quality
+                <select id="volume-quality" data-volume-control disabled><option value="low">Fast</option><option value="balanced" selected>Balanced</option><option value="high">Fine</option></select>
+              </label>
+              <div class="volume-field-full" data-volume-standard>
+                <label for="volume-mode">Mode
+                  <select id="volume-mode" data-volume-control aria-describedby="volume-mode-note" disabled><option value="shaded" selected>Shaded</option><option value="translucent">Translucent</option><option value="xray">X-ray</option><option value="mip">Max intensity</option></select>
+                </label>
+                <p id="volume-mode-note" class="volume-mode-note">Shading makes the contours of the tissue easier to see.</p>
+              </div>
+              <div id="volume-detail-controls" class="volume-field-full" role="group" aria-label="Vessel detail controls" hidden>
+                <label for="volume-slice">Axial slice <output id="volume-slice-value" for="volume-slice">14 / 29</output>
+                  <input id="volume-slice" data-volume-control type="range" min="1" max="29" step="1" value="14" disabled>
+                </label>
+                <div class="volume-slab-row" role="group" aria-label="Detail view">
+                  <button data-volume-camera="axial" aria-pressed="true" data-volume-control disabled>Face on</button>
+                  <button data-volume-camera="cutaway" aria-pressed="false" data-volume-control disabled>3D cutaway</button>
+                </div>
+                <label id="volume-slab-field" for="volume-slab">Slice slab
+                  <select id="volume-slab" data-volume-control disabled><option value="1" selected>Single slice</option><option value="3">3 slices · minimum</option><option value="5">5 slices · minimum</option></select>
+                </label>
+                <p id="volume-cutaway-note" class="volume-mode-note" hidden>View one slice from below. The cutaway spans the brain mask on slices 6–26.</p>
+                <p class="volume-detail-guide">On T2 slice 14, look for dark, curved tracks on either side of the bright fluid. Try 3D cutaway to see where they sit, or switch to MERGE to compare.</p>
+              </div>
+              <label for="volume-opacity" data-volume-standard>Opacity <output id="volume-opacity-value" for="volume-opacity">94%</output>
+                <input id="volume-opacity" data-volume-control type="range" min="0" max="100" step="1" value="94" disabled>
+              </label>
+              <label for="volume-cut" data-volume-standard>Sagittal cut <output id="volume-cut-value" for="volume-cut">Whole</output>
+                <input id="volume-cut" data-volume-control type="range" min="0" max="100" step="1" value="0" disabled><small>Start at the right side.</small>
+              </label>
+              <label for="volume-floor">Tissue floor <output id="volume-floor-value" for="volume-floor">21%</output>
+                <input id="volume-floor" data-volume-control type="range" min="0" max="99" step="1" value="21" disabled><small>Dark end of the display range.</small>
+              </label>
+              <label for="volume-ceiling">Brightness ceiling <output id="volume-ceiling-value" for="volume-ceiling">54%</output>
+                <input id="volume-ceiling" data-volume-control type="range" min="1" max="100" step="1" value="54" disabled><small>Bright end of the display range.</small>
+              </label>
             </div>
-            <div class="volume-camera"><span>VIEW FROM</span><div><button data-volume-camera="front" data-volume-control disabled>Front</button><button data-volume-camera="side" data-volume-control disabled>Side</button><button data-volume-camera="top" data-volume-control disabled>Top</button></div></div>
+            <div class="volume-camera" data-volume-standard><span>View from</span><div><button data-volume-camera="front" data-volume-control disabled>Front</button><button data-volume-camera="side" data-volume-control disabled>Side</button><button data-volume-camera="top" data-volume-control disabled>Top</button></div></div>
           </aside>
         </div>
-        <div class="volume-context"><div><p><strong>Your MRI, rendered as a volume.</strong> Every view uses the same axial T1 acquisition. Change the controls to decide which intensities show through.</p><p id="volume-mask-note" hidden>Brain only uses an approximate mask from the earlier HD-BET reconstruction.</p></div><p><strong>Source detail still matters.</strong> The scan has 5 mm slices with approximately 1.5 mm gaps. Interpolation softens the steps; it does not add measured anatomy.</p></div>
+        <div class="volume-context">
+          <div><p><strong>Vessel detail.</strong> On T2, bright fluid outlines the folds of the brain. The dark tracks on slice 14 may be vessels. This scan cannot identify individual arteries or show blood flow reliably.</p><p id="volume-mask-note" hidden>The T1 brain mask is approximate. Motion between sequences can shift its edges.</p></div>
+          <p><strong>Slice spacing.</strong> Each source slice has 512 × 512 display pixels. The 29 axial slices are 5 mm thick, with gaps of about 1.5 mm. Detail is finer within a slice than between slices.</p>
+        </div>
       </div>
-      <details class="volume-details panel"><summary>How this view works</summary><div><p>The renderer samples through the MRI along each line of sight. Translucent blends the samples, X-ray adds their signal, and Max intensity picks the brightest. “X-ray” names a visual effect on MRI data; it is not an X-ray acquisition or a skull-bone segmentation.</p><p>Whole head shows the captured field of view. Brain only keeps the MRI inside the HD-BET model’s approximate boundary, including its filled internal spaces. The display uses a 1.25 mm interpolated grid and normalized brightness values. Inspired by <a href="https://maxballison.com/" target="_blank" rel="noopener noreferrer">Max Allison’s MRI viewer ↗</a>; built here with Devin’s own scan.</p></div></details>
+      <details class="volume-details panel">
+        <summary>How this view works</summary>
+        <div>
+          <p>Whole head shows the acquired field of view. Brain only keeps signal within the HD-BET model’s approximate boundary. Shaded highlights contours, Translucent blends layers, X-ray adds their signal, and Max intensity displays the brightest sample along each line of sight.</p>
+          <p>Vessel detail uses the native 512 × 512 display grid. Face on shows the patient’s right on the left. The 3D cutaway shows one acquired plane inside the brain mask. A three- or five-slice minimum slab keeps the darkest sample across neighboring planes and can make separate structures appear connected. The 3D viewer was inspired by <a href="https://maxballison.com/" target="_blank" rel="noopener noreferrer">Max Allison’s MRI viewer ↗</a>.</p>
+        </div>
+      </details>
       <nav class="exhibit-related" aria-label="Related volume views"><a href="#slices">Inspect the source slices <span aria-hidden="true">→</span></a><a href="#statistics">See model measurements <span aria-hidden="true">→</span></a></nav>
     </section>
 
@@ -352,7 +402,7 @@
     </form>
   </dialog>
   <div id="toast" role="status" class="toast" hidden></div>
-  <script type="module" src="./app.js?v=astra-1"></script>
+  <script type="module" src="./app.js?v=detail-1"></script>
   <script type="module" src="./nifti-downloads.js?v=protected-nifti-1"></script>
 </body>
 </html>

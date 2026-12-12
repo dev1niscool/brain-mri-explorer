@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import {OrbitControls} from './vendor/OrbitControls.js';
 
-const DEFAULTS = Object.freeze({mode:'translucent', selection:'head', quality:'balanced', opacity:.45, floor:.05, ceiling:.6, cut:0});
-const QUALITY = {low:{step:2.2, steps:192, ratio:1}, balanced:{step:1.15, steps:384, ratio:1.5}, high:{step:.65, steps:768, ratio:2}};
+const QUALITY = {
+  low: {step: 2.2, steps: 192, ratio: 1},
+  balanced: {step: 1.15, steps: 448, ratio: 1.5},
+  high: {step: .68, steps: 768, ratio: 2}
+};
 
-// This is an original ray marcher. The supplied grid is x-fastest RAS. Its
-// physical edges are +/- dims*spacing/2; voxel i is at (i+.5)*spacing-extent/2.
-// Display world coordinates are (R, S, -A), a rotation with no scale distortion.
+// MRI and mask both use scanner RAS in mm. Three.js world axes are (R, S, -A).
 const VERTEX = `
 precision highp float;
 in vec3 position;
@@ -19,15 +20,27 @@ void main() {
 const FRAGMENT = `
 precision highp float;
 precision highp int;
+precision highp sampler2DArray;
 precision highp sampler3D;
 in vec2 screenPosition;
 out vec4 fragmentColor;
-uniform sampler3D volume;
+uniform sampler2DArray volume;
 uniform sampler3D brainMask;
 uniform mat4 inverseProjection;
 uniform mat4 cameraWorld;
-uniform vec3 extent;
-uniform float stepMm;
+uniform mat4 rasToVoxel;
+uniform mat4 voxelToRAS;
+uniform bool cutaway;
+uniform mat3 normalToRAS;
+uniform vec3 dims;
+uniform vec3 spacing;
+uniform vec3 maskOrigin;
+uniform vec3 maskPitch;
+uniform vec3 maskDims;
+uniform vec2 windowRange;
+uniform vec2 bodyWindow;
+uniform float cutX;
+uniform float stepSize;
 uniform int maxSteps;
 uniform int mode;
 uniform bool brainOnly;
@@ -35,12 +48,13 @@ uniform float opacity;
 uniform float floorValue;
 uniform float ceilingValue;
 uniform float cut;
+uniform int detailSlice;
+uniform int slabRadius;
 
 vec3 worldToRAS(vec3 p) { return vec3(p.x, -p.z, p.y); }
 
-// Parallel rays are handled explicitly, including those on a box face.
 bool slab(float origin, float direction, float lo, float hi, inout float start, inout float end) {
-  if (abs(direction) < 0.0000001) return origin >= lo && origin <= hi;
+  if (abs(direction) < 1e-7) return origin >= lo && origin <= hi;
   float a = (lo-origin)/direction;
   float b = (hi-origin)/direction;
   start = max(start, min(a,b));
@@ -48,68 +62,206 @@ bool slab(float origin, float direction, float lo, float hi, inout float start, 
   return end > start;
 }
 
-float signalAt(vec3 positionRAS) {
-  // Normalized 3D texture centers are (i+.5)/dims, exactly matching the
-  // physical voxel centers above. No additional half-voxel offset is needed.
-  vec3 uvw = positionRAS/extent + vec3(.5);
-  if (brainOnly && texture(brainMask,uvw).r < .5) return 0.0;
-  float value = texture(volume,uvw).r;
-  return clamp((value-floorValue)/max(ceilingValue-floorValue, .0001), 0.0, 1.0);
+float windowSignal(float raw, vec2 limits) {
+  float value = (raw-windowRange.x)/(windowRange.y-windowRange.x);
+  return clamp((value-limits.x)/max(limits.y-limits.x, .0001), 0.0, 1.0);
 }
 
-vec3 palette(float value) {
-  return mix(vec3(.65,.76,.80), vec3(.94,.99,.96), value);
+// The texture array keeps the measured planes separate. Filtering within a
+// slice is bilinear; volume rays interpolate through the physical slice gap.
+vec4 sampleMRI(vec3 voxel) {
+  vec2 uv = (voxel.xy + .5) / dims.xy;
+  float z = clamp(voxel.z, 0.0, dims.z-1.0);
+  float k = floor(z);
+  vec4 a = texture(volume, vec3(uv, k));
+  vec4 b = texture(volume, vec3(uv, min(k+1.0, dims.z-1.0)));
+  return mix(a,b,z-k);
+}
+
+// Parallel projection through selected acquired planes. At face-on orientation,
+// every candidate is at the same native (x,y), independent of slice depth.
+void drawDetail(vec3 ray) {
+  mat3 basis = mat3(cameraWorld);
+  float distanceToCenter = length(cameraWorld[3].xyz);
+  vec3 origin = basis * vec3(ray.xy * distanceToCenter / -ray.z, 0.0);
+  vec3 direction = -basis[2];
+  float minimum = 1.0;
+  bool hit = false;
+  for (int i = -2; i <= 2; ++i) {
+    int layer = detailSlice + i;
+    if (abs(i) > slabRadius || layer < 0 || layer >= int(dims.z)) continue;
+    float t = (-float(i) * spacing.z - origin.z) / direction.z;
+    vec2 pos = (origin.xy + t * direction.xy) * vec2(-1.0,1.0);
+    vec2 uv = .5 + pos / (spacing.xy * dims.xy);
+    if (any(lessThan(uv,vec2(0.0))) || any(greaterThan(uv,vec2(1.0)))) continue;
+    minimum = min(minimum, texture(volume,vec3(uv,float(layer))).r);
+    hit = true;
+  }
+  if (!hit) discard;
+  fragmentColor = vec4(vec3(windowSignal(minimum,vec2(floorValue,ceilingValue))),1.0);
 }
 
 void main() {
+  vec4 ray = inverseProjection * vec4(screenPosition,1.0,1.0);
+  if (detailSlice >= 0 && !cutaway) {
+    drawDetail(ray.xyz);
+    return;
+  }
   if (cut >= 1.0 || opacity <= 0.0) discard;
-  vec4 cameraRay = inverseProjection * vec4(screenPosition,1.0,1.0);
   vec3 origin = worldToRAS(cameraWorld[3].xyz);
-  vec3 direction = normalize(worldToRAS(mat3(cameraWorld) * (cameraRay.xyz/cameraRay.w)));
-  vec3 halfSize = extent*.5;
+  vec3 direction = normalize(worldToRAS(mat3(cameraWorld) * ray.xyz));
+  vec3 vo = (rasToVoxel * vec4(origin,1.0)).xyz;
+  vec3 vd = mat3(rasToVoxel) * direction;
+  // In cutaway space, the selected native plane is z=0. The viewer
+  // looks from below it towards the crown, with anterior at screen top.
+  mat3 lightBasis = mat3(cameraWorld);
+  if (cutaway) {
+    vec3 flip = vec3(-1.0,1.0,-1.0);
+    vec3 center = vec3(.5*(dims.xy-1.0),float(detailSlice));
+    vo = center + flip * cameraWorld[3].xyz / spacing;
+    vd = flip * normalize(lightBasis * ray.xyz) / spacing;
+    origin = (voxelToRAS * vec4(vo,1.0)).xyz;
+    direction = mat3(voxelToRAS)*vd;
+  }
   float start = 0.0;
-  float end = 1.0e20;
-  // Remove patient-right first: the retained region is x <= +extent.x/2-cut*extent.x.
-  if (!slab(origin.x,direction.x,-halfSize.x,halfSize.x-cut*extent.x,start,end)
-   || !slab(origin.y,direction.y,-halfSize.y,halfSize.y,start,end)
-   || !slab(origin.z,direction.z,-halfSize.z,halfSize.z,start,end)) discard;
+  float end = 1e20;
+  if (!slab(vo.x,vd.x,-.5,dims.x-.5,start,end)
+   || !slab(vo.y,vd.y,-.5,dims.y-.5,start,end)
+   || !slab(vo.z,vd.z,cutaway ? float(detailSlice) : -.5,dims.z-.5,start,end)
+   || (!cutaway && !slab(origin.x,direction.x,-1e5,cutX,start,end))) discard;
 
-  int count = int(clamp(ceil((end-start)/stepMm),1.0,float(maxSteps)));
-  float distanceMm = (end-start)/float(count);
+  // Travel in mm, adapting to the anisotropic voxel spacing along this ray.
+  vec3 rate = abs(vd);
+  float stepsPerMm = max(max(rate.x,rate.y),max(rate.z,1.25)) / stepSize;
+  int count = int(clamp(ceil((end-start)*stepsPerMm),1.0,float(maxSteps)));
+  float dt = (end-start)/float(count);
+  vec3 maskStart = ((origin-maskOrigin)/maskPitch+.5)/maskDims;
+  vec3 maskStep = direction/(maskPitch*maskDims);
+  vec3 sideLight = lightBasis * vec3(-.55,.72,0.0);
+  vec3 light = normalize(-direction + (cutaway ?
+    normalToRAS * (vec3(-1.0,1.0,-1.0)*sideLight) : worldToRAS(sideLight)));
+  // Show the actual selected grayscale image on the exposed cut surface.
+  // Outside its mask, rays continue into the shaded tissue behind it.
+  if (cutaway && abs(vo.z+start*vd.z-float(detailSlice)) < .001) {
+    vec3 uvw = maskStart + start*maskStep;
+    if (texture(brainMask,uvw).r >= .5) {
+      vec2 uv = (vo.xy+start*vd.xy+.5)/dims.xy;
+      float raw = texture(volume,vec3(uv,float(detailSlice))).r;
+      fragmentColor = vec4(vec3(windowSignal(raw,vec2(floorValue,ceilingValue))),1.0);
+      return;
+    }
+  }
   float maximum = 0.0;
   float integral = 0.0;
   vec4 accumulated = vec4(0.0);
-  // Extinction is per millimeter, so changing sample spacing does not change
-  // opacity in a uniform medium. This is an illustrative transfer function.
-  float extinction = -log(max(1.0-opacity*.995,.005))/18.0;
+  bool shaded = mode == 3;
+  float extinction = -log(max(1.0-opacity*.995,.005)) / (shaded ? 3.0 : 18.0);
   for (int i=0; i<768; i++) {
     if (i >= count) break;
-    float value = signalAt(origin + direction*(start+(float(i)+.5)*distanceMm));
+    float t = start+(float(i)+.5)*dt;
+    float coverage = 1.0;
+    if (brainOnly) {
+      vec3 uvw = maskStart + t * maskStep;
+      if (any(lessThan(uvw,vec3(0.0))) || any(greaterThan(uvw,vec3(1.0)))) continue;
+      coverage = texture(brainMask,uvw).r;
+      if (coverage == 0.0 || (mode == 2 && coverage < .5)) continue;
+    }
+    vec4 voxel = sampleMRI(vo + vd*t);
+    float value = windowSignal(voxel.r,cutaway ? bodyWindow : vec2(floorValue,ceilingValue));
     if (mode == 2) {
       maximum = max(maximum,value);
+      if (maximum >= 1.0) break;
     } else if (mode == 1) {
-      integral += value*distanceMm;
+      integral += coverage*value*dt;
     } else if (value > 0.0) {
-      float alpha = 1.0-exp(-value*extinction*distanceMm);
-      float depthShade = .76+.24*(1.0-(float(i)+.5)/float(count));
-      accumulated.rgb += (1.0-accumulated.a)*alpha*palette(value)*depthShade;
+      float density = shaded ? value*value : value;
+      float alpha = 1.0-exp(-coverage*density*extinction*dt);
+      float shade = mix(1.0,.73,(t-start)/(end-start));
+      if (shaded) {
+        // The packed gradient points into brighter tissue. Suppress lighting
+        // in flat, low-contrast regions where the normal is poorly defined.
+        vec3 grad = normalToRAS * (voxel.gba - 128.0/255.0);
+        float diffuse = dot(-grad,light)/sqrt(dot(grad,grad)+.0004);
+        shade *= (.56 + .64 * max(diffuse,0.0)) * (.27 + .8*value);
+      }
+      vec3 color = mix(vec3(.68,.79,.91),vec3(1.0,.985,.96),value);
+      accumulated.rgb += (1.0-accumulated.a)*alpha*color*shade;
       accumulated.a += (1.0-accumulated.a)*alpha;
       if (accumulated.a > .995) break;
     }
   }
   if (mode == 2) {
-    // Maximum intensity projection: the largest windowed signal on the ray.
-    fragmentColor = vec4(palette(maximum),maximum*opacity);
+    fragmentColor = vec4(vec3(1.0), maximum * opacity);
   } else if (mode == 1) {
-    // Artistic X-ray style: integrated MRI signal, normalized by the fixed
-    // box diagonal. This is not a simulation of X-ray attenuation or density.
-    float intensity = 1.0-exp(-integral/length(extent)*opacity*10.0);
-    fragmentColor = vec4(palette(intensity),intensity);
+    float intensity = 1.0-exp(-integral/length(dims*spacing)*opacity*10.0);
+    fragmentColor = vec4(vec3(.92,.96,1.0),intensity);
   } else {
     fragmentColor = vec4(accumulated.rgb/max(accumulated.a,.00001),accumulated.a);
   }
   if (fragmentColor.a <= .00001) discard;
-}`;
+}
+`;
+
+// Retain the original byte in R. GBA hold finite differences in physical
+// units, used only for lighting. Precomputing these avoids six reads per step.
+function packGradients({data, dims, spacing}) {
+  const [nx, ny, nz] = dims;
+  const stride = nx * ny;
+  const packed = new Uint8Array(data.length * 4);
+  const scaleY = spacing[0] / spacing[1];
+  const scaleZ = 2 * spacing[0] / spacing[2];
+  const encode = d => Math.min(255, Math.max(0, Math.round(128 + d)));
+  for (let z = 0; z < nz; z++) {
+    const back = z === 0 ? 0 : stride;
+    const front = z === nz - 1 ? 0 : stride;
+    for (let y = 0; y < ny; y++) {
+      const below = Math.min(2, y) * nx;
+      const above = Math.min(2, ny - 1 - y) * nx;
+      for (let x = 0, i = z * stride + y * nx; x < nx; x++, i++) {
+        packed[4*i] = data[i];
+        packed[4*i+1] = encode(data[i+Math.min(2, nx-1-x)] - data[i-Math.min(2, x)]);
+        packed[4*i+2] = encode((data[i+above] - data[i-below]) * scaleY);
+        packed[4*i+3] = encode((data[i+front] - data[i-back]) * scaleZ);
+      }
+    }
+  }
+  return packed;
+}
+
+function scanTexture(texture, format) {
+  texture.format = format;
+  texture.type = THREE.UnsignedByteType;
+  texture.minFilter = texture.magFilter = THREE.LinearFilter;
+  texture.unpackAlignment = 1;
+  texture.generateMipmaps = false;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+// Framing uses row endpoints so the empty corners of an oblique scan do
+// not force a distant camera. It never changes the samples drawn by the GPU.
+function framePoints(data, dims, transform, threshold) {
+  const [nx, ny, nz] = dims;
+  const points = [];
+  const rowStep = Math.max(1, Math.floor(ny / 160));
+  for (let z = 0; z < nz; z++) {
+    for (let y = 0; y < ny; y += rowStep) {
+      const offset = (z * ny + y) * nx;
+      let low = 0, high = nx - 1;
+      while (low < nx && data[offset+low] <= threshold) low++;
+      if (low === nx) continue;
+      while (high > low && data[offset+high] <= threshold) high--;
+      for (const x of [low,high]) {
+        const p = new THREE.Vector3(x,y,z).applyMatrix4(transform);
+        points.push(new THREE.Vector3(p.x,p.z,-p.y));
+      }
+    }
+  }
+  if (!points.length) throw new Error('The scan has no visible signal.');
+  const center = new THREE.Box3().setFromPoints(points).getCenter(new THREE.Vector3());
+  for (const point of points) point.sub(center);
+  return {center, points};
+}
 
 /** Standalone on-demand renderer; no data loading or UI settings are owned here. */
 export class VolumeRenderer {
@@ -117,7 +269,7 @@ export class VolumeRenderer {
     this.holder = holder;
     this.onError = onError;
     this.onInteraction = onInteraction;
-    this.settings = {...DEFAULTS};
+    this.settings = null;
     this.active = true;
     this.disposed = false;
     this.failed = false;
@@ -142,6 +294,8 @@ export class VolumeRenderer {
       this.renderer.toneMapping = THREE.NoToneMapping;
       this.renderer.debug.onShaderError = () => { throw new Error('The MRI volume shader could not run on this graphics device.'); };
       this.maxTextureSize = context.getParameter(context.MAX_3D_TEXTURE_SIZE);
+      this.maxPlaneSize = context.getParameter(context.MAX_TEXTURE_SIZE);
+      this.maxLayers = context.getParameter(context.MAX_ARRAY_TEXTURE_LAYERS);
       holder.append(this.canvas);
       this.camera = new THREE.PerspectiveCamera(34,1,.1,10000);
       this.camera.position.set(-350,170,-530);
@@ -155,10 +309,14 @@ export class VolumeRenderer {
       this.uniforms = {
         volume:{value:null},brainMask:{value:null},
         inverseProjection:{value:new THREE.Matrix4()},cameraWorld:{value:new THREE.Matrix4()},
-        extent:{value:new THREE.Vector3(1,1,1)},stepMm:{value:1},maxSteps:{value:384},
+        dims:{value:new THREE.Vector3()},spacing:{value:new THREE.Vector3()},
+        maskOrigin:{value:new THREE.Vector3()},maskPitch:{value:new THREE.Vector3()},maskDims:{value:new THREE.Vector3()},
+        rasToVoxel:{value:new THREE.Matrix4()},voxelToRAS:{value:new THREE.Matrix4()},cutaway:{value:false},normalToRAS:{value:new THREE.Matrix3()},
+        windowRange:{value:new THREE.Vector2()},bodyWindow:{value:new THREE.Vector2()},cutX:{value:0},stepSize:{value:1},maxSteps:{value:448},
+        detailSlice:{value:-1},slabRadius:{value:0},
         mode:{value:0},brainOnly:{value:false},opacity:{value:.45},floorValue:{value:.05},ceilingValue:{value:.6},cut:{value:0},
       };
-      this.material = new THREE.RawShaderMaterial({glslVersion:THREE.GLSL3,vertexShader:VERTEX,fragmentShader:FRAGMENT,uniforms:this.uniforms,transparent:true,depthTest:false,depthWrite:false});
+      this.material = new THREE.RawShaderMaterial({glslVersion:THREE.GLSL3,vertexShader:VERTEX,fragmentShader:FRAGMENT,uniforms:this.uniforms,blending:THREE.NoBlending,depthTest:false,depthWrite:false});
       this.geometry = new THREE.PlaneGeometry(2,2);
       this.quad = new THREE.Mesh(this.geometry,this.material);
       this.quad.frustumCulled = false;
@@ -177,115 +335,122 @@ export class VolumeRenderer {
     } catch (error) { this.fail(error); }
   }
 
-  /** mask is occupancy 0/1 (0/255 is also accepted); both arrays are x-fastest. */
-  setData({values,mask,dims,spacing} = {}) {
-    if (this.disposed) return false;
-    try {
-      if (!Array.isArray(dims) || dims.length !== 3 || dims.some(n => !Number.isInteger(n) || n < 1 || n > this.maxTextureSize)) throw new Error('The MRI dimensions exceed this graphics device’s 3D texture limits.');
-      if (!Array.isArray(spacing) || spacing.length !== 3 || spacing.some(n => !Number.isFinite(n) || n <= 0)) throw new Error('The MRI voxel spacing is invalid.');
-      const length = dims.reduce((a,b) => a*b,1);
-      if (!Number.isSafeInteger(length) || !(values instanceof Uint8Array) || !(mask instanceof Uint8Array) || values.length !== length || mask.length !== length) throw new Error('The MRI and brain mask must have matching 8-bit voxel grids.');
-      const binaryMask = new Uint8Array(length);
-      const occupiedMin = [...dims], occupiedMax = [-1,-1,-1];
-      // Ignore empty padding for camera framing only. Texture data, sampling,
-      // mask, clipping and the physical ray box remain completely unchanged.
-      let i = 0;
-      for (let z=0; z<dims[2]; z++) for (let y=0; y<dims[1]; y++) for (let x=0; x<dims[0]; x++,i++) {
-        binaryMask[i] = mask[i] > 0 ? 255 : 0;
-        if (values[i] <= 255*.05) continue;
-        occupiedMin[0] = Math.min(occupiedMin[0],x); occupiedMax[0] = Math.max(occupiedMax[0],x);
-        occupiedMin[1] = Math.min(occupiedMin[1],y); occupiedMax[1] = Math.max(occupiedMax[1],y);
-        occupiedMin[2] = Math.min(occupiedMin[2],z); occupiedMax[2] = Math.max(occupiedMax[2],z);
-      }
-      const makeTexture = data => {
-        const texture = new THREE.Data3DTexture(data,...dims);
-        texture.format = THREE.RedFormat;
-        texture.type = THREE.UnsignedByteType;
-        texture.internalFormat = 'R8';
-        texture.minFilter = texture.magFilter = THREE.LinearFilter;
-        texture.wrapS = texture.wrapT = texture.wrapR = THREE.ClampToEdgeWrapping;
-        texture.unpackAlignment = 1;
-        texture.generateMipmaps = false;
-        texture.flipY = false;
-        texture.needsUpdate = true;
-        return texture;
-      };
-      const nextVolume = makeTexture(values);
-      const nextMask = makeTexture(binaryMask);
-      this.volumeTexture?.dispose();
-      this.maskTexture?.dispose();
-      this.volumeTexture = nextVolume;
-      this.maskTexture = nextMask;
-      this.uniforms.volume.value = nextVolume;
-      this.uniforms.brainMask.value = nextMask;
-      this.dims = [...dims];
-      this.spacing = [...spacing];
-      this.uniforms.extent.value.set(...dims.map((n,i) => n*spacing[i]));
-      const hasSignal = occupiedMax[0] >= 0;
-      const low = dims.map((n,axis) => ((hasSignal ? occupiedMin[axis] : 0)-n/2)*spacing[axis]);
-      const high = dims.map((n,axis) => ((hasSignal ? occupiedMax[axis]+1 : n)-n/2)*spacing[axis]);
-      this.fitBoundsRAS = new THREE.Box3(new THREE.Vector3(...low),new THREE.Vector3(...high));
-      this.fitBoundsWorld = new THREE.Box3(new THREE.Vector3(low[0],low[2],-high[1]),new THREE.Vector3(high[0],high[2],-low[1]));
-      this.fitCenter = this.fitBoundsWorld.getCenter(new THREE.Vector3());
-      this.radius = this.fitBoundsWorld.getSize(new THREE.Vector3()).length()/2;
-      this.camera.near = Math.max(.01,this.radius/2000);
-      this.camera.far = this.radius*30;
-      this.controls.minDistance = this.radius*.25;
-      this.controls.maxDistance = this.radius*15;
-      this.hasData = true;
-      this.setCamera('angle');
-      this.setSettings(this.settings);
-      return true;
-    } catch (error) { this.fail(error); return false; }
+  setData({mask, maskDims, maskSpacing, maskOrigin, sources}, settings) {
+    const source = sources.get(settings.source);
+    if (maskDims.some(n => n > this.maxTextureSize) || source.dims[2] > this.maxLayers ||
+        source.dims.slice(0,2).some(n => n > this.maxPlaneSize)) {
+      throw new Error('The volume exceeds this device’s texture limits.');
+    }
+    const u = this.uniforms;
+    u.maskOrigin.value.set(...maskOrigin);
+    u.maskPitch.value.set(...maskSpacing);
+    u.maskDims.value.set(...maskDims);
+    // Use the full R8 range so linear filtering can soften the mask edge.
+    const occupancy = new Uint8Array(mask.length);
+    for (let i = 0; i < mask.length; i++) occupancy[i] = mask[i] * 255;
+    this.maskTexture = scanTexture(new THREE.Data3DTexture(occupancy,...maskDims), THREE.RedFormat);
+    u.brainMask.value = this.maskTexture;
+
+    const maskMatrix = new THREE.Matrix4().makeScale(...maskSpacing).setPosition(...maskOrigin);
+    const matrix = new THREE.Matrix4().set(...source.affine);
+    this.frames = {
+      head: framePoints(source.data, source.dims, matrix, source.window[1] * .12),
+      brain: framePoints(mask, maskDims, maskMatrix, 0),
+    };
+    const [nx, ny, nz] = source.dims;
+    this.sagittalBounds = new THREE.Box3();
+    for (const x of [-.5,nx-.5]) for (const y of [-.5,ny-.5]) for (const z of [-.5,nz-.5]) {
+      this.sagittalBounds.expandByPoint(new THREE.Vector3(x,y,z).applyMatrix4(matrix));
+    }
+    this.hasData = true;
+    this.setSource(source);
+    this.setSettings(settings);
   }
 
-  setSettings(settings = {}) {
-    if (this.disposed) return;
-    const next = {...this.settings};
-    for (const [name,choices] of Object.entries({mode:['translucent','xray','mip'],selection:['head','brain'],quality:['low','balanced','high']})) {
-      if (choices.includes(settings[name])) next[name] = settings[name];
-    }
-    for (const name of ['opacity','floor','ceiling','cut']) {
-      if (Number.isFinite(settings[name])) next[name] = Math.max(0,Math.min(1,settings[name]));
-    }
-    // A zero-width or reversed display window must never divide by zero.
-    next.floor = Math.min(next.floor,.9999);
-    next.ceiling = Math.max(next.ceiling,next.floor+.0001);
-    this.settings = next;
-    this.uniforms.mode.value = ['translucent','xray','mip'].indexOf(next.mode);
-    this.uniforms.brainOnly.value = next.selection === 'brain';
-    this.uniforms.opacity.value = next.opacity;
-    this.uniforms.floorValue.value = next.floor;
-    this.uniforms.ceilingValue.value = next.ceiling;
-    this.uniforms.cut.value = next.cut;
+  setSource(source) {
+    if (this.source === source) return;
+    const u = this.uniforms;
+    // Retain one previous packed source for fast T2 ↔ MERGE comparison.
+    const packed = this.previous?.source === source ? this.previous.packed : packGradients(source);
+    this.previous = this.source ? {source:this.source, packed:this.volumeTexture.image.data} : null;
+    const texture = new THREE.DataArrayTexture(packed, ...source.dims);
+    this.volumeTexture?.dispose();
+    this.volumeTexture = scanTexture(texture, THREE.RGBAFormat);
+    u.volume.value = this.volumeTexture;
+    u.dims.value.set(...source.dims);
+    u.spacing.value.set(...source.spacing);
+    u.rasToVoxel.value.set(...source.inverseAffine);
+    u.voxelToRAS.value.set(...source.affine);
+    u.windowRange.value.set(source.window[0]/255,source.window[1]/255);
+    const rotation = new THREE.Matrix4().extractRotation(new THREE.Matrix4().set(...source.affine));
+    u.normalToRAS.value.setFromMatrix4(rotation);
+    this.source = source;
     this.requestDraw();
   }
 
-  /** Camera-only reset; the owner keeps the settings UI and reset values in sync. */
-  reset() { this.setCamera('angle'); }
+  setSettings(settings) {
+    if (this.disposed) return;
+    const changedView = this.settings?.selection !== settings.selection ||
+      this.settings?.cutaway !== settings.cutaway;
+    this.settings = {...settings};
+    const u = this.uniforms;
+    const detail = settings.selection === 'detail';
+    u.cutaway.value = detail && settings.cutaway;
+    u.detailSlice.value = detail ? settings.slice-1 : -1;
+    u.slabRadius.value = (settings.slab-1)/2;
+    u.mode.value = ['translucent','xray','mip','shaded'].indexOf(settings.mode);
+    u.brainOnly.value = settings.selection === 'brain' || u.cutaway.value;
+    u.opacity.value = settings.opacity;
+    u.floorValue.value = settings.floor;
+    u.ceilingValue.value = settings.ceiling;
+    if (settings.bodyWindow) u.bodyWindow.value.set(...settings.bodyWindow);
+    u.cut.value = settings.cut;
+    const {min,max} = this.sagittalBounds;
+    u.cutX.value = THREE.MathUtils.lerp(max.x,min.x,settings.cut);
+    if (changedView) this.reset();
+    this.requestDraw();
+  }
 
-  setCamera(view = 'angle') {
+  reset() { this.setCamera(this.settings.selection === 'detail' ? (this.settings.cutaway ? 'cutaway' : 'axial') : 'angle'); }
+
+  setCamera(view) {
     if (this.disposed || !this.hasData) return;
-    const directions = {front:[0,0,-1],side:[-1,0,0],top:[0,1,.0001],angle:[-.8,.42,-1.4]};
-    if (!directions[view]) return;
+    const detail = this.settings.selection === 'detail';
+    this.lastPreset = view;
+    const directions = {front:[0,0,-1],side:[1,0,0],top:[0,1,.0001],angle:[1.05,2.25,-.85],axial:[0,0,1],cutaway:[.77,-.98,.91]};
     const direction = new THREE.Vector3(...directions[view]).normalize();
-    const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),direction).normalize();
-    const up = new THREE.Vector3().crossVectors(direction,right).normalize();
     const tanVertical = Math.tan(THREE.MathUtils.degToRad(this.camera.fov/2));
-    const tanHorizontal = tanVertical*this.camera.aspect;
-    const half = this.fitBoundsWorld.getSize(new THREE.Vector3()).multiplyScalar(.5);
-    let distance = 0;
-    // Fit all eight physical corners in perspective, including each corner's
-    // depth. A small 4% screen margin avoids the old mostly-empty sphere fit.
-    for (const x of [-half.x,half.x]) for (const y of [-half.y,half.y]) for (const z of [-half.z,half.z]) {
-      const corner = new THREE.Vector3(x,y,z);
-      const projected = Math.max(Math.abs(corner.dot(right))/tanHorizontal,Math.abs(corner.dot(up))/tanVertical)/.96;
-      distance = Math.max(distance,corner.dot(direction)+projected);
+    const tanHorizontal = tanVertical * this.camera.aspect;
+    const controls = this.controls;
+    controls.minPolarAngle = detail ? .44 : 0;
+    controls.maxPolarAngle = Math.PI - controls.minPolarAngle;
+    controls.minAzimuthAngle = detail ? -1.12 : -Infinity;
+    controls.maxAzimuthAngle = -controls.minAzimuthAngle;
+    controls.minDistance = 40;
+    controls.maxDistance = 2200;
+    let distance;
+    if (detail) {
+      controls.target.set(0,0,0);
+      // Frame the fluid spaces and the branching signal on both sides.
+      if (this.settings.cutaway) {
+        controls.target.z = -Math.max(0,Math.min(26,(26-this.settings.slice)*3));
+        distance = Math.max(104/tanHorizontal,95/tanVertical);
+      } else {
+        distance = Math.max(69/tanHorizontal,47/tanVertical);
+      }
+    } else {
+      const {center, points} = this.frames[this.settings.selection];
+      const right = new THREE.Vector3().crossVectors(this.camera.up,direction).normalize();
+      const up = new THREE.Vector3().crossVectors(direction,right);
+      controls.target.copy(center);
+      distance = 0;
+      for (const p of points) {
+        const projected = Math.max(Math.abs(p.dot(right))/tanHorizontal, Math.abs(p.dot(up))/tanVertical);
+        distance = Math.max(distance,p.dot(direction)+projected/.92);
+      }
     }
-    this.controls.target.copy(this.fitCenter);
-    this.camera.position.copy(direction).multiplyScalar(distance).add(this.fitCenter);
-    this.camera.up.set(0,1,0);
-    this.controls.update();
+    this.camera.position.copy(direction).multiplyScalar(distance).add(controls.target);
+    controls.update();
     this.camera.updateProjectionMatrix();
     this.requestDraw();
   }
@@ -308,6 +473,7 @@ export class VolumeRenderer {
   beginInteraction() {
     if (!this.canDraw()) return;
     clearTimeout(this.restoreTimer);
+    this.lastPreset = null;
     this.interacting = true;
     this.onInteraction?.();
     this.requestDraw();
@@ -348,10 +514,12 @@ export class VolumeRenderer {
     const width = Math.floor(this.holder.clientWidth);
     const height = Math.floor(this.holder.clientHeight);
     if (width <= 0 || height <= 0) return;
+    const changedSize = this.width !== width || this.height !== height;
     this.width = width;
     this.height = height;
     this.camera.aspect = width/height;
     this.camera.updateProjectionMatrix();
+    if (changedSize && this.lastPreset) this.setCamera(this.lastPreset);
     this.requestDraw();
   }
 
@@ -363,12 +531,13 @@ export class VolumeRenderer {
   draw() {
     if (!this.canDraw() || !this.hasData || !this.width || !this.height) return;
     try {
-      const quality = QUALITY[this.settings.quality];
-      const ratio = Math.min(globalThis.devicePixelRatio || 1,quality.ratio,2)*(this.interacting ? .6 : 1);
+      const plane = this.settings.selection === 'detail' && !this.settings.cutaway;
+      const quality = QUALITY[plane ? 'high' : this.settings.quality];
+      const ratio = Math.min(globalThis.devicePixelRatio || 1,quality.ratio,2)*(this.interacting && !plane ? .6 : 1);
       if (this.renderer.getPixelRatio() !== ratio) this.renderer.setPixelRatio(ratio);
       const size = this.renderer.getSize(new THREE.Vector2());
       if (size.x !== this.width || size.y !== this.height) this.renderer.setSize(this.width,this.height,false);
-      this.uniforms.stepMm.value = Math.min(...this.spacing)*(this.interacting ? Math.max(quality.step,3) : quality.step);
+      this.uniforms.stepSize.value = this.interacting ? 3 : quality.step;
       this.uniforms.maxSteps.value = this.interacting ? Math.min(quality.steps,144) : quality.steps;
       this.camera.updateMatrixWorld();
       this.uniforms.inverseProjection.value.copy(this.camera.projectionMatrixInverse);
@@ -400,6 +569,7 @@ export class VolumeRenderer {
     this.volumeTexture?.dispose();
     this.maskTexture?.dispose();
     this.volumeTexture = this.maskTexture = null;
+    this.previous = this.source = this.frames = null;
     if (this.uniforms) {
       this.uniforms.volume.value = null;
       this.uniforms.brainMask.value = null;
