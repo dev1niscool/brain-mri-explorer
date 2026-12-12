@@ -6,12 +6,16 @@
   margin-inline: auto;
 }
 .ai-intro, .ai-measurements, .ai-reading-notes { display: grid; gap: clamp(20px, 4vw, 60px); }
-.ai-intro { grid-template-columns: 1fr; align-items: center; padding: 12px 0 32px; }
+.ai-intro { grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); align-items: start; }
 .ai-intro h1 { margin: 0; font-size: clamp(2.2rem, 4.2vw, 4.4rem); letter-spacing: -.055em; line-height: 1.04; }
 .ai-intro p, .ai-reading-notes p, .ai-measurements p, .ai-methods > p, .ai-methods dd {
   color: var(--ai-soft); font-size: .95rem; line-height: 1.65;
 }
-.ai-intro > div p { max-width: 52ch; margin: 12px 0 0; }
+.ai-intro > div p { max-width: 42ch; margin: .65rem 0 0; }
+.ai-overview { border-left: 2px solid var(--ai-accent); padding-left: clamp(1rem, 2vw, 1.6rem); }
+.ai-overview h2 { margin: 0; font-size: 1.1rem; font-weight: 600; color: var(--ai-accent); }
+.ai-overview p { margin: .4rem 0 0; max-width: 74ch; font-size: 1rem; line-height: 1.5; color: var(--exhibit-ink); }
+.ai-overview .ai-scope { font-size: .9rem; color: var(--ai-soft); }
 .ai-measurements caption { color: var(--ai-accent); font-size: .82rem; font-weight: 600; }
 .ai-reading-notes { grid-template-columns: 1fr 1fr; padding: 26px 0 30px; }
 .ai-reading-notes h2, .ai-measurements h2, .ai-methods h2 { margin: 0; line-height: 1.16; letter-spacing: -.035em; }
@@ -45,7 +49,7 @@
 .ai-methods dd { margin: 0; max-width: 88ch; }
 @media (max-width: 790px) {
   .ai-intro, .ai-measurements { grid-template-columns: 1fr; }
-  .ai-intro { gap: 18px; padding: 4px 0 24px; }
+  .ai-intro { gap: 18px; }
   .ai-reading-notes { gap: 24px; }
 }
 @media (max-width: 580px) {

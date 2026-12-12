@@ -87,12 +87,21 @@
 }
 #ai-image-review .air-legend-item:hover, #ai-image-review .air-legend-item[aria-pressed="true"] { background: #233e49; border-color: #4d716b; }
 #ai-image-review .air-key { width: 20px; height: 20px; font-size: 12px; }
-#ai-image-review .air-comparison { border-top: 1px solid var(--air-line); padding-top: 16px; margin-top: 16px; }
+#ai-image-review .air-comparison {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 1rem clamp(1.5rem, 4vw, 3.5rem);
+  border-top: 1px solid var(--air-line);
+  padding-top: 1rem;
+  margin-top: 1rem;
+}
+#ai-image-review .air-comparison p { font-size: 1rem; max-width: 64ch; }
+#ai-image-review .air-comparison > div:first-child p { color: var(--air-ink); }
 #ai-image-review .air-comparison h4 { color: var(--air-mint); font-size: 14px; line-height: 1.4; margin: 0 0 4px; font-weight: 600; }
 #ai-image-review .air-loading, #ai-image-review .air-missing { display: block; padding: 16px; color: var(--air-muted); }
 #ai-image-review .air-retry { color: var(--air-mint); padding: 4px; text-decoration: underline; }
 @media (max-width: 720px) {
-  #ai-image-review .air-figures.air-pair { grid-template-columns: minmax(0,1fr); }
+  #ai-image-review .air-figures.air-pair, #ai-image-review .air-comparison { grid-template-columns: minmax(0,1fr); }
   #ai-image-review .air-case-head { flex-wrap: wrap; row-gap: 0; }
   #ai-image-review .air-toggle { margin-top: 5px; }
   #ai-image-review .air-viewer { border-radius: 16px; }
@@ -114,4 +123,4 @@
   content: ''; width: 16px; height: 16px; flex: none;
   border-radius: 50%; border: 2px solid #ffe091;
 }
-#ai-sinus-link { color: var(--ai-accent); text-decoration: underline; text-underline-offset: .22em; }
+.ai-case-link { color: var(--ai-accent); text-decoration: underline; text-underline-offset: .22em; }

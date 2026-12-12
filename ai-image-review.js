@@ -8,7 +8,8 @@ const cases = [
     title: 'The space behind the brainstem',
     images: ['posterior-fossa-t2'],
     guide: 'On T2, fluid is bright. Find the fourth ventricle between the brainstem and the cerebellum.',
-    comparison: 'MedGemma 2 recognized the posterior fossa on the T2 views. The fourth ventricle appears open and centered on this examination.',
+    astra: 'The bright fourth ventricle stays near the center on T2 slices 9–12. I can follow the fluid around the pons on both sides, and neither cerebellar hemisphere appears to press the ventricle sideways.',
+    medgemma: 'MedGemma 2 recognized the posterior fossa on the T2 views.',
   },
   {
     id: 'pons',
@@ -16,7 +17,8 @@ const cases = [
     title: 'Compare the pons on diffusion and ADC',
     images: ['pons-dwi', 'pons-adc'],
     guide: 'Look at the same part of the pons in both images. Restricted diffusion usually appears bright on the diffusion image and dark on the apparent diffusion coefficient (ADC) map.',
-    comparison: 'MedGemma 1.5 suggested a focus in the pons. Across adjacent slices, the signal looked banded on both sides. Review of the paired images could not confirm a distinct matching spot.',
+    astra: 'I see faint horizontal bands across both sides of the pons. On slices 9–11, I can’t find a discrete bright spot that lines up with a dark spot on ADC. The paired images give little support for restricted diffusion here.',
+    medgemma: 'MedGemma 1.5 flagged a possible small area of restricted diffusion in the pons.',
   },
   {
     id: 'thalamus',
@@ -24,15 +26,17 @@ const cases = [
     title: 'Check the actual thalamic level',
     images: ['thalamus-dwi', 'thalamus-adc'],
     guide: 'The paired thalami sit on either side of the third ventricle. Compare each side across the diffusion image and its matching ADC map.',
-    comparison: 'MedGemma 2 initially placed a left thalamic finding on lower slices that showed the brainstem. In a separate run at the level of the thalami, it reported no convincing focal signal difference.',
+    astra: 'At slice 16, the thalami look similar on either side of the thin, central third ventricle. At the back of the left thalamus, I see no distinct bright spot on diffusion with a matching dark spot on ADC.',
+    medgemma: 'MedGemma 2 first placed a left thalamic finding on lower slices through the brainstem. When shown the thalami, it found no convincing focal difference.',
   },
   {
     id: 'midline',
     tab: 'Midline',
-    title: 'Follow the midline on FLAIR',
-    images: ['midline-flair'],
-    guide: 'FLAIR suppresses the bright signal from fluid. Use the dark ventricles and the line between the hemispheres to orient yourself.',
-    comparison: 'MedGemma 1.5 saw no conspicuous focal change on four FLAIR slices. MedGemma 2 described right frontal and parietal white matter changes and mild midline shift on those same slices. Review of neighboring slices, axial T2 and coronal FLAIR did not confirm that pattern or shift.',
+    title: 'Follow the midline on T2 and FLAIR',
+    images: ['midline-t2', 'midline-flair'],
+    guide: 'The same fluid looks bright on T2 and dark on FLAIR. Follow the thin partition between the lateral ventricles in both views.',
+    astra: 'The right lateral ventricle looks a little wider on this slice, but the thin partition between the two stays near the center on neighboring slices. I see no convincing shift or persistent right-sided patch in the white matter across the axial and coronal views.',
+    medgemma: 'MedGemma 1.5 saw no conspicuous focal change on four FLAIR slices. MedGemma 2 suggested right frontal and parietal white matter changes and a slight midline shift on those images.',
   },
   {
     id: 'right-sinus',
@@ -40,7 +44,8 @@ const cases = [
     title: 'One small spot in the right maxillary sinus',
     images: ['right-sinus-axial', 'right-sinus-coronal'],
     guide: 'The gold circles mark the same roughly 8 mm spot in the air space under the right cheek. Patient right is on the left of both images. In the coronal view, the spot sits along the sinus floor. Switch off Landmarks to see it without the circles.',
-    comparison: 'A separate review of these two MRI views flagged the spot. MedGemma 2 described the sinuses as clear. A small mucus-retention cyst or polyp could have this appearance. That interpretation remains unconfirmed.',
+    astra: 'I can match the rounded bright spot on axial T2 slice 5 to the floor of the right sinus on coronal FLAIR slice 26. Most of the sinus still looks air-filled. A small mucus-retention cyst is one possibility, though a polyp or a fold of the lining can look similar.',
+    medgemma: 'MedGemma 2 described the sinuses as clear. A separate visual review flagged the circled area.',
   },
 ];
 
@@ -221,7 +226,11 @@ function render(root, images) {
     visibility();
 
     const interpretation = element('div', 'air-comparison');
-    interpretation.append(element('h4', '', 'Model and image review'), element('p', '', item.comparison));
+    for (const [model, observation] of [['GPT-6.3 Astra', item.astra], ['MedGemma', item.medgemma]]) {
+      const reading = element('div');
+      reading.append(element('h4', '', model), element('p', '', observation));
+      interpretation.append(reading);
+    }
     panel.append(head, figures, legend, interpretation);
   }
 
@@ -247,15 +256,18 @@ function render(root, images) {
   });
   const requested = new URLSearchParams(location.search).get('case');
   switchCase(Math.max(0, cases.findIndex(item => item.id === requested)));
-  const sinusLink = document.querySelector('#ai-sinus-link');
-  sinusLink?.addEventListener('click', event => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
-    event.preventDefault();
-    const index = cases.findIndex(item => item.id === 'right-sinus');
-    switchCase(index);
-    nav.children[index].focus();
-    root.scrollIntoView({ block: 'start' });
-  });
+  for (const link of document.querySelectorAll('.ai-case-link')) {
+    const id = new URL(link.href).searchParams.get('case');
+    const index = cases.findIndex(item => item.id === id);
+    if (index < 0) continue;
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      event.preventDefault();
+      switchCase(index);
+      nav.children[index].focus({ preventScroll: true });
+      root.scrollIntoView({ block: 'start' });
+    });
+  }
 }
 
 export async function initializeImageReview(root) {

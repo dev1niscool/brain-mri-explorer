@@ -61,11 +61,11 @@
   <link rel="stylesheet" href="./print-studio.css?v=protected-nifti-1">
   <link rel="stylesheet" href="./statistics.css?v=protected-nifti-1">
   <link rel="stylesheet" href="./volume.css?v=protected-nifti-1">
-  <link rel="stylesheet" href="./ai-interpretation.css?v=scan-notes-1">
-  <link rel="stylesheet" href="./ai-image-review.css?v=3">
-  <link rel="stylesheet" href="./exhibit.css?v=scan-notes-1">
+  <link rel="stylesheet" href="./ai-interpretation.css?v=astra-1">
+  <link rel="stylesheet" href="./ai-image-review.css?v=astra-1">
+  <link rel="stylesheet" href="./exhibit.css?v=astra-1">
   <link rel="stylesheet" href="./exhibit-tools.css?v=navy-studio-1">
-  <link rel="stylesheet" href="./exhibit-views.css?v=navy-studio-1">
+  <link rel="stylesheet" href="./exhibit-views.css?v=astra-1">
   <link rel="stylesheet" href="./native-slice-navigation.css?v=1">
   <link rel="stylesheet" href="./brain-volume-chart.css?v=scan-notes-1">
 </head>
@@ -232,21 +232,27 @@
       <div class="ai-intro">
         <div>
           <h1 id="ai-review-title">AI interpretation</h1>
-          <p>Compare MedGemma’s observations with the annotated MRI.</p>
+          <p>Compare GPT-6.3 Astra and MedGemma on the same anatomy. Select a region to see the images behind each observation.</p>
         </div>
+        <section class="ai-overview" aria-labelledby="astra-heading">
+          <h2 id="astra-heading">GPT-6.3 Astra’s reading</h2>
+          <p>The fluid spaces look centered. I see no convincing pattern of restricted diffusion in the pons or thalami. A small, rounded spot is visible in the right maxillary sinus on two views. Its exact nature is uncertain.</p>
+          <p class="ai-scope">Educational review of MRI previews. The 5 mm slices and gaps between them can obscure small findings.</p>
+        </section>
       </div>
 
       <div id="ai-image-review"><p>Loading the annotated images…</p></div>
 
       <div class="ai-reading-notes">
         <section>
-          <h2>What happened with all 29 slices?</h2>
-          <p>MedGemma 2 received the axial FLAIR images in order. It placed a right frontal-lobe finding on slice 4. That slice passes through the face and upper neck, below the frontal lobes. On images that actually show the frontal lobes, the review found no convincing corresponding mass effect.</p>
+          <h2>Why the slice number matters</h2>
+          <p>MedGemma 2 received the axial FLAIR images in order. It placed a right frontal-lobe finding on slice 4. That slice passes through the face and upper neck, below the frontal lobes. The paired views at slice 18 show the frontal lobes above the eyes and the narrow partition between the ventricles.</p>
+          <p><a class="ai-case-link" href="?case=midline#ai-interpretation">Compare T2 and FLAIR on slice 18</a></p>
         </section>
         <section>
           <h2>The small sinus observation</h2>
           <p>A mucus-retention cyst is a small pocket of mucus that can form when a gland in the sinus lining becomes blocked. A polyp is a soft growth of the lining. Either can look rounded on MRI. The two views show why a cyst or polyp was considered, but they cannot establish which, if either, is present.</p>
-          <p><a id="ai-sinus-link" href="?case=right-sinus#ai-interpretation">View the circled area on both sinus images</a></p>
+          <p><a id="ai-sinus-link" class="ai-case-link" href="?case=right-sinus#ai-interpretation">View the circled area on both sinus images</a></p>
         </section>
       </div>
 
@@ -280,8 +286,9 @@
 
       <section class="ai-methods" aria-labelledby="ai-methods-heading">
         <h2 id="ai-methods-heading">Models and software</h2>
-        <p>The image descriptions and tissue measurements were generated locally. Both MedGemma versions saw the same selected T2, diffusion and FLAIR panels. The prompts and settings differed, so this comparison illustrates their behavior on one exam.</p>
+        <p>MedGemma and the tissue measurement tools ran locally. Both MedGemma versions saw the same selected T2, diffusion and FLAIR panels. The prompts and settings differed, so this comparison illustrates their behavior on one exam.</p>
         <dl>
+          <div><dt>GPT-6.3 Astra</dt><dd>Reviewed overview grids of 263 MRI slices across nine series, then examined selected regions at larger scale. The review used 8-bit display images. It compared neighboring slices, different viewing planes and paired diffusion images without measuring absolute ADC values.</dd></div>
           <div><dt><a href="https://github.com/Project-MONAI/MONAI">MONAI Core 1.5.1</a></dt><dd>This open-source imaging toolkit used scan coordinates to reorient 263 diagnostic images. Checking slice order, spacing and laterality made it possible to compare matching anatomy across sequences.</dd></div>
           <div><dt><a href="https://huggingface.co/google/medgemma-1.5-4b-it">MedGemma 1.5 4B</a></dt><dd>Google’s open-weight image-and-text model described three sets of selected slices. It identified the main posterior-fossa structures and raised a possible pontine diffusion finding for review.</dd></div>
           <div><dt><a href="https://huggingface.co/google/medgemma-2-E4B-it">MedGemma 2 E4B</a></dt><dd>Six visual runs included the original comparison panels, sinus views, all 29 axial FLAIR slices in order, and a separate check at the actual thalamic levels. Giving it the correct anatomy changed its diffusion interpretation.</dd></div>
@@ -331,7 +338,7 @@
   </main>
   <footer class="site-footer"><span>INSIDE DEVIN</span><div><button class="text-button about-trigger">About this scan <span class="info-dot">i</span></button></div></footer>
 
-  <dialog id="about-dialog"><div class="dialog-heading"><h2>About this scan</h2><button id="close-about" class="icon-button" aria-label="Close about panel">×</button></div><div class="about-grid"><section><h3>Privacy & consent</h3><p>Identifying DICOM metadata has been removed from the derived dataset. Devin explicitly chose to publish the full head and face. Facial anatomy can be recognizable: this collection is <strong>not anonymous</strong>.</p></section><section><h3>What you’re seeing</h3><p>Real MRI images and automatically reconstructed surfaces. Pink is an illustrative display color; MRI does not capture tissue color. Brain2Print’s colored labels are automated estimates of tissues and structures; they do not trace individual lobes. These reconstructions illustrate anatomy. The AI interpretation tab includes an educational image review.</p></section><section><h3>Resolution matters</h3><p>The anatomical scans use 5 mm slices separated by 6.5 mm center to center. Smooth 3D views interpolate across the gaps. Interpolation does not create new anatomical detail.</p></section><section><h3>Head, brain, and bone</h3><p>The outer model represents the head surface. Conventional MRI does not reliably separate skull bone. The brain surface is an automated approximation and has not been reviewed for clinical use.</p></section></div><h3>Learn more</h3><div id="source-links" class="source-links"><a href="https://www.nimh.nih.gov/news/media/2023/get-to-know-your-brain" target="_blank" rel="noopener noreferrer">NIMH · Get to know your brain ↗</a><a href="https://github.com/niivue/brain2print" target="_blank" rel="noopener noreferrer">Brain2Print · Project & methods ↗</a></div><p class="fine-print">Images load from this website and are explored in your browser. No accounts, analytics, or tracking cookies are used.</p></dialog>
+  <dialog id="about-dialog"><div class="dialog-heading"><h2>About this scan</h2><button id="close-about" class="icon-button" aria-label="Close about panel">×</button></div><div class="about-grid"><section><h3>Privacy & consent</h3><p>Identifying DICOM metadata has been removed from the derived dataset. Devin explicitly chose to publish the full head and face. Facial anatomy can be recognizable: this collection is <strong>not anonymous</strong>.</p></section><section><h3>What you’re seeing</h3><p>Real MRI images and automatically reconstructed surfaces. Pink is an illustrative display color; MRI does not capture tissue color. Brain2Print’s colored labels are automated estimates of tissues and structures; they do not trace individual lobes. These reconstructions illustrate anatomy. The AI interpretation tab pairs annotated images with observations from GPT-6.3 Astra and MedGemma.</p></section><section><h3>Resolution matters</h3><p>The anatomical scans use 5 mm slices separated by 6.5 mm center to center. Smooth 3D views interpolate across the gaps. Interpolation does not create new anatomical detail.</p></section><section><h3>Head, brain, and bone</h3><p>The outer model represents the head surface. Conventional MRI does not reliably separate skull bone. The brain surface is an automated approximation and has not been reviewed for clinical use.</p></section></div><h3>Learn more</h3><div id="source-links" class="source-links"><a href="https://www.nimh.nih.gov/news/media/2023/get-to-know-your-brain" target="_blank" rel="noopener noreferrer">NIMH · Get to know your brain ↗</a><a href="https://github.com/niivue/brain2print" target="_blank" rel="noopener noreferrer">Brain2Print · Project & methods ↗</a></div><p class="fine-print">Images load from this website and are explored in your browser. No accounts, analytics, or tracking cookies are used.</p></dialog>
   <dialog id="nifti-download-dialog" class="nifti-dialog" aria-labelledby="nifti-download-title" aria-describedby="nifti-download-description nifti-download-file">
     <form id="nifti-download-form" autocomplete="off">
       <div class="nifti-dialog-heading"><span class="nifti-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg></span><button type="button" class="icon-button" data-nifti-cancel aria-label="Close download dialog">×</button></div>
@@ -345,7 +352,7 @@
     </form>
   </dialog>
   <div id="toast" role="status" class="toast" hidden></div>
-  <script type="module" src="./app.js?v=scan-notes-1"></script>
+  <script type="module" src="./app.js?v=astra-1"></script>
   <script type="module" src="./nifti-downloads.js?v=protected-nifti-1"></script>
 </body>
 </html>
