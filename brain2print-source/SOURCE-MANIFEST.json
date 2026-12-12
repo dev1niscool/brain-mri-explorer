@@ -24,12 +24,12 @@
       "bytes": 1225
     },
     "README.md": {
-      "sha256": "92fe278788062cf01c3b588198001f455dc124e7bfd17b7add250127cbea9084",
-      "bytes": 6498
+      "sha256": "c5159957050d8a99fdc38775bcceb02b7d97ef3de9d9d434d36ee9dadad03b76",
+      "bytes": 6989
     },
     "app.css": {
-      "sha256": "fcce86d477f103bc5f3fbf0d081a10c3bd16b6eb27adb1abb781f44240b07514",
-      "bytes": 1428
+      "sha256": "275851c8ee38a040cf5d3f4d470b860abbebc2165ffc6e0ff5d9fc25f36a6e49",
+      "bytes": 1843
     },
     "brainchop-parameters.js": {
       "sha256": "5da165e1de384e53c378a522b30c06ab192a57118736388763baedf4356d5ac5",
@@ -56,12 +56,12 @@
       "bytes": 8143
     },
     "index.html": {
-      "sha256": "48580ee19bb4e66c513aa9484b281f7049596e5b42183cce5b9ccb59ef3f8794",
-      "bytes": 3450
+      "sha256": "01a4bc73d102a772071d8685dd4d770750f99ac50ba5f35033312a96135e5ee2",
+      "bytes": 3583
     },
     "main.js": {
-      "sha256": "045df690611c3c9eb0c7560bb497934b0faa7fec0ffc42a39f251ebd7baedd04",
-      "bytes": 15116
+      "sha256": "21e70131b62bf0d1352e02d63731338c19bfe5d651e30c91c7da277dc7e09e42",
+      "bytes": 15385
     },
     "package-lock.json": {
       "sha256": "f87ce649ecc3c70d7e10a054dac4362fa0c28e468d6005313ebed1c948e3b342",
@@ -291,9 +291,13 @@
       "sha256": "6b53c6c150a76707d521142616c80fddc4a5f86dc7f935ed07ebdc12b8fb5805",
       "bytes": 4855
     },
+    "surface-lighting.js": {
+      "sha256": "f7c6c5db03e82457e480b3756eac6267e63a808ff505eff56612db6e1c2d56f1",
+      "bytes": 4543
+    },
     "surface-niivue.js": {
-      "sha256": "3b8e9191d76d69346fda2de6364d1825a952e33d3d64b23ca15647aefe93137e",
-      "bytes": 795
+      "sha256": "043a485cf6890f717bbfe1a6119e78543fdd35db0b6bae7a6d5a6b9533ec6678",
+      "bytes": 996
     },
     "tensor-utils.js": {
       "sha256": "aed5744814d72d2440b1fda315987ca2aa09231dc8199c7b3e02ac2518ec1278",

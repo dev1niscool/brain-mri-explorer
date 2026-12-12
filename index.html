@@ -61,7 +61,7 @@
   <link rel="stylesheet" href="./print-studio.css?v=protected-nifti-1">
   <link rel="stylesheet" href="./statistics.css?v=protected-nifti-1">
   <link rel="stylesheet" href="./volume.css?v=detail-1">
-  <link rel="stylesheet" href="./ai-interpretation.css?v=astra-1">
+  <link rel="stylesheet" href="./ai-interpretation.css?v=shape-1">
   <link rel="stylesheet" href="./ai-image-review.css?v=astra-1">
   <link rel="stylesheet" href="./exhibit.css?v=astra-1">
   <link rel="stylesheet" href="./exhibit-tools.css?v=navy-studio-1">
@@ -207,9 +207,9 @@
         <div class="b2p-jumps" aria-label="More ways to explore"><button class="small-button" data-b2p-jump="b2p-inside">MRI cutaway <span aria-hidden="true">↓</span></button><button class="small-button" data-b2p-jump="b2p-printing">Print files <span aria-hidden="true">↓</span></button></div>
       </div>
       <div class="b2p-frame-shell welcome-frame-shell">
-        <div id="welcome-frame-status" hidden role="status"><svg viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges"><use href="#welcome-brain"/></svg><span>Loading the 3D viewer…</span><a id="welcome-frame-link" href="./vendor/brain2print/index.html?v=navy-studio-1" hidden>Open viewer directly</a></div>
+        <div id="welcome-frame-status" hidden role="status"><svg viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges"><use href="#welcome-brain"/></svg><span>Loading the 3D viewer…</span><a id="welcome-frame-link" href="./vendor/brain2print/index.html?v=soft-1" hidden>Open viewer directly</a></div>
         <noscript><style>#brain2print-frame { display: none; }</style><p>The interactive 3D viewer requires JavaScript.</p></noscript>
-        <iframe id="brain2print-frame" title="Brain2Print interactive viewer with Devin’s MRI" data-src="./vendor/brain2print/index.html?v=navy-studio-1" allow="fullscreen" loading="eager"></iframe></div>
+        <iframe id="brain2print-frame" title="Brain2Print interactive viewer with Devin’s MRI" data-src="./vendor/brain2print/index.html?v=soft-1" allow="fullscreen" loading="eager"></iframe></div>
       <div class="b2p-context"><p><strong>From scan to surface.</strong> This model uses Brain2Print’s BrainChop model and ITK-Wasm mesh tools. Its 17 foreground labels estimate tissues and internal structures; they do not trace individual lobes.</p><p><strong>An experimental reconstruction.</strong> This model leaves some tissue near the top of the brain unlabeled. Use MRI + labels to inspect its estimates. The source has 5 mm slices with gaps; smoothing cannot recover missing detail.</p></div>
       <section id="b2p-inside" class="b2p-feature" aria-labelledby="b2p-inside-title">
         <div class="b2p-feature-heading"><div><h2 id="b2p-inside-title" tabindex="-1">MRI cutaway</h2></div><p>The saved brain surface and its source T1 volume share the same spatial coordinates.</p></div>
@@ -283,6 +283,7 @@
         <div>
           <h1 id="ai-review-title">AI interpretation</h1>
           <p>Compare GPT-6.3 Astra and MedGemma on the same anatomy. Select a region to see the images behind each observation.</p>
+          <p><a class="ai-case-link" href="#brain-shape">Compare the left and right outlines ↓</a></p>
         </div>
         <section class="ai-overview" aria-labelledby="astra-heading">
           <h2 id="astra-heading">GPT-6.3 Astra’s reading</h2>
@@ -305,6 +306,64 @@
           <p><a id="ai-sinus-link" class="ai-case-link" href="?case=right-sinus#ai-interpretation">View the circled area on both sinus images</a></p>
         </section>
       </div>
+
+      <section class="ai-shape" id="brain-shape" aria-labelledby="shape-heading">
+        <header>
+          <h2 id="shape-heading" tabindex="-1">Why the two sides look different from above</h2>
+          <p>Seen from above, the left side extends farther out at the back and the right side looks fuller near the front. The dashed line shows what the outline would look like if the two sides traded places.</p>
+        </header>
+        <figure id="outline-viewer" data-model="b2p" hidden>
+          <div class="outline-buttons" role="group" aria-label="Choose a surface">
+            <button type="button" data-profile="b2p" aria-pressed="true">Brain2Print</button>
+            <button type="button" data-profile="hd" aria-pressed="false">HD-BET</button>
+            <button type="button" data-profile="head" aria-pressed="false">Upper head</button>
+          </div>
+          <svg viewBox="-126 -114 252 228" role="img" aria-labelledby="outline-title outline-desc">
+            <title id="outline-title">The top view compared with its mirror image</title>
+            <desc id="outline-desc">Anatomical left is on the left. The front is at the top. The horizontal line shows where the two sides are compared.</desc>
+            <defs>
+              <linearGradient id="profile-fill" x1="0" y1="0" x2="0.65" y2="1">
+                <stop offset="0" stop-color="currentColor" stop-opacity=".32"/>
+                <stop offset="1" stop-color="currentColor" stop-opacity=".11"/>
+              </linearGradient>
+            </defs>
+            <path id="projected-edge" fill="url(#profile-fill)" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/>
+            <path data-mirror transform="scale(-1 1)" fill="none" stroke="currentColor" stroke-dasharray="2 2"/>
+            <path d="M0,-97V97" stroke="#b4c5de" stroke-width=".5" stroke-dasharray="1 1.6"/>
+            <g data-width-line fill="#f3f8ff" stroke="#07101a" stroke-width=".55">
+              <line data-span stroke="#f3f8ff" stroke-width=".65"/>
+              <circle data-left-end r="2.1"/><circle data-right-end r="2.1"/>
+              <circle cx="0" r="1.3"/>
+            </g>
+            <g text-anchor="middle">
+              <text y="-102">Front</text><text y="108">Back</text>
+              <text x="-106" y="2.5">Left</text><text x="106" y="2.5">Right</text>
+            </g>
+          </svg>
+          <div class="outline-legend"><span>Model outline</span><label><input type="checkbox" data-show-mirror checked> Mirror outline</label></div>
+          <div class="outline-buttons" role="group" aria-label="Compare distances at the selected level">
+            <button type="button" data-level="0" aria-pressed="false">Front</button>
+            <button type="button" data-level="1" aria-pressed="false">Middle</button>
+            <button type="button" data-level="2" aria-pressed="true">Back</button>
+          </div>
+          <figcaption data-width-note aria-live="polite"></figcaption>
+        </figure>
+        <div class="outline-copy">
+          <h3>At the back</h3>
+          <p>The back of the cerebrum is the occipital region. In both brain models, the left side curves farther <em>outward</em> here. Its tip also reaches a few millimeters farther <em>back</em>. The upper scalp shows a similar outward curve on the left, though both sides reach about equally far back.</p>
+          <h3>At the front</h3>
+          <p>The right frontal outline bows outward a little more, so the left side can look flatter by comparison. The difference is clearer along the sides than at the very front. The upper head looks more even here. Aligning the eyes helps with rotation, but a tilted view can still exaggerate the difference.</p>
+          <h3>What does it mean?</h3>
+          <p>The hemispheres often grow into slightly different shapes. A common pattern is for the left occipital tip to reach farther back and the right frontal tip to reach farther forward. These front-to-back offsets are called <em>petalia</em> and are part of a broader pattern called <a href="https://pubmed.ncbi.nlm.nih.gov/35027165/">brain torque</a>. The term describes shape. It does not imply that the brain is being twisted or squeezed.</p>
+          <p>This pattern is compatible with ordinary anatomical variation. A two-dimensional outline cannot show that one whole hemisphere is smaller, determine the cause of a contour, or establish a diagnosis.</p>
+          <details>
+            <summary>How the outlines were compared</summary>
+            <p>These are top views with the forehead up and anatomical left on the left. The vertical line is an estimated midline fitted to central structures on axial T1, axial T2 and sagittal T1. The dashed outline flips the same model across that line. The white dots compare sideways distances at the model center and 45 mm in front of or behind it.</p>
+            <p>Brain2Print and HD-BET use the same axial T1 scan. The pink Brain2Print model leaves out some of the upper cortex. A gap or sharp edge in the model can come from how the software traced the tissue. The upper head view uses the scalp from a separate sagittal T1 scan and cannot show skull bone reliably. A similar left rear prominence is visible on axial T2 slices 17 and 19 and is less apparent on slice 21.</p>
+            <p>These rounded estimates depend on alignment, the chosen level and the software tracing the boundaries. The 5 mm slices have gaps of about 1.5 mm. Small differences can change with the reconstruction.</p>
+          </details>
+        </div>
+      </section>
 
       <section class="ai-measurements" aria-labelledby="ai-measure-heading">
         <div class="ai-measure-copy">
@@ -402,7 +461,7 @@
     </form>
   </dialog>
   <div id="toast" role="status" class="toast" hidden></div>
-  <script type="module" src="./app.js?v=detail-1"></script>
+  <script type="module" src="./app.js?v=shape-1"></script>
   <script type="module" src="./nifti-downloads.js?v=protected-nifti-1"></script>
 </body>
 </html>

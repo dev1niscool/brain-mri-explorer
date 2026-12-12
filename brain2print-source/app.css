@@ -21,3 +21,9 @@ progress { width: 100%; height: 5px; margin-top: 14px; }
 @media (min-width: 400px) and (max-width: 760px) {
   .adjustments { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 }
+
+.visual-footer.surface-only > span:not(.gesture), .visual-footer:not(.surface-only) #soft-light { display: none; }
+#soft-light { min-height: 40px; font-size: 14px; padding: 4px 10px; }
+#soft-light::before { content: '○'; margin-right: 6px; }
+#soft-light[aria-pressed="true"]::before { content: '●'; }
+#soft-light[aria-pressed="true"] { background: #223951; color: var(--accent); border-color: var(--accent); }

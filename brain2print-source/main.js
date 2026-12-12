@@ -1,6 +1,7 @@
 // Adapted from niivue/brain2print, MIT. Inference worker and tensor operations
 // remain upstream. This interface fixes the input to the owner's public scan.
 import { NVMeshUtilities } from '@niivue/niivue';
+import { surfaceLighting } from './surface-lighting.js';
 import { BrainSurfaceNiivue } from './surface-niivue.js';
 import { inferenceModelsList, brainChopOpts } from './brainchop-parameters.js';
 import BrainchopWorker from './brainchop-webworker.js?worker';
@@ -16,7 +17,7 @@ const model = { ...inferenceModelsList[5], isScalar: false };
 let tissueColors = { R:[0,145,214], G:[0,203,152], B:[0,185,158], labels:['Background','White matter','Gray matter'] };
 const sourceFile = 'display-t1-axial.nii.gz';
 const sourceUrl = new URL(sourceFile, dataBase).href;
-let nv, worker, busy = false, hasLabels = false, startTime = 0, timer, runToken = 0, sliceView = 'surface', resultInfo;
+let styleSurface, nv, worker, busy = false, hasLabels = false, startTime = 0, timer, runToken = 0, sliceView = 'surface', resultInfo;
 let activeMeshSettings = { smoothing: 3, detail: 25 };
 let segmentationEntry=model, segmentationSeconds=0, freshSegmentation=false;
 
@@ -61,6 +62,7 @@ function setView(view) {
   nv.setSliceType(view === 'surface' ? nv.sliceTypeRender : nv.sliceTypeMultiplanar);
   nv.opts.multiplanarForceRender = view === 'both';
   nv.opts.multiplanarShowRender = view === 'both' ? 1 : 0;
+  document.querySelector('.visual-footer').classList.toggle('surface-only', view === 'surface' && !!nv.meshes.length);
   $('clip-depth').disabled = view === 'surface';
   $('overlay-opacity').disabled = view === 'surface';
   $('gestures').textContent = view === 'surface' ? 'Drag to rotate · Scroll to zoom' : 'Click to position · Scroll MRI to browse';
@@ -72,7 +74,7 @@ function setView(view) {
 }
 function styleMesh() {
   if (!nv.meshes.length) return;
-  nv.setMeshProperty(nv.meshes[0].id, 'rgba255', [207,150,147,255]);
+  styleSurface(nv.meshes[0]);
   const faces = nv.meshes[0].tris.length / 3;
   $('mesh-stats').textContent = `${Math.round(faces).toLocaleString()} triangles · millimeter coordinates`;
   setView(sliceView);
@@ -180,7 +182,8 @@ async function makeMesh() {
 
 async function main() {
   nv=new BrainSurfaceNiivue({backColor:[7/255,16/255,26/255,1],show3Dcrosshair:false,isOrientCube:true,isRadiologicalConvention:true,sagittalNoseLeft:true,isSliceMM:true,meshThicknessOn2D:0,multiplanarLayout:2,crosshairColor:[.6,.8,.75,.8],dragAndDropEnabled:false,onLocationChange:data=>{const value=data?.values?.[1]?.value;const label=tissueColors.labels[Math.round(value)];if(label)$('picked-label').textContent='Predicted label: '+label.replaceAll('-',' ');}});
-  await nv.attachToCanvas($('brain2print-canvas'));
+  await nv.attachToCanvas($('brain2print-canvas'), true);
+  styleSurface = surfaceLighting(nv, $('soft-light'), NVMeshUtilities.generateNormals);
   nv.opts.dragMode=nv.dragModes.pan; nv.opts.multiplanarForceRender=true; nv.opts.yoke3Dto2DZoom=false; nv.opts.crosshairGap=9; nv.volScaleMultiplier=1.65;
   $('run').onclick=run; $('mesh').onclick=makeMesh;
   $('cancel').onclick=()=>{ ++runToken; worker?.terminate(); worker=null; location.reload(); };
@@ -214,6 +217,7 @@ async function main() {
     await nv.loadVolumes([{url:sourceUrl}]);hasLabels=false;
     status('The public T1 display copy is ready. Run Brain2Print to generate tissue labels and a mesh.');
   }
+  nv.preparing = false;
   $('loading').hidden=true;nv.setRenderAzimuthElevation(110,15);setView(hasLabels?'surface':'both');updateControls();
   window.addEventListener('message',event=>{if(event.origin===location.origin && event.data?.type==='brain2print:resize'){nv.resizeListener();reportHeight();}});
 }
