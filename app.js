@@ -3,6 +3,7 @@ const $$ = selector => [...document.querySelectorAll(selector)];
 const ASSET_VERSION = 'mri-display-2';
 const VIEW_IDS = ['brain2print','slices','volume','print','statistics','ai-interpretation'];
 const aiSections = new Map([
+  ...['atlas','ranks','shape','diffusion','evidence'].map(page=>['research-'+page,'#research-heading']),
   ['brain-shape', '#shape-heading'],
   ['brain-volume-comparison', '#brain-volume-heading'],
   ['skull-measurements', '#skull-measurements'],
@@ -10,7 +11,7 @@ const aiSections = new Map([
 const resolveView = view => VIEW_IDS.includes(view) ? view : 'brain2print';
 let activeView='brain2print', manifest, manifestError;
 let sliceStudio, sliceStudioPromise, printStudio, printStudioPromise, statistics, statisticsPromise, volumeStudio, volumeStudioPromise;
-let imageReviewPromise, brainVolumePromise, outlinePromise;
+let imageReviewPromise, brainVolumePromise, outlinePromise, researchPromise;
 let brain2printStarted=false, brain2printExtras, brain2printExtrasPromise;
 
 function revealActiveTab() {
@@ -71,6 +72,17 @@ async function navigate(view) {
         console.error('Annotated images could not load',error);
         root.textContent='The annotated images could not load. Reopen this tab to try again.';
         imageReviewPromise=null;
+      });
+  }
+
+  if(view==='ai-interpretation'&&!researchPromise) {
+    const panel=$('#research-panel');
+    researchPromise=import('./research.js?v=1')
+      .then(({initializeResearch})=>initializeResearch(panel))
+      .catch(error=>{
+        console.error('Research section could not load',error);
+        panel.textContent='The interactive measurements could not load. The data downloads are still available below.';
+        researchPromise=null;
       });
   }
 
@@ -164,7 +176,7 @@ async function openAiSection(fragment, target) {
     new Promise(resolve=>window.addEventListener('load',resolve,{once:true}));
   // Native fragment navigation and scroll restoration can precede the AI panels' layout.
   try {
-    await Promise.all([loaded,imageReviewPromise,brainVolumePromise,outlinePromise,document.fonts.ready]);
+    await Promise.all([loaded,imageReviewPromise,brainVolumePromise,outlinePromise,researchPromise,document.fonts.ready]);
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     if(location.hash.slice(1)===fragment&&!interaction.signal.aborted)jumpToSection(target);
   } finally {

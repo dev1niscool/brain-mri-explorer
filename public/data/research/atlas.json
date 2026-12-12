@@ -1,0 +1,2484 @@
+{
+  "notes": [
+    "Exploratory morphometry. Numerical precision exceeds anatomical accuracy.",
+    "Ranks use the previously published SynthSeg estimates and counts strictly below those values in AOMIC ID1000 v1.2.1. Quartiles are in mL. These are unharmonized comparisons with FreeSurfer.",
+    "Regional maps use a separate run on display data. Reference side counts include the full study. A side count is a comparison of raw volumes, irrespective of magnitude.",
+    "The correlations relate total tissue volume to the study IST sum score, with Fisher 95% intervals. They describe the cohort only.",
+    "Callosal ranges reflect edge and sampling choices. Diffusion samples use one-based slices and radiological display coordinates x, y, radius x, radius y."
+  ],
+  "study": {
+    "hand": {
+      "source": "AOMIC ID1000 v1.2.1",
+      "datasetDoi": "https://doi.org/10.18112/openneuro.ds003097.v1.2.1",
+      "studyDoi": "https://doi.org/10.1038/s41597-021-00870-6",
+      "n": 928,
+      "handednessCounts": {
+        "left": 102,
+        "right": 826
+      },
+      "adjustment": [
+        "age in years",
+        "recorded sex",
+        "FreeSurfer estimated intracranial volume"
+      ],
+      "method": "Nine additive OLS models with HC3 standard errors and two-sided t tests. Adjusted means use the pooled cohort covariate distribution. Effects subtract the right-handed group from the left-handed group.",
+      "uncertainty": "Individual 95% confidence intervals. Holm adjustment of p values across all nine outcomes controls the familywise error rate.",
+      "asymmetryIndex": "200 × (left regional volume − right regional volume) / (left + right). Positive means more volume on the anatomical left. Group differences are in percentage points.",
+      "exposure": "Participants self-reported their dominant hand, choosing left or right.",
+      "sensitivity": {
+        "model": "Log-transform the six positive volumes. Keep asymmetry outcomes in percentage points and include additional quadratic age and estimated intracranial volume terms.",
+        "minimumHolmP": 0.7902,
+        "outcomesMeetingHolm05": 0
+      },
+      "interpretation": "Cross-sectional associations within one young-adult research cohort. Unequal group sizes limit precision. These analyses address group differences. Individual handedness and language dominance require different evidence.",
+      "outcomes": [
+        {
+          "id": "tissue",
+          "label": "Brain tissue, defined sum",
+          "unit": "mL",
+          "adjustedRight": 1220.0,
+          "adjustedLeft": 1212.1,
+          "differenceLeftMinusRight": -7.8,
+          "ci95": [
+            -19.8,
+            4.1
+          ],
+          "p": 0.1976,
+          "pHolm": 1.0
+        },
+        {
+          "id": "whiteMatter",
+          "label": "Cerebral white matter",
+          "unit": "mL",
+          "adjustedRight": 479.7,
+          "adjustedLeft": 474.2,
+          "differenceLeftMinusRight": -5.5,
+          "ci95": [
+            -12.9,
+            2.0
+          ],
+          "p": 0.1486,
+          "pHolm": 1.0
+        },
+        {
+          "id": "cortex",
+          "label": "Cerebral cortex",
+          "unit": "mL",
+          "adjustedRight": 508.4,
+          "adjustedLeft": 507.3,
+          "differenceLeftMinusRight": -1.1,
+          "ci95": [
+            -6.4,
+            4.2
+          ],
+          "p": 0.682,
+          "pHolm": 1.0
+        },
+        {
+          "id": "brainstem",
+          "label": "Brainstem",
+          "unit": "mL",
+          "adjustedRight": 21.33,
+          "adjustedLeft": 20.93,
+          "differenceLeftMinusRight": -0.4,
+          "ci95": [
+            -0.76,
+            -0.04
+          ],
+          "p": 0.02923,
+          "pHolm": 0.2631
+        },
+        {
+          "id": "cerebellum",
+          "label": "Cerebellum, gray and white matter",
+          "unit": "mL",
+          "adjustedRight": 150.3,
+          "adjustedLeft": 150.3,
+          "differenceLeftMinusRight": 0.0,
+          "ci95": [
+            -2.2,
+            2.3
+          ],
+          "p": 0.9794,
+          "pHolm": 1.0
+        },
+        {
+          "id": "lateralVentricles",
+          "label": "Lateral ventricles including inferior horns",
+          "unit": "mL",
+          "adjustedRight": 15.45,
+          "adjustedLeft": 16.18,
+          "differenceLeftMinusRight": 0.72,
+          "ci95": [
+            -0.73,
+            2.18
+          ],
+          "p": 0.3314,
+          "pHolm": 1.0
+        },
+        {
+          "id": "cortexAsymmetry",
+          "label": "Cerebral cortex asymmetry",
+          "unit": "percentage points",
+          "adjustedRight": -0.39,
+          "adjustedLeft": -0.3,
+          "differenceLeftMinusRight": 0.09,
+          "ci95": [
+            -0.12,
+            0.3
+          ],
+          "p": 0.4158,
+          "pHolm": 1.0
+        },
+        {
+          "id": "whiteMatterAsymmetry",
+          "label": "Cerebral white matter asymmetry",
+          "unit": "percentage points",
+          "adjustedRight": 0.34,
+          "adjustedLeft": 0.26,
+          "differenceLeftMinusRight": -0.08,
+          "ci95": [
+            -0.3,
+            0.14
+          ],
+          "p": 0.4721,
+          "pHolm": 1.0
+        },
+        {
+          "id": "cerebellumAsymmetry",
+          "label": "Cerebellar asymmetry",
+          "unit": "percentage points",
+          "adjustedRight": -0.42,
+          "adjustedLeft": -0.32,
+          "differenceLeftMinusRight": 0.1,
+          "ci95": [
+            -0.36,
+            0.56
+          ],
+          "p": 0.6609,
+          "pHolm": 1.0
+        }
+      ]
+    },
+    "ranks": [
+      {
+        "label": "Brain tissue",
+        "t1": 1293.8,
+        "t2": 1311.47,
+        "male": {
+          "n": 445,
+          "below": [
+            223,
+            247
+          ],
+          "quartiles": [
+            1229.0503,
+            1293.1271,
+            1355.4747
+          ]
+        },
+        "all": {
+          "n": 928,
+          "below": [
+            685,
+            717
+          ],
+          "quartiles": [
+            1130.0905,
+            1213.3003,
+            1301.1489
+          ]
+        }
+      },
+      {
+        "label": "Cerebral cortex",
+        "t1": 563.2,
+        "t2": 562.5,
+        "male": {
+          "n": 445,
+          "below": [
+            320,
+            318
+          ],
+          "quartiles": [
+            511.7856,
+            538.7192,
+            567.4401
+          ]
+        },
+        "all": {
+          "n": 928,
+          "below": [
+            797,
+            795
+          ],
+          "quartiles": [
+            471.4913,
+            506.967,
+            542.7864
+          ]
+        }
+      },
+      {
+        "label": "Cerebral white matter",
+        "t1": 502.6,
+        "t2": 506.9,
+        "male": {
+          "n": 445,
+          "below": [
+            198,
+            209
+          ],
+          "quartiles": [
+            473.741,
+            510.4823,
+            544.3819
+          ]
+        },
+        "all": {
+          "n": 928,
+          "below": [
+            630,
+            644
+          ],
+          "quartiles": [
+            438.3451,
+            476.2531,
+            517.1979
+          ]
+        }
+      },
+      {
+        "label": "Brainstem",
+        "t1": 26.1,
+        "t2": 26.6,
+        "male": {
+          "n": 445,
+          "below": [
+            419,
+            431
+          ],
+          "quartiles": [
+            21.0382,
+            22.4447,
+            24.2249
+          ],
+          "b2pBelow": 206
+        },
+        "all": {
+          "n": 928,
+          "below": [
+            899,
+            913
+          ],
+          "quartiles": [
+            19.6173,
+            21.123,
+            22.8574
+          ],
+          "b2pBelow": 635
+        }
+      },
+      {
+        "label": "Cerebellum",
+        "t1": 138.5,
+        "t2": 152.4,
+        "male": {
+          "n": 445,
+          "below": [
+            29,
+            158
+          ],
+          "quartiles": [
+            148.1584,
+            159.1903,
+            168.3844
+          ]
+        },
+        "all": {
+          "n": 928,
+          "below": [
+            201,
+            559
+          ],
+          "quartiles": [
+            140.0438,
+            148.3224,
+            161.1788
+          ]
+        }
+      },
+      {
+        "label": "Lateral ventricles, including inferior horns",
+        "t1": 10.6,
+        "t2": 11.9,
+        "male": {
+          "n": 445,
+          "below": [
+            77,
+            111
+          ],
+          "quartiles": [
+            11.9095,
+            15.4053,
+            20.5945
+          ]
+        },
+        "all": {
+          "n": 928,
+          "below": [
+            229,
+            312
+          ],
+          "quartiles": [
+            10.6426,
+            13.902,
+            18.5266
+          ]
+        }
+      }
+    ],
+    "cognition": {
+      "matched": 928,
+      "n": 926,
+      "missingScore": 2,
+      "scoreSumsVerified": 926,
+      "unadjusted": {
+        "r": 0.24694,
+        "ci95": [
+          0.18546,
+          0.30649
+        ]
+      },
+      "ageAndRecordedSex": {
+        "r": 0.22272,
+        "ci95": [
+          0.16053,
+          0.28314
+        ]
+      },
+      "ageRecordedSexAndETIV": {
+        "r": 0.13584,
+        "ci95": [
+          0.07194,
+          0.19863
+        ]
+      }
+    }
+  },
+  "regional": {
+    "method": "Local SynthSeg-robust 2.0 implementation on 8-bit display images (axial T1, axial T2, separate sagittal T1). Probability-weighted mL. Dice uses paired hard labels on the same resampled grid. B2P uses hard labels on its own grid.",
+    "asymmetry": "200 × (left − right)/(left + right) in percent",
+    "tissueMl": {
+      "t1": 1295.2108,
+      "t2": 1307.0806,
+      "sag": 1285.243
+    },
+    "regions": [
+      {
+        "label": "Hippocampus",
+        "ids": [
+          17,
+          53
+        ],
+        "z": 83,
+        "dice": 0.876,
+        "sag": {
+          "total": 9.3103
+        },
+        "b2pId": 14,
+        "b2p": 5.9395,
+        "t1": {
+          "total": 9.1328,
+          "left": 4.5378,
+          "right": 4.595,
+          "asymmetry": -1.253
+        },
+        "t2": {
+          "total": 8.5568,
+          "left": 4.2369,
+          "right": 4.3199,
+          "asymmetry": -1.94
+        },
+        "referenceSides": {
+          "fields": [
+            "Left-Hippocampus",
+            "Right-Hippocampus"
+          ],
+          "left": 266,
+          "right": 661,
+          "equal": 1
+        }
+      },
+      {
+        "label": "Thalamus",
+        "ids": [
+          10,
+          49
+        ],
+        "z": 101,
+        "dice": 0.949,
+        "sag": {
+          "total": 16.9975
+        },
+        "b2pId": 7,
+        "b2p": 14.7598,
+        "t1": {
+          "total": 16.8059,
+          "left": 8.3769,
+          "right": 8.429,
+          "asymmetry": -0.62
+        },
+        "t2": {
+          "total": 16.876,
+          "left": 8.5836,
+          "right": 8.2924,
+          "asymmetry": 3.451
+        },
+        "referenceSides": {
+          "fields": [
+            "Left-Thalamus-Proper",
+            "Right-Thalamus-Proper"
+          ],
+          "left": 907,
+          "right": 21,
+          "equal": 0
+        }
+      },
+      {
+        "label": "Cerebral cortex",
+        "ids": [
+          3,
+          42
+        ],
+        "z": 110,
+        "dice": 0.87,
+        "sag": {
+          "total": 559.5646
+        },
+        "b2pId": 2,
+        "b2p": 478.6426,
+        "t1": {
+          "total": 564.8796,
+          "left": 285.4289,
+          "right": 279.4507,
+          "asymmetry": 2.117
+        },
+        "t2": {
+          "total": 560.0162,
+          "left": 281.9242,
+          "right": 278.092,
+          "asymmetry": 1.369
+        },
+        "referenceSides": {
+          "fields": [
+            "lhCortexVol",
+            "rhCortexVol"
+          ],
+          "left": 329,
+          "right": 599,
+          "equal": 0
+        }
+      },
+      {
+        "label": "Cerebral white matter",
+        "ids": [
+          2,
+          41
+        ],
+        "z": 120,
+        "dice": 0.925,
+        "sag": {
+          "total": 494.5196
+        },
+        "b2pId": 1,
+        "b2p": 465.6758,
+        "t1": {
+          "total": 501.8458,
+          "left": 253.0734,
+          "right": 248.7724,
+          "asymmetry": 1.714
+        },
+        "t2": {
+          "total": 505.4093,
+          "left": 254.8025,
+          "right": 250.6068,
+          "asymmetry": 1.66
+        },
+        "referenceSides": {
+          "fields": [
+            "lhCerebralWhiteMatterVol",
+            "rhCerebralWhiteMatterVol"
+          ],
+          "left": 598,
+          "right": 330,
+          "equal": 0
+        }
+      },
+      {
+        "label": "Cerebellar cortex",
+        "ids": [
+          8,
+          47
+        ],
+        "z": 49,
+        "dice": 0.884,
+        "sag": {
+          "total": 112.2846
+        },
+        "b2pId": 6,
+        "b2p": 86.6992,
+        "t1": {
+          "total": 107.3935,
+          "left": 54.8544,
+          "right": 52.5391,
+          "asymmetry": 4.312
+        },
+        "t2": {
+          "total": 117.2991,
+          "left": 61.1779,
+          "right": 56.1212,
+          "asymmetry": 8.622
+        },
+        "referenceSides": {
+          "fields": [
+            "Left-Cerebellum-Cortex",
+            "Right-Cerebellum-Cortex"
+          ],
+          "left": 213,
+          "right": 715,
+          "equal": 0
+        }
+      },
+      {
+        "label": "Cerebellar white matter",
+        "ids": [
+          7,
+          46
+        ],
+        "z": 58,
+        "dice": 0.874,
+        "sag": {
+          "total": 28.9308
+        },
+        "b2pId": 5,
+        "b2p": 21.8809,
+        "t1": {
+          "total": 31.1754,
+          "left": 15.9174,
+          "right": 15.258,
+          "asymmetry": 4.23
+        },
+        "t2": {
+          "total": 35.1098,
+          "left": 18.3674,
+          "right": 16.7424,
+          "asymmetry": 9.257
+        },
+        "referenceSides": {
+          "fields": [
+            "Left-Cerebellum-White-Matter",
+            "Right-Cerebellum-White-Matter"
+          ],
+          "left": 741,
+          "right": 187,
+          "equal": 0
+        }
+      },
+      {
+        "label": "Caudate",
+        "ids": [
+          11,
+          50
+        ],
+        "z": 116,
+        "dice": 0.904,
+        "sag": {
+          "total": 8.0169
+        },
+        "b2pId": 8,
+        "b2p": 7.168,
+        "t1": {
+          "total": 8.4033,
+          "left": 4.1288,
+          "right": 4.2745,
+          "asymmetry": -3.468
+        },
+        "t2": {
+          "total": 8.1382,
+          "left": 4.0607,
+          "right": 4.0775,
+          "asymmetry": -0.413
+        },
+        "referenceSides": {
+          "fields": [
+            "Left-Caudate",
+            "Right-Caudate"
+          ],
+          "left": 172,
+          "right": 756,
+          "equal": 0
+        }
+      },
+      {
+        "label": "Putamen",
+        "ids": [
+          12,
+          51
+        ],
+        "z": 97,
+        "dice": 0.921,
+        "sag": {
+          "total": 11.454
+        },
+        "b2pId": 9,
+        "b2p": 10.4023,
+        "t1": {
+          "total": 11.2439,
+          "left": 5.6084,
+          "right": 5.6355,
+          "asymmetry": -0.482
+        },
+        "t2": {
+          "total": 11.2435,
+          "left": 5.7359,
+          "right": 5.5076,
+          "asymmetry": 4.061
+        },
+        "referenceSides": {
+          "fields": [
+            "Left-Putamen",
+            "Right-Putamen"
+          ],
+          "left": 288,
+          "right": 639,
+          "equal": 1
+        }
+      },
+      {
+        "label": "Pallidum",
+        "ids": [
+          13,
+          52
+        ],
+        "z": 96,
+        "dice": 0.869,
+        "sag": {
+          "total": 3.0097
+        },
+        "b2pId": 10,
+        "b2p": 2.7168,
+        "t1": {
+          "total": 3.1061,
+          "left": 1.3913,
+          "right": 1.7148,
+          "asymmetry": -20.83
+        },
+        "t2": {
+          "total": 3.184,
+          "left": 1.4596,
+          "right": 1.7244,
+          "asymmetry": -16.633
+        },
+        "referenceSides": {
+          "fields": [
+            "Left-Pallidum",
+            "Right-Pallidum"
+          ],
+          "left": 572,
+          "right": 355,
+          "equal": 1
+        }
+      },
+      {
+        "label": "Amygdala",
+        "ids": [
+          18,
+          54
+        ],
+        "z": 84,
+        "dice": 0.873,
+        "sag": {
+          "total": 4.2577
+        },
+        "b2pId": 15,
+        "b2p": 3.0918,
+        "t1": {
+          "total": 4.3228,
+          "left": 1.9059,
+          "right": 2.4169,
+          "asymmetry": -23.642
+        },
+        "t2": {
+          "total": 4.067,
+          "left": 1.9254,
+          "right": 2.1416,
+          "asymmetry": -10.632
+        },
+        "referenceSides": {
+          "fields": [
+            "Left-Amygdala",
+            "Right-Amygdala"
+          ],
+          "left": 47,
+          "right": 881,
+          "equal": 0
+        }
+      },
+      {
+        "label": "Nucleus accumbens",
+        "ids": [
+          26,
+          58
+        ],
+        "z": 95,
+        "dice": 0.905,
+        "sag": {
+          "total": 1.6
+        },
+        "b2pId": 16,
+        "b2p": 0.8945,
+        "t1": {
+          "total": 1.5533,
+          "left": 0.748,
+          "right": 0.8053,
+          "asymmetry": -7.378
+        },
+        "t2": {
+          "total": 1.5033,
+          "left": 0.7312,
+          "right": 0.7721,
+          "asymmetry": -5.441
+        },
+        "referenceSides": {
+          "fields": [
+            "Left-Accumbens-area",
+            "Right-Accumbens-area"
+          ],
+          "left": 16,
+          "right": 912,
+          "equal": 0
+        }
+      },
+      {
+        "label": "Ventral diencephalon",
+        "ids": [
+          28,
+          60
+        ],
+        "z": 89,
+        "dice": 0.905,
+        "sag": {
+          "total": 9.7661
+        },
+        "b2pId": 17,
+        "b2p": 6.7422,
+        "t1": {
+          "total": 9.2491,
+          "left": 4.72,
+          "right": 4.5291,
+          "asymmetry": 4.128
+        },
+        "t2": {
+          "total": 9.0522,
+          "left": 4.6419,
+          "right": 4.4103,
+          "asymmetry": 5.117
+        },
+        "referenceSides": {
+          "fields": [
+            "Left-VentralDC",
+            "Right-VentralDC"
+          ],
+          "left": 714,
+          "right": 214,
+          "equal": 0
+        }
+      },
+      {
+        "label": "Lateral ventricle, main part",
+        "ids": [
+          4,
+          43
+        ],
+        "z": 115,
+        "dice": 0.887,
+        "sag": {
+          "total": 9.9677
+        },
+        "b2pId": 3,
+        "b2p": 19.7754,
+        "t1": {
+          "total": 9.9147,
+          "left": 4.2717,
+          "right": 5.643,
+          "asymmetry": -27.662
+        },
+        "t2": {
+          "total": 11.34,
+          "left": 4.7982,
+          "right": 6.5418,
+          "asymmetry": -30.751
+        },
+        "referenceSides": {
+          "fields": [
+            "Left-Lateral-Ventricle",
+            "Right-Lateral-Ventricle"
+          ],
+          "left": 549,
+          "right": 379,
+          "equal": 0
+        }
+      },
+      {
+        "label": "Inferior ventricular horn",
+        "ids": [
+          5,
+          44
+        ],
+        "z": 86,
+        "dice": 0.71,
+        "sag": {
+          "total": 0.6183
+        },
+        "b2pId": 4,
+        "b2p": 0.8887,
+        "t1": {
+          "total": 0.6655,
+          "left": 0.2873,
+          "right": 0.3782,
+          "asymmetry": -27.318
+        },
+        "t2": {
+          "total": 0.839,
+          "left": 0.384,
+          "right": 0.455,
+          "asymmetry": -16.925
+        },
+        "referenceSides": {
+          "fields": [
+            "Left-Inf-Lat-Vent",
+            "Right-Inf-Lat-Vent"
+          ],
+          "left": 398,
+          "right": 530,
+          "equal": 0
+        }
+      },
+      {
+        "label": "Third ventricle",
+        "ids": [
+          14
+        ],
+        "z": 94,
+        "dice": 0.834,
+        "sag": {
+          "total": 0.7989
+        },
+        "b2pId": 11,
+        "b2p": 0.541,
+        "t1": {
+          "total": 0.7354
+        },
+        "t2": {
+          "total": 0.8407
+        }
+      },
+      {
+        "label": "Fourth ventricle",
+        "ids": [
+          15
+        ],
+        "z": 63,
+        "dice": 0.829,
+        "sag": {
+          "total": 1.3876
+        },
+        "b2pId": 12,
+        "b2p": 2.1484,
+        "t1": {
+          "total": 1.4277
+        },
+        "t2": {
+          "total": 1.8836
+        }
+      },
+      {
+        "label": "Brainstem",
+        "ids": [
+          16
+        ],
+        "z": 73,
+        "dice": 0.941,
+        "sag": {
+          "total": 25.5312
+        },
+        "b2pId": 13,
+        "b2p": 22.2637,
+        "t1": {
+          "total": 26.0993
+        },
+        "t2": {
+          "total": 26.6252
+        }
+      },
+      {
+        "label": "Other CSF label",
+        "ids": [
+          24
+        ],
+        "z": 71,
+        "dice": 0.678,
+        "sag": {
+          "total": 254.6114
+        },
+        "t1": {
+          "total": 246.2284
+        },
+        "t2": {
+          "total": 226.4831
+        }
+      }
+    ],
+    "brain2print": {
+      "source": "public/data/display-b2p-segmentation.nii.gz",
+      "grid": {
+        "dimensions": [
+          205,
+          205,
+          205
+        ],
+        "spacingMm": [
+          1.25,
+          1.25,
+          1.25
+        ],
+        "voxelVolumeMm3": 1.9531
+      },
+      "classes": [
+        {
+          "label": 1,
+          "name": "Cerebral-White-Matter",
+          "voxels": 238426,
+          "ml": 465.6758,
+          "originalGridMl": 464.858
+        },
+        {
+          "label": 2,
+          "name": "Cerebral-Cortex",
+          "voxels": 245065,
+          "ml": 478.6426,
+          "originalGridMl": 479.758
+        },
+        {
+          "label": 3,
+          "name": "Lateral-Ventricle",
+          "voxels": 10125,
+          "ml": 19.7754,
+          "originalGridMl": 19.858
+        },
+        {
+          "label": 4,
+          "name": "Inferior-Lateral-Ventricle",
+          "voxels": 455,
+          "ml": 0.8887,
+          "originalGridMl": 0.825
+        },
+        {
+          "label": 5,
+          "name": "Cerebellum-White-Matter",
+          "voxels": 11203,
+          "ml": 21.8809,
+          "originalGridMl": 21.872
+        },
+        {
+          "label": 6,
+          "name": "Cerebellum-Cortex",
+          "voxels": 44390,
+          "ml": 86.6992,
+          "originalGridMl": 86.537
+        },
+        {
+          "label": 7,
+          "name": "Thalamus",
+          "voxels": 7557,
+          "ml": 14.7598,
+          "originalGridMl": 14.65
+        },
+        {
+          "label": 8,
+          "name": "Caudate",
+          "voxels": 3670,
+          "ml": 7.168,
+          "originalGridMl": 7.226
+        },
+        {
+          "label": 9,
+          "name": "Putamen",
+          "voxels": 5326,
+          "ml": 10.4023,
+          "originalGridMl": 10.563
+        },
+        {
+          "label": 10,
+          "name": "Pallidum",
+          "voxels": 1391,
+          "ml": 2.7168,
+          "originalGridMl": 2.694
+        },
+        {
+          "label": 11,
+          "name": "3rd-Ventricle",
+          "voxels": 277,
+          "ml": 0.541,
+          "originalGridMl": 0.618
+        },
+        {
+          "label": 12,
+          "name": "4th-Ventricle",
+          "voxels": 1100,
+          "ml": 2.1484,
+          "originalGridMl": 2.186
+        },
+        {
+          "label": 13,
+          "name": "Brain-Stem",
+          "voxels": 11399,
+          "ml": 22.2637,
+          "originalGridMl": 22.248
+        },
+        {
+          "label": 14,
+          "name": "Hippocampus",
+          "voxels": 3041,
+          "ml": 5.9395,
+          "originalGridMl": 5.972
+        },
+        {
+          "label": 15,
+          "name": "Amygdala",
+          "voxels": 1583,
+          "ml": 3.0918,
+          "originalGridMl": 3.088
+        },
+        {
+          "label": 16,
+          "name": "Accumbens-area",
+          "voxels": 458,
+          "ml": 0.8945,
+          "originalGridMl": 0.899
+        },
+        {
+          "label": 17,
+          "name": "VentralDC",
+          "voxels": 3452,
+          "ml": 6.7422,
+          "originalGridMl": 6.766
+        }
+      ],
+      "aggregates": {
+        "allNonzero": {
+          "labelIds": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ],
+          "ml": 1150.2305,
+          "originalGridMl": 1150.618
+        },
+        "labelledTissue": {
+          "labelIds": [
+            1,
+            2,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            13,
+            14,
+            15,
+            16,
+            17
+          ],
+          "ml": 1126.877,
+          "originalGridMl": 1127.131
+        },
+        "ventricles": {
+          "labelIds": [
+            3,
+            4,
+            11,
+            12
+          ],
+          "ml": 23.3535,
+          "originalGridMl": 23.487
+        },
+        "cerebralCortexAndWhiteMatter": {
+          "labelIds": [
+            1,
+            2
+          ],
+          "ml": 944.3184,
+          "originalGridMl": 944.616
+        },
+        "cerebellarCortexAndWhiteMatter": {
+          "labelIds": [
+            5,
+            6
+          ],
+          "ml": 108.5801,
+          "originalGridMl": 108.409
+        }
+      },
+      "percentages": {
+        "cerebralCortexPercentOfCerebralCortexAndWhiteMatter": 50.6866,
+        "cerebellarCortexPercentOfCerebellarCortexAndWhiteMatter": 79.8482,
+        "cerebellarCortexAndWhiteMatterPercentOfLabelledTissue": 9.6355,
+        "ventricularPercentOfAllNonzeroLabels": 2.0303
+      },
+      "approximateSideSplits": {
+        "cerebralWhiteMatter": {
+          "labelIds": [
+            1
+          ],
+          "leftMl": 232.543,
+          "rightMl": 233.1328,
+          "within2mmOfPlaneMl": 2.4668,
+          "leftMlRangeFor2mmPlaneTranslation": [
+            231.2813,
+            233.748
+          ]
+        },
+        "cerebralCortex": {
+          "labelIds": [
+            2
+          ],
+          "leftMl": 240.8125,
+          "rightMl": 237.8301,
+          "within2mmOfPlaneMl": 10.3594,
+          "leftMlRangeFor2mmPlaneTranslation": [
+            236.2598,
+            246.6191
+          ]
+        },
+        "cerebralCortexAndWhiteMatter": {
+          "labelIds": [
+            1,
+            2
+          ],
+          "leftMl": 473.3555,
+          "rightMl": 470.9629,
+          "within2mmOfPlaneMl": 12.8262,
+          "leftMlRangeFor2mmPlaneTranslation": [
+            467.541,
+            480.3672
+          ]
+        },
+        "caudate": {
+          "labelIds": [
+            8
+          ],
+          "leftMl": 3.6738,
+          "rightMl": 3.4941,
+          "within2mmOfPlaneMl": 0.0,
+          "leftMlRangeFor2mmPlaneTranslation": [
+            3.6738,
+            3.6738
+          ]
+        },
+        "putamen": {
+          "labelIds": [
+            9
+          ],
+          "leftMl": 5.4238,
+          "rightMl": 4.9785,
+          "within2mmOfPlaneMl": 0.0,
+          "leftMlRangeFor2mmPlaneTranslation": [
+            5.4238,
+            5.4238
+          ]
+        },
+        "hippocampus": {
+          "labelIds": [
+            14
+          ],
+          "leftMl": 2.6992,
+          "rightMl": 3.2402,
+          "within2mmOfPlaneMl": 0.0,
+          "leftMlRangeFor2mmPlaneTranslation": [
+            2.6992,
+            2.6992
+          ]
+        }
+      },
+      "crossChecks": {
+        "displayCountsAndVolumesMatchOriginalDescriptorForAll18Labels": true,
+        "independentSynthSegTissueMl": {
+          "t1": 1293.8,
+          "t2": 1311.47
+        },
+        "brain2PrintMinusSynthSegT1TissueMl": -166.923
+      },
+      "limitations": [
+        "Label 0 is unknown/background. Its voxels are excluded from the measurements.",
+        "Nearest-neighbor display sampling on the 1.25 mm grid cannot recover detail between 5 mm source slices at 6.5 mm spacing. Upper cortical coverage is incomplete.",
+        "Ventricular labels exclude other CSF spaces. No intracranial-volume denominator is available here.",
+        "Side splits partition pooled model labels using the fitted scanner-RAS plane in tools/build_top_outlines.py. Translating the plane by 2 mm in either direction measures sensitivity to plane position only.",
+        "Brain2Print and SynthSeg use different labeling methods. Differences between their estimates do not measure anatomical change or establish clinical findings."
+      ]
+    }
+  },
+  "shape": {
+    "units": "mm except projectedAreaCm2",
+    "sourceSeries": "t1-axial",
+    "primaryPose": "medianPlane_nativeAP",
+    "lateralBandExcludedFromTipsMmPerSide": 6,
+    "purpose": "Projected dimensions of two reconstructions of the same acquisition.",
+    "frame": "Positive LR points to the right, positive AP to the front. AP station zero uses the atlas display origin.",
+    "planeFitParameters": "offset along scanner RAS X in mm, then RAS Y/X and Z/X components of the rightward normal",
+    "planeFits": {
+      "t1-axial": [
+        1.123,
+        -0.0926,
+        -0.0513
+      ],
+      "t2-axial": [
+        1.4946,
+        -0.0968,
+        -0.06
+      ],
+      "t1-sagittal": [
+        1.0175,
+        -0.0766,
+        -0.0469
+      ]
+    },
+    "poses": {
+      "medianPlane_nativeAP": {
+        "brain2print": {
+          "rightAnteriorTipLeadMm": 3,
+          "leftPosteriorTipLeadMm": 1,
+          "spanAPmm": 163,
+          "spanLRmm": 141,
+          "widthProfile": [
+            {
+              "apMm": -58,
+              "leftMm": 54,
+              "rightMm": 45,
+              "rightMinusLeftMm": -9
+            },
+            {
+              "apMm": -45,
+              "leftMm": 61,
+              "rightMm": 57,
+              "rightMinusLeftMm": -4
+            },
+            {
+              "apMm": -27,
+              "leftMm": 67,
+              "rightMm": 64,
+              "rightMinusLeftMm": -3
+            },
+            {
+              "apMm": 0,
+              "leftMm": 71,
+              "rightMm": 70,
+              "rightMinusLeftMm": -1
+            },
+            {
+              "apMm": 27,
+              "leftMm": 59,
+              "rightMm": 62,
+              "rightMinusLeftMm": 3
+            },
+            {
+              "apMm": 45,
+              "leftMm": 51,
+              "rightMm": 57,
+              "rightMinusLeftMm": 6
+            },
+            {
+              "apMm": 58,
+              "leftMm": 46,
+              "rightMm": 52,
+              "rightMinusLeftMm": 6
+            }
+          ],
+          "tipCoordinatesAPmm": {
+            "leftAnterior": 81,
+            "rightAnterior": 84,
+            "leftPosterior": -79,
+            "rightPosterior": -77
+          },
+          "projectedAreaCm2": {
+            "left": 88.7,
+            "right": 87.8
+          }
+        },
+        "hdBet": {
+          "rightAnteriorTipLeadMm": 2,
+          "leftPosteriorTipLeadMm": 3,
+          "spanAPmm": 167,
+          "spanLRmm": 143,
+          "widthProfile": [
+            {
+              "apMm": -58,
+              "leftMm": 55,
+              "rightMm": 46,
+              "rightMinusLeftMm": -9
+            },
+            {
+              "apMm": -45,
+              "leftMm": 62,
+              "rightMm": 55,
+              "rightMinusLeftMm": -7
+            },
+            {
+              "apMm": -27,
+              "leftMm": 69,
+              "rightMm": 65,
+              "rightMinusLeftMm": -4
+            },
+            {
+              "apMm": 0,
+              "leftMm": 71,
+              "rightMm": 70,
+              "rightMinusLeftMm": -1
+            },
+            {
+              "apMm": 27,
+              "leftMm": 61,
+              "rightMm": 63,
+              "rightMinusLeftMm": 2
+            },
+            {
+              "apMm": 45,
+              "leftMm": 52,
+              "rightMm": 57,
+              "rightMinusLeftMm": 5
+            },
+            {
+              "apMm": 58,
+              "leftMm": 47,
+              "rightMm": 52,
+              "rightMinusLeftMm": 6
+            }
+          ],
+          "tipCoordinatesAPmm": {
+            "leftAnterior": 82,
+            "rightAnterior": 84,
+            "leftPosterior": -83,
+            "rightPosterior": -80
+          },
+          "projectedAreaCm2": {
+            "left": 92.2,
+            "right": 89.5
+          }
+        }
+      },
+      "medianPlane_scannerAP": {
+        "brain2print": {
+          "rightAnteriorTipLeadMm": 2,
+          "leftPosteriorTipLeadMm": 2,
+          "spanAPmm": 164,
+          "spanLRmm": 141,
+          "widthProfile": [
+            {
+              "apMm": -58,
+              "leftMm": 55,
+              "rightMm": 46,
+              "rightMinusLeftMm": -9
+            },
+            {
+              "apMm": -45,
+              "leftMm": 61,
+              "rightMm": 55,
+              "rightMinusLeftMm": -7
+            },
+            {
+              "apMm": -27,
+              "leftMm": 68,
+              "rightMm": 65,
+              "rightMinusLeftMm": -3
+            },
+            {
+              "apMm": 0,
+              "leftMm": 70,
+              "rightMm": 69,
+              "rightMinusLeftMm": 0
+            },
+            {
+              "apMm": 27,
+              "leftMm": 59,
+              "rightMm": 63,
+              "rightMinusLeftMm": 4
+            },
+            {
+              "apMm": 45,
+              "leftMm": 52,
+              "rightMm": 58,
+              "rightMinusLeftMm": 5
+            },
+            {
+              "apMm": 58,
+              "leftMm": 45,
+              "rightMm": 52,
+              "rightMinusLeftMm": 7
+            }
+          ]
+        },
+        "hdBet": {
+          "rightAnteriorTipLeadMm": 2,
+          "leftPosteriorTipLeadMm": 4,
+          "spanAPmm": 167,
+          "spanLRmm": 143,
+          "widthProfile": [
+            {
+              "apMm": -58,
+              "leftMm": 56,
+              "rightMm": 48,
+              "rightMinusLeftMm": -8
+            },
+            {
+              "apMm": -45,
+              "leftMm": 62,
+              "rightMm": 54,
+              "rightMinusLeftMm": -8
+            },
+            {
+              "apMm": -27,
+              "leftMm": 69,
+              "rightMm": 66,
+              "rightMinusLeftMm": -3
+            },
+            {
+              "apMm": 0,
+              "leftMm": 71,
+              "rightMm": 70,
+              "rightMinusLeftMm": -1
+            },
+            {
+              "apMm": 27,
+              "leftMm": 59,
+              "rightMm": 64,
+              "rightMinusLeftMm": 4
+            },
+            {
+              "apMm": 45,
+              "leftMm": 53,
+              "rightMm": 58,
+              "rightMinusLeftMm": 5
+            },
+            {
+              "apMm": 58,
+              "leftMm": 46,
+              "rightMm": 52,
+              "rightMinusLeftMm": 6
+            }
+          ]
+        }
+      },
+      "uncorrectedScanner": {
+        "brain2print": {
+          "rightAnteriorTipLeadMm": 2,
+          "leftPosteriorTipLeadMm": -1,
+          "spanAPmm": 162,
+          "spanLRmm": 141,
+          "widthProfile": [
+            {
+              "apMm": -58,
+              "leftMm": 57,
+              "rightMm": 45,
+              "rightMinusLeftMm": -12
+            },
+            {
+              "apMm": -45,
+              "leftMm": 62,
+              "rightMm": 56,
+              "rightMinusLeftMm": -6
+            },
+            {
+              "apMm": -27,
+              "leftMm": 68,
+              "rightMm": 65,
+              "rightMinusLeftMm": -3
+            },
+            {
+              "apMm": 0,
+              "leftMm": 70,
+              "rightMm": 69,
+              "rightMinusLeftMm": -2
+            },
+            {
+              "apMm": 27,
+              "leftMm": 56,
+              "rightMm": 62,
+              "rightMinusLeftMm": 6
+            },
+            {
+              "apMm": 45,
+              "leftMm": 48,
+              "rightMm": 59,
+              "rightMinusLeftMm": 12
+            },
+            {
+              "apMm": 58,
+              "leftMm": 42,
+              "rightMm": 54,
+              "rightMinusLeftMm": 12
+            }
+          ]
+        },
+        "hdBet": {
+          "rightAnteriorTipLeadMm": 1,
+          "leftPosteriorTipLeadMm": 2,
+          "spanAPmm": 165,
+          "spanLRmm": 142,
+          "widthProfile": [
+            {
+              "apMm": -58,
+              "leftMm": 58,
+              "rightMm": 47,
+              "rightMinusLeftMm": -12
+            },
+            {
+              "apMm": -45,
+              "leftMm": 62,
+              "rightMm": 54,
+              "rightMinusLeftMm": -9
+            },
+            {
+              "apMm": -27,
+              "leftMm": 69,
+              "rightMm": 67,
+              "rightMinusLeftMm": -3
+            },
+            {
+              "apMm": 0,
+              "leftMm": 71,
+              "rightMm": 69,
+              "rightMinusLeftMm": -2
+            },
+            {
+              "apMm": 27,
+              "leftMm": 59,
+              "rightMm": 66,
+              "rightMinusLeftMm": 7
+            },
+            {
+              "apMm": 45,
+              "leftMm": 50,
+              "rightMm": 60,
+              "rightMinusLeftMm": 11
+            },
+            {
+              "apMm": 58,
+              "leftMm": 44,
+              "rightMm": 56,
+              "rightMinusLeftMm": 12
+            }
+          ]
+        }
+      },
+      "t1-axial_nativeAP": {
+        "brain2print": {
+          "rightAnteriorTipLeadMm": 3,
+          "leftPosteriorTipLeadMm": 1,
+          "spanAPmm": 163,
+          "spanLRmm": 141,
+          "widthProfile": [
+            {
+              "apMm": -58,
+              "leftMm": 54,
+              "rightMm": 45,
+              "rightMinusLeftMm": -9
+            },
+            {
+              "apMm": -45,
+              "leftMm": 61,
+              "rightMm": 57,
+              "rightMinusLeftMm": -4
+            },
+            {
+              "apMm": -27,
+              "leftMm": 67,
+              "rightMm": 64,
+              "rightMinusLeftMm": -3
+            },
+            {
+              "apMm": 0,
+              "leftMm": 71,
+              "rightMm": 70,
+              "rightMinusLeftMm": -1
+            },
+            {
+              "apMm": 27,
+              "leftMm": 59,
+              "rightMm": 62,
+              "rightMinusLeftMm": 3
+            },
+            {
+              "apMm": 45,
+              "leftMm": 51,
+              "rightMm": 57,
+              "rightMinusLeftMm": 6
+            },
+            {
+              "apMm": 58,
+              "leftMm": 46,
+              "rightMm": 52,
+              "rightMinusLeftMm": 6
+            }
+          ]
+        },
+        "hdBet": {
+          "rightAnteriorTipLeadMm": 2,
+          "leftPosteriorTipLeadMm": 3,
+          "spanAPmm": 167,
+          "spanLRmm": 143,
+          "widthProfile": [
+            {
+              "apMm": -58,
+              "leftMm": 55,
+              "rightMm": 46,
+              "rightMinusLeftMm": -9
+            },
+            {
+              "apMm": -45,
+              "leftMm": 62,
+              "rightMm": 55,
+              "rightMinusLeftMm": -7
+            },
+            {
+              "apMm": -27,
+              "leftMm": 69,
+              "rightMm": 65,
+              "rightMinusLeftMm": -4
+            },
+            {
+              "apMm": 0,
+              "leftMm": 71,
+              "rightMm": 70,
+              "rightMinusLeftMm": -1
+            },
+            {
+              "apMm": 27,
+              "leftMm": 61,
+              "rightMm": 63,
+              "rightMinusLeftMm": 2
+            },
+            {
+              "apMm": 45,
+              "leftMm": 52,
+              "rightMm": 57,
+              "rightMinusLeftMm": 5
+            },
+            {
+              "apMm": 58,
+              "leftMm": 47,
+              "rightMm": 52,
+              "rightMinusLeftMm": 6
+            }
+          ]
+        }
+      },
+      "t1-axial_scannerAP": {
+        "brain2print": {
+          "rightAnteriorTipLeadMm": 2,
+          "leftPosteriorTipLeadMm": 2,
+          "spanAPmm": 164,
+          "spanLRmm": 141,
+          "widthProfile": [
+            {
+              "apMm": -58,
+              "leftMm": 55,
+              "rightMm": 46,
+              "rightMinusLeftMm": -9
+            },
+            {
+              "apMm": -45,
+              "leftMm": 61,
+              "rightMm": 55,
+              "rightMinusLeftMm": -7
+            },
+            {
+              "apMm": -27,
+              "leftMm": 68,
+              "rightMm": 65,
+              "rightMinusLeftMm": -3
+            },
+            {
+              "apMm": 0,
+              "leftMm": 70,
+              "rightMm": 69,
+              "rightMinusLeftMm": 0
+            },
+            {
+              "apMm": 27,
+              "leftMm": 59,
+              "rightMm": 63,
+              "rightMinusLeftMm": 4
+            },
+            {
+              "apMm": 45,
+              "leftMm": 52,
+              "rightMm": 58,
+              "rightMinusLeftMm": 5
+            },
+            {
+              "apMm": 58,
+              "leftMm": 45,
+              "rightMm": 52,
+              "rightMinusLeftMm": 7
+            }
+          ]
+        },
+        "hdBet": {
+          "rightAnteriorTipLeadMm": 2,
+          "leftPosteriorTipLeadMm": 4,
+          "spanAPmm": 167,
+          "spanLRmm": 143,
+          "widthProfile": [
+            {
+              "apMm": -58,
+              "leftMm": 56,
+              "rightMm": 48,
+              "rightMinusLeftMm": -8
+            },
+            {
+              "apMm": -45,
+              "leftMm": 62,
+              "rightMm": 54,
+              "rightMinusLeftMm": -8
+            },
+            {
+              "apMm": -27,
+              "leftMm": 69,
+              "rightMm": 66,
+              "rightMinusLeftMm": -3
+            },
+            {
+              "apMm": 0,
+              "leftMm": 71,
+              "rightMm": 70,
+              "rightMinusLeftMm": -1
+            },
+            {
+              "apMm": 27,
+              "leftMm": 59,
+              "rightMm": 64,
+              "rightMinusLeftMm": 4
+            },
+            {
+              "apMm": 45,
+              "leftMm": 53,
+              "rightMm": 58,
+              "rightMinusLeftMm": 5
+            },
+            {
+              "apMm": 58,
+              "leftMm": 46,
+              "rightMm": 52,
+              "rightMinusLeftMm": 6
+            }
+          ]
+        }
+      },
+      "t2-axial_nativeAP": {
+        "brain2print": {
+          "rightAnteriorTipLeadMm": 3,
+          "leftPosteriorTipLeadMm": 1,
+          "spanAPmm": 163,
+          "spanLRmm": 141,
+          "widthProfile": [
+            {
+              "apMm": -58,
+              "leftMm": 54,
+              "rightMm": 45,
+              "rightMinusLeftMm": -9
+            },
+            {
+              "apMm": -45,
+              "leftMm": 62,
+              "rightMm": 56,
+              "rightMinusLeftMm": -5
+            },
+            {
+              "apMm": -27,
+              "leftMm": 68,
+              "rightMm": 64,
+              "rightMinusLeftMm": -4
+            },
+            {
+              "apMm": 0,
+              "leftMm": 71,
+              "rightMm": 69,
+              "rightMinusLeftMm": -1
+            },
+            {
+              "apMm": 27,
+              "leftMm": 59,
+              "rightMm": 61,
+              "rightMinusLeftMm": 2
+            },
+            {
+              "apMm": 45,
+              "leftMm": 52,
+              "rightMm": 56,
+              "rightMinusLeftMm": 5
+            },
+            {
+              "apMm": 58,
+              "leftMm": 46,
+              "rightMm": 52,
+              "rightMinusLeftMm": 5
+            }
+          ]
+        },
+        "hdBet": {
+          "rightAnteriorTipLeadMm": 2,
+          "leftPosteriorTipLeadMm": 3,
+          "spanAPmm": 167,
+          "spanLRmm": 143,
+          "widthProfile": [
+            {
+              "apMm": -58,
+              "leftMm": 55,
+              "rightMm": 46,
+              "rightMinusLeftMm": -9
+            },
+            {
+              "apMm": -45,
+              "leftMm": 62,
+              "rightMm": 55,
+              "rightMinusLeftMm": -8
+            },
+            {
+              "apMm": -27,
+              "leftMm": 69,
+              "rightMm": 65,
+              "rightMinusLeftMm": -5
+            },
+            {
+              "apMm": 0,
+              "leftMm": 72,
+              "rightMm": 70,
+              "rightMinusLeftMm": -2
+            },
+            {
+              "apMm": 27,
+              "leftMm": 61,
+              "rightMm": 62,
+              "rightMinusLeftMm": 1
+            },
+            {
+              "apMm": 45,
+              "leftMm": 53,
+              "rightMm": 57,
+              "rightMinusLeftMm": 4
+            },
+            {
+              "apMm": 58,
+              "leftMm": 47,
+              "rightMm": 52,
+              "rightMinusLeftMm": 5
+            }
+          ]
+        }
+      },
+      "t2-axial_scannerAP": {
+        "brain2print": {
+          "rightAnteriorTipLeadMm": 2,
+          "leftPosteriorTipLeadMm": 2,
+          "spanAPmm": 164,
+          "spanLRmm": 141,
+          "widthProfile": [
+            {
+              "apMm": -58,
+              "leftMm": 55,
+              "rightMm": 46,
+              "rightMinusLeftMm": -9
+            },
+            {
+              "apMm": -45,
+              "leftMm": 62,
+              "rightMm": 54,
+              "rightMinusLeftMm": -7
+            },
+            {
+              "apMm": -27,
+              "leftMm": 68,
+              "rightMm": 65,
+              "rightMinusLeftMm": -4
+            },
+            {
+              "apMm": 0,
+              "leftMm": 70,
+              "rightMm": 69,
+              "rightMinusLeftMm": -1
+            },
+            {
+              "apMm": 27,
+              "leftMm": 59,
+              "rightMm": 62,
+              "rightMinusLeftMm": 3
+            },
+            {
+              "apMm": 45,
+              "leftMm": 53,
+              "rightMm": 57,
+              "rightMinusLeftMm": 4
+            },
+            {
+              "apMm": 58,
+              "leftMm": 46,
+              "rightMm": 51,
+              "rightMinusLeftMm": 6
+            }
+          ]
+        },
+        "hdBet": {
+          "rightAnteriorTipLeadMm": 2,
+          "leftPosteriorTipLeadMm": 4,
+          "spanAPmm": 167,
+          "spanLRmm": 143,
+          "widthProfile": [
+            {
+              "apMm": -58,
+              "leftMm": 56,
+              "rightMm": 47,
+              "rightMinusLeftMm": -9
+            },
+            {
+              "apMm": -45,
+              "leftMm": 62,
+              "rightMm": 54,
+              "rightMinusLeftMm": -8
+            },
+            {
+              "apMm": -27,
+              "leftMm": 69,
+              "rightMm": 66,
+              "rightMinusLeftMm": -4
+            },
+            {
+              "apMm": 0,
+              "leftMm": 71,
+              "rightMm": 70,
+              "rightMinusLeftMm": -1
+            },
+            {
+              "apMm": 27,
+              "leftMm": 60,
+              "rightMm": 63,
+              "rightMinusLeftMm": 3
+            },
+            {
+              "apMm": 45,
+              "leftMm": 54,
+              "rightMm": 58,
+              "rightMinusLeftMm": 4
+            },
+            {
+              "apMm": 58,
+              "leftMm": 46,
+              "rightMm": 51,
+              "rightMinusLeftMm": 5
+            }
+          ]
+        }
+      },
+      "t1-sagittal_nativeAP": {
+        "brain2print": {
+          "rightAnteriorTipLeadMm": 2,
+          "leftPosteriorTipLeadMm": 1,
+          "spanAPmm": 162,
+          "spanLRmm": 141,
+          "widthProfile": [
+            {
+              "apMm": -58,
+              "leftMm": 54,
+              "rightMm": 45,
+              "rightMinusLeftMm": -10
+            },
+            {
+              "apMm": -45,
+              "leftMm": 61,
+              "rightMm": 57,
+              "rightMinusLeftMm": -4
+            },
+            {
+              "apMm": -27,
+              "leftMm": 67,
+              "rightMm": 64,
+              "rightMinusLeftMm": -3
+            },
+            {
+              "apMm": 0,
+              "leftMm": 71,
+              "rightMm": 69,
+              "rightMinusLeftMm": -2
+            },
+            {
+              "apMm": 27,
+              "leftMm": 58,
+              "rightMm": 61,
+              "rightMinusLeftMm": 2
+            },
+            {
+              "apMm": 45,
+              "leftMm": 50,
+              "rightMm": 57,
+              "rightMinusLeftMm": 7
+            },
+            {
+              "apMm": 58,
+              "leftMm": 45,
+              "rightMm": 53,
+              "rightMinusLeftMm": 7
+            }
+          ]
+        },
+        "hdBet": {
+          "rightAnteriorTipLeadMm": 2,
+          "leftPosteriorTipLeadMm": 3,
+          "spanAPmm": 166,
+          "spanLRmm": 143,
+          "widthProfile": [
+            {
+              "apMm": -58,
+              "leftMm": 56,
+              "rightMm": 47,
+              "rightMinusLeftMm": -9
+            },
+            {
+              "apMm": -45,
+              "leftMm": 62,
+              "rightMm": 55,
+              "rightMinusLeftMm": -7
+            },
+            {
+              "apMm": -27,
+              "leftMm": 69,
+              "rightMm": 65,
+              "rightMinusLeftMm": -4
+            },
+            {
+              "apMm": 0,
+              "leftMm": 71,
+              "rightMm": 70,
+              "rightMinusLeftMm": -2
+            },
+            {
+              "apMm": 27,
+              "leftMm": 61,
+              "rightMm": 63,
+              "rightMinusLeftMm": 1
+            },
+            {
+              "apMm": 45,
+              "leftMm": 52,
+              "rightMm": 58,
+              "rightMinusLeftMm": 6
+            },
+            {
+              "apMm": 58,
+              "leftMm": 46,
+              "rightMm": 53,
+              "rightMinusLeftMm": 7
+            }
+          ]
+        }
+      },
+      "t1-sagittal_scannerAP": {
+        "brain2print": {
+          "rightAnteriorTipLeadMm": 2,
+          "leftPosteriorTipLeadMm": 2,
+          "spanAPmm": 163,
+          "spanLRmm": 141,
+          "widthProfile": [
+            {
+              "apMm": -58,
+              "leftMm": 56,
+              "rightMm": 46,
+              "rightMinusLeftMm": -10
+            },
+            {
+              "apMm": -45,
+              "leftMm": 62,
+              "rightMm": 54,
+              "rightMinusLeftMm": -7
+            },
+            {
+              "apMm": -27,
+              "leftMm": 68,
+              "rightMm": 65,
+              "rightMinusLeftMm": -3
+            },
+            {
+              "apMm": 0,
+              "leftMm": 70,
+              "rightMm": 69,
+              "rightMinusLeftMm": -1
+            },
+            {
+              "apMm": 27,
+              "leftMm": 59,
+              "rightMm": 63,
+              "rightMinusLeftMm": 4
+            },
+            {
+              "apMm": 45,
+              "leftMm": 51,
+              "rightMm": 58,
+              "rightMinusLeftMm": 7
+            },
+            {
+              "apMm": 58,
+              "leftMm": 45,
+              "rightMm": 52,
+              "rightMinusLeftMm": 8
+            }
+          ]
+        },
+        "hdBet": {
+          "rightAnteriorTipLeadMm": 1,
+          "leftPosteriorTipLeadMm": 4,
+          "spanAPmm": 167,
+          "spanLRmm": 143,
+          "widthProfile": [
+            {
+              "apMm": -58,
+              "leftMm": 57,
+              "rightMm": 47,
+              "rightMinusLeftMm": -9
+            },
+            {
+              "apMm": -45,
+              "leftMm": 62,
+              "rightMm": 54,
+              "rightMinusLeftMm": -8
+            },
+            {
+              "apMm": -27,
+              "leftMm": 69,
+              "rightMm": 66,
+              "rightMinusLeftMm": -3
+            },
+            {
+              "apMm": 0,
+              "leftMm": 71,
+              "rightMm": 69,
+              "rightMinusLeftMm": -1
+            },
+            {
+              "apMm": 27,
+              "leftMm": 59,
+              "rightMm": 64,
+              "rightMinusLeftMm": 5
+            },
+            {
+              "apMm": 45,
+              "leftMm": 53,
+              "rightMm": 59,
+              "rightMinusLeftMm": 5
+            },
+            {
+              "apMm": 58,
+              "leftMm": 45,
+              "rightMm": 53,
+              "rightMinusLeftMm": 7
+            }
+          ]
+        }
+      }
+    }
+  },
+  "callosum": {
+    "image": "callosum-sagittal-t1.png",
+    "width": 230,
+    "height": 135,
+    "source": "Sagittal T1",
+    "sliceNumber": 13,
+    "sliceCount": 26,
+    "orientation": {
+      "left": "Anterior",
+      "top": "Superior"
+    },
+    "coordinates": "Normalized to the visible image. Origin upper left.",
+    "landmarks": {
+      "genu": {
+        "x": 0.151932,
+        "y": 0.648148
+      },
+      "splenium": {
+        "x": 0.844071,
+        "y": 0.648148
+      },
+      "midbodySuperior": {
+        "x": 0.502174,
+        "y": 0.335556
+      },
+      "midbodyInferior": {
+        "x": 0.502174,
+        "y": 0.453909
+      }
+    },
+    "chordBracketY": 0.818519,
+    "measurementsMm": [
+      {
+        "slice": 13,
+        "chord": 74.63,
+        "thickness": 7.49,
+        "chordRange": [
+          73.21,
+          75.71
+        ],
+        "thicknessRange": [
+          6.94,
+          7.97
+        ],
+        "usableChords": 15,
+        "usableThicknesses": 15
+      },
+      {
+        "slice": 14,
+        "chord": 74.61,
+        "thickness": 6.68,
+        "chordRange": [
+          72.43,
+          75.34
+        ],
+        "thicknessRange": [
+          5.84,
+          7.16
+        ],
+        "usableChords": 15,
+        "usableThicknesses": 15
+      }
+    ]
+  },
+  "diffusion": {
+    "units": "stored 8-bit public display levels 0–255, measured independently by sequence",
+    "physical_ADC_units_verified": false,
+    "maximum_grid_corner_difference_mm": 0.007781730713077752,
+    "regions": {
+      "Bilateral thalamic tissue": {
+        "rois": [
+          [
+            15,
+            116,
+            143,
+            5,
+            5
+          ],
+          [
+            15,
+            137,
+            143,
+            5,
+            5
+          ],
+          [
+            16,
+            116,
+            143,
+            5,
+            5
+          ],
+          [
+            16,
+            137,
+            143,
+            5,
+            5
+          ]
+        ],
+        "measurements": {
+          "ADC": {
+            "display_pixel_count": 324,
+            "quartile1_median_quartile3": [
+              43.0,
+              44.0,
+              46.0
+            ],
+            "median_by_slice": {
+              "15": 44.5,
+              "16": 44.0
+            },
+            "median_range_with_2pixel_cardinal_shifts": [
+              44.0,
+              45.0
+            ]
+          },
+          "b1000": {
+            "display_pixel_count": 324,
+            "quartile1_median_quartile3": [
+              28.0,
+              30.0,
+              32.0
+            ],
+            "median_by_slice": {
+              "15": 28.0,
+              "16": 32.0
+            },
+            "median_range_with_2pixel_cardinal_shifts": [
+              30.0,
+              31.0
+            ]
+          }
+        }
+      },
+      "Bilateral deep cerebral white matter": {
+        "rois": [
+          [
+            20,
+            100,
+            124,
+            8,
+            9
+          ],
+          [
+            20,
+            151,
+            124,
+            8,
+            9
+          ],
+          [
+            21,
+            100,
+            124,
+            8,
+            9
+          ],
+          [
+            21,
+            151,
+            124,
+            8,
+            9
+          ],
+          [
+            22,
+            100,
+            124,
+            8,
+            9
+          ],
+          [
+            22,
+            151,
+            124,
+            8,
+            9
+          ]
+        ],
+        "measurements": {
+          "ADC": {
+            "display_pixel_count": 1338,
+            "quartile1_median_quartile3": [
+              41.0,
+              43.5,
+              46.0
+            ],
+            "median_by_slice": {
+              "20": 40.0,
+              "21": 44.0,
+              "22": 46.0
+            },
+            "median_range_with_2pixel_cardinal_shifts": [
+              43.0,
+              44.0
+            ]
+          },
+          "b1000": {
+            "display_pixel_count": 1338,
+            "quartile1_median_quartile3": [
+              38.0,
+              40.0,
+              42.0
+            ],
+            "median_by_slice": {
+              "20": 40.0,
+              "21": 40.0,
+              "22": 40.0
+            },
+            "median_range_with_2pixel_cardinal_shifts": [
+              40.0,
+              40.0
+            ]
+          }
+        }
+      },
+      "Right lateral ventricle, posterior CSF sample": {
+        "rois": [
+          [
+            17,
+            100,
+            162,
+            3,
+            3
+          ],
+          [
+            18,
+            109,
+            154,
+            3,
+            3
+          ]
+        ],
+        "measurements": {
+          "ADC": {
+            "display_pixel_count": 58,
+            "quartile1_median_quartile3": [
+              189.0,
+              204.0,
+              225.0
+            ],
+            "median_by_slice": {
+              "17": 198.0,
+              "18": 213.0
+            },
+            "median_range_with_2pixel_cardinal_shifts": [
+              181.5,
+              213.0
+            ]
+          },
+          "b1000": {
+            "display_pixel_count": 58,
+            "quartile1_median_quartile3": [
+              7.0,
+              9.0,
+              12.0
+            ],
+            "median_by_slice": {
+              "17": 11.0,
+              "18": 8.0
+            },
+            "median_range_with_2pixel_cardinal_shifts": [
+              7.0,
+              13.0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

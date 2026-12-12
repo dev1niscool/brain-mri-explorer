@@ -62,6 +62,7 @@
   <link rel="stylesheet" href="./statistics.css?v=protected-nifti-1">
   <link rel="stylesheet" href="./volume.css?v=detail-1">
   <link rel="stylesheet" href="./ai-interpretation.css?v=shape-1">
+  <link rel="stylesheet" href="./research.css?v=1">
   <link rel="stylesheet" href="./ai-image-review.css?v=astra-1">
   <link rel="stylesheet" href="./exhibit.css?v=astra-1">
   <link rel="stylesheet" href="./exhibit-tools.css?v=navy-studio-1">
@@ -283,6 +284,7 @@
         <div>
           <h1 id="ai-review-title">AI interpretation</h1>
           <p>Compare GPT-6.3 Astra and MedGemma on the same anatomy. Select a region to see the images behind each observation.</p>
+          <p><a class="ai-case-link" href="#research-atlas">Explore 18 regions and study comparisons ↓</a></p>
           <p><a class="ai-case-link" href="#brain-shape">Compare the left and right outlines ↓</a></p>
         </div>
         <section class="ai-overview" aria-labelledby="astra-heading">
@@ -365,6 +367,24 @@
         </div>
       </section>
 
+      <section id="research-atlas" aria-labelledby="research-heading">
+        <h2 id="research-heading" tabindex="-1">MRI research atlas</h2>
+        <nav aria-label="Explore MRI research">
+          <a href="#research-atlas">Regions</a>
+          <a href="#research-ranks">Volume ranks</a>
+          <a href="#research-shape">Shape &amp; span</a>
+          <a href="#research-diffusion">Diffusion</a>
+          <a href="#research-evidence">Traits &amp; evidence</a>
+        </nav>
+        <div id="research-panel"><p>Loading measurements…</p></div>
+        <footer>
+          <span>Research estimates · Educational use</span>
+          <a download href="./public/data/research/measurements.csv">Measurements CSV ↓</a>
+          <a download href="./public/data/research/atlas.json">Full data JSON ↓</a>
+          <a href="https://github.com/dev1niscool/brain-mri-explorer/tree/main/tools/research" rel="noreferrer">Methods &amp; code ↗</a>
+        </footer>
+      </section>
+
       <section class="ai-measurements" aria-labelledby="ai-measure-heading">
         <div class="ai-measure-copy">
           <h2 id="ai-measure-heading">One scan, two volume estimates</h2>
@@ -380,7 +400,7 @@
           </figure>
         </div>
         <table>
-          <caption>Research estimates in milliliters</caption>
+          <caption>Research estimates in milliliters · Select a structure to see it on the full MRI.</caption>
           <thead><tr><th scope="col">Structure</th><th scope="col">T1 · mL</th><th scope="col">T2 · mL</th></tr></thead>
           <tbody>
             <tr><th scope="row">Intracranial contents, including fluid</th><td>1,551.7</td><td>1,552.1</td></tr>
@@ -461,7 +481,7 @@
     </form>
   </dialog>
   <div id="toast" role="status" class="toast" hidden></div>
-  <script type="module" src="./app.js?v=shape-1"></script>
+  <script type="module" src="./app.js?v=research-1"></script>
   <script type="module" src="./nifti-downloads.js?v=protected-nifti-1"></script>
 </body>
 </html>

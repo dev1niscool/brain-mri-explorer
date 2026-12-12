@@ -1,0 +1,909 @@
+source,measure,view_or_subgroup,statistic,value,unit
+Original SynthSeg,Brain tissue,t1,estimate,1293.8,mL
+AOMIC,Brain tissue,male t1,strictly below of 445,223,people
+AOMIC,Brain tissue,male t1,fraction below,50.11,%
+AOMIC,Brain tissue,all t1,strictly below of 928,685,people
+AOMIC,Brain tissue,all t1,fraction below,73.81,%
+Original SynthSeg,Brain tissue,t2,estimate,1311.47,mL
+AOMIC,Brain tissue,male t2,strictly below of 445,247,people
+AOMIC,Brain tissue,male t2,fraction below,55.51,%
+AOMIC,Brain tissue,all t2,strictly below of 928,717,people
+AOMIC,Brain tissue,all t2,fraction below,77.26,%
+AOMIC,Brain tissue,male,Q1,1229.0503,mL
+AOMIC,Brain tissue,male,median,1293.1271,mL
+AOMIC,Brain tissue,male,Q3,1355.4747,mL
+AOMIC,Brain tissue,all,Q1,1130.0905,mL
+AOMIC,Brain tissue,all,median,1213.3003,mL
+AOMIC,Brain tissue,all,Q3,1301.1489,mL
+Original SynthSeg,Cerebral cortex,t1,estimate,563.2,mL
+AOMIC,Cerebral cortex,male t1,strictly below of 445,320,people
+AOMIC,Cerebral cortex,male t1,fraction below,71.91,%
+AOMIC,Cerebral cortex,all t1,strictly below of 928,797,people
+AOMIC,Cerebral cortex,all t1,fraction below,85.88,%
+Original SynthSeg,Cerebral cortex,t2,estimate,562.5,mL
+AOMIC,Cerebral cortex,male t2,strictly below of 445,318,people
+AOMIC,Cerebral cortex,male t2,fraction below,71.46,%
+AOMIC,Cerebral cortex,all t2,strictly below of 928,795,people
+AOMIC,Cerebral cortex,all t2,fraction below,85.67,%
+AOMIC,Cerebral cortex,male,Q1,511.7856,mL
+AOMIC,Cerebral cortex,male,median,538.7192,mL
+AOMIC,Cerebral cortex,male,Q3,567.4401,mL
+AOMIC,Cerebral cortex,all,Q1,471.4913,mL
+AOMIC,Cerebral cortex,all,median,506.967,mL
+AOMIC,Cerebral cortex,all,Q3,542.7864,mL
+Original SynthSeg,Cerebral white matter,t1,estimate,502.6,mL
+AOMIC,Cerebral white matter,male t1,strictly below of 445,198,people
+AOMIC,Cerebral white matter,male t1,fraction below,44.49,%
+AOMIC,Cerebral white matter,all t1,strictly below of 928,630,people
+AOMIC,Cerebral white matter,all t1,fraction below,67.89,%
+Original SynthSeg,Cerebral white matter,t2,estimate,506.9,mL
+AOMIC,Cerebral white matter,male t2,strictly below of 445,209,people
+AOMIC,Cerebral white matter,male t2,fraction below,46.97,%
+AOMIC,Cerebral white matter,all t2,strictly below of 928,644,people
+AOMIC,Cerebral white matter,all t2,fraction below,69.4,%
+AOMIC,Cerebral white matter,male,Q1,473.741,mL
+AOMIC,Cerebral white matter,male,median,510.4823,mL
+AOMIC,Cerebral white matter,male,Q3,544.3819,mL
+AOMIC,Cerebral white matter,all,Q1,438.3451,mL
+AOMIC,Cerebral white matter,all,median,476.2531,mL
+AOMIC,Cerebral white matter,all,Q3,517.1979,mL
+Original SynthSeg,Brainstem,t1,estimate,26.1,mL
+AOMIC,Brainstem,male t1,strictly below of 445,419,people
+AOMIC,Brainstem,male t1,fraction below,94.16,%
+AOMIC,Brainstem,all t1,strictly below of 928,899,people
+AOMIC,Brainstem,all t1,fraction below,96.88,%
+Original SynthSeg,Brainstem,t2,estimate,26.6,mL
+AOMIC,Brainstem,male t2,strictly below of 445,431,people
+AOMIC,Brainstem,male t2,fraction below,96.85,%
+AOMIC,Brainstem,all t2,strictly below of 928,913,people
+AOMIC,Brainstem,all t2,fraction below,98.38,%
+AOMIC,Brainstem,male,Q1,21.0382,mL
+AOMIC,Brainstem,male,median,22.4447,mL
+AOMIC,Brainstem,male,Q3,24.2249,mL
+AOMIC,Brainstem,male Brain2Print,strictly below of 445,206,people
+AOMIC,Brainstem,all,Q1,19.6173,mL
+AOMIC,Brainstem,all,median,21.123,mL
+AOMIC,Brainstem,all,Q3,22.8574,mL
+AOMIC,Brainstem,all Brain2Print,strictly below of 928,635,people
+Original SynthSeg,Cerebellum,t1,estimate,138.5,mL
+AOMIC,Cerebellum,male t1,strictly below of 445,29,people
+AOMIC,Cerebellum,male t1,fraction below,6.52,%
+AOMIC,Cerebellum,all t1,strictly below of 928,201,people
+AOMIC,Cerebellum,all t1,fraction below,21.66,%
+Original SynthSeg,Cerebellum,t2,estimate,152.4,mL
+AOMIC,Cerebellum,male t2,strictly below of 445,158,people
+AOMIC,Cerebellum,male t2,fraction below,35.51,%
+AOMIC,Cerebellum,all t2,strictly below of 928,559,people
+AOMIC,Cerebellum,all t2,fraction below,60.24,%
+AOMIC,Cerebellum,male,Q1,148.1584,mL
+AOMIC,Cerebellum,male,median,159.1903,mL
+AOMIC,Cerebellum,male,Q3,168.3844,mL
+AOMIC,Cerebellum,all,Q1,140.0438,mL
+AOMIC,Cerebellum,all,median,148.3224,mL
+AOMIC,Cerebellum,all,Q3,161.1788,mL
+Original SynthSeg,"Lateral ventricles, including inferior horns",t1,estimate,10.6,mL
+AOMIC,"Lateral ventricles, including inferior horns",male t1,strictly below of 445,77,people
+AOMIC,"Lateral ventricles, including inferior horns",male t1,fraction below,17.3,%
+AOMIC,"Lateral ventricles, including inferior horns",all t1,strictly below of 928,229,people
+AOMIC,"Lateral ventricles, including inferior horns",all t1,fraction below,24.68,%
+Original SynthSeg,"Lateral ventricles, including inferior horns",t2,estimate,11.9,mL
+AOMIC,"Lateral ventricles, including inferior horns",male t2,strictly below of 445,111,people
+AOMIC,"Lateral ventricles, including inferior horns",male t2,fraction below,24.94,%
+AOMIC,"Lateral ventricles, including inferior horns",all t2,strictly below of 928,312,people
+AOMIC,"Lateral ventricles, including inferior horns",all t2,fraction below,33.62,%
+AOMIC,"Lateral ventricles, including inferior horns",male,Q1,11.9095,mL
+AOMIC,"Lateral ventricles, including inferior horns",male,median,15.4053,mL
+AOMIC,"Lateral ventricles, including inferior horns",male,Q3,20.5945,mL
+AOMIC,"Lateral ventricles, including inferior horns",all,Q1,10.6426,mL
+AOMIC,"Lateral ventricles, including inferior horns",all,median,13.902,mL
+AOMIC,"Lateral ventricles, including inferior horns",all,Q3,18.5266,mL
+Display SynthSeg,Brain tissue,t1,estimate,1295.2108,mL
+Display SynthSeg,Brain tissue,t2,estimate,1307.0806,mL
+Display SynthSeg,Brain tissue,sag,estimate,1285.243,mL
+Display SynthSeg,Hippocampus,t1,total,9.1328,mL
+Display SynthSeg,Hippocampus,t1,left,4.5378,mL
+Display SynthSeg,Hippocampus,t1,right,4.595,mL
+Display SynthSeg,Hippocampus,t1,asymmetry,-1.253,%
+Display SynthSeg,Hippocampus,t2,total,8.5568,mL
+Display SynthSeg,Hippocampus,t2,left,4.2369,mL
+Display SynthSeg,Hippocampus,t2,right,4.3199,mL
+Display SynthSeg,Hippocampus,t2,asymmetry,-1.94,%
+Display SynthSeg,Hippocampus,sag,total,9.3103,mL
+Display SynthSeg,Hippocampus,T1 vs T2,Dice overlap,0.876,ratio
+AOMIC,Hippocampus,larger side or tie,left,266,people
+AOMIC,Hippocampus,larger side or tie,right,661,people
+AOMIC,Hippocampus,larger side or tie,equal,1,people
+Display SynthSeg,Thalamus,t1,total,16.8059,mL
+Display SynthSeg,Thalamus,t1,left,8.3769,mL
+Display SynthSeg,Thalamus,t1,right,8.429,mL
+Display SynthSeg,Thalamus,t1,asymmetry,-0.62,%
+Display SynthSeg,Thalamus,t2,total,16.876,mL
+Display SynthSeg,Thalamus,t2,left,8.5836,mL
+Display SynthSeg,Thalamus,t2,right,8.2924,mL
+Display SynthSeg,Thalamus,t2,asymmetry,3.451,%
+Display SynthSeg,Thalamus,sag,total,16.9975,mL
+Display SynthSeg,Thalamus,T1 vs T2,Dice overlap,0.949,ratio
+AOMIC,Thalamus,larger side or tie,left,907,people
+AOMIC,Thalamus,larger side or tie,right,21,people
+AOMIC,Thalamus,larger side or tie,equal,0,people
+Display SynthSeg,Cerebral cortex,t1,total,564.8796,mL
+Display SynthSeg,Cerebral cortex,t1,left,285.4289,mL
+Display SynthSeg,Cerebral cortex,t1,right,279.4507,mL
+Display SynthSeg,Cerebral cortex,t1,asymmetry,2.117,%
+Display SynthSeg,Cerebral cortex,t2,total,560.0162,mL
+Display SynthSeg,Cerebral cortex,t2,left,281.9242,mL
+Display SynthSeg,Cerebral cortex,t2,right,278.092,mL
+Display SynthSeg,Cerebral cortex,t2,asymmetry,1.369,%
+Display SynthSeg,Cerebral cortex,sag,total,559.5646,mL
+Display SynthSeg,Cerebral cortex,T1 vs T2,Dice overlap,0.87,ratio
+AOMIC,Cerebral cortex,larger side or tie,left,329,people
+AOMIC,Cerebral cortex,larger side or tie,right,599,people
+AOMIC,Cerebral cortex,larger side or tie,equal,0,people
+Display SynthSeg,Cerebral white matter,t1,total,501.8458,mL
+Display SynthSeg,Cerebral white matter,t1,left,253.0734,mL
+Display SynthSeg,Cerebral white matter,t1,right,248.7724,mL
+Display SynthSeg,Cerebral white matter,t1,asymmetry,1.714,%
+Display SynthSeg,Cerebral white matter,t2,total,505.4093,mL
+Display SynthSeg,Cerebral white matter,t2,left,254.8025,mL
+Display SynthSeg,Cerebral white matter,t2,right,250.6068,mL
+Display SynthSeg,Cerebral white matter,t2,asymmetry,1.66,%
+Display SynthSeg,Cerebral white matter,sag,total,494.5196,mL
+Display SynthSeg,Cerebral white matter,T1 vs T2,Dice overlap,0.925,ratio
+AOMIC,Cerebral white matter,larger side or tie,left,598,people
+AOMIC,Cerebral white matter,larger side or tie,right,330,people
+AOMIC,Cerebral white matter,larger side or tie,equal,0,people
+Display SynthSeg,Cerebellar cortex,t1,total,107.3935,mL
+Display SynthSeg,Cerebellar cortex,t1,left,54.8544,mL
+Display SynthSeg,Cerebellar cortex,t1,right,52.5391,mL
+Display SynthSeg,Cerebellar cortex,t1,asymmetry,4.312,%
+Display SynthSeg,Cerebellar cortex,t2,total,117.2991,mL
+Display SynthSeg,Cerebellar cortex,t2,left,61.1779,mL
+Display SynthSeg,Cerebellar cortex,t2,right,56.1212,mL
+Display SynthSeg,Cerebellar cortex,t2,asymmetry,8.622,%
+Display SynthSeg,Cerebellar cortex,sag,total,112.2846,mL
+Display SynthSeg,Cerebellar cortex,T1 vs T2,Dice overlap,0.884,ratio
+AOMIC,Cerebellar cortex,larger side or tie,left,213,people
+AOMIC,Cerebellar cortex,larger side or tie,right,715,people
+AOMIC,Cerebellar cortex,larger side or tie,equal,0,people
+Display SynthSeg,Cerebellar white matter,t1,total,31.1754,mL
+Display SynthSeg,Cerebellar white matter,t1,left,15.9174,mL
+Display SynthSeg,Cerebellar white matter,t1,right,15.258,mL
+Display SynthSeg,Cerebellar white matter,t1,asymmetry,4.23,%
+Display SynthSeg,Cerebellar white matter,t2,total,35.1098,mL
+Display SynthSeg,Cerebellar white matter,t2,left,18.3674,mL
+Display SynthSeg,Cerebellar white matter,t2,right,16.7424,mL
+Display SynthSeg,Cerebellar white matter,t2,asymmetry,9.257,%
+Display SynthSeg,Cerebellar white matter,sag,total,28.9308,mL
+Display SynthSeg,Cerebellar white matter,T1 vs T2,Dice overlap,0.874,ratio
+AOMIC,Cerebellar white matter,larger side or tie,left,741,people
+AOMIC,Cerebellar white matter,larger side or tie,right,187,people
+AOMIC,Cerebellar white matter,larger side or tie,equal,0,people
+Display SynthSeg,Caudate,t1,total,8.4033,mL
+Display SynthSeg,Caudate,t1,left,4.1288,mL
+Display SynthSeg,Caudate,t1,right,4.2745,mL
+Display SynthSeg,Caudate,t1,asymmetry,-3.468,%
+Display SynthSeg,Caudate,t2,total,8.1382,mL
+Display SynthSeg,Caudate,t2,left,4.0607,mL
+Display SynthSeg,Caudate,t2,right,4.0775,mL
+Display SynthSeg,Caudate,t2,asymmetry,-0.413,%
+Display SynthSeg,Caudate,sag,total,8.0169,mL
+Display SynthSeg,Caudate,T1 vs T2,Dice overlap,0.904,ratio
+AOMIC,Caudate,larger side or tie,left,172,people
+AOMIC,Caudate,larger side or tie,right,756,people
+AOMIC,Caudate,larger side or tie,equal,0,people
+Display SynthSeg,Putamen,t1,total,11.2439,mL
+Display SynthSeg,Putamen,t1,left,5.6084,mL
+Display SynthSeg,Putamen,t1,right,5.6355,mL
+Display SynthSeg,Putamen,t1,asymmetry,-0.482,%
+Display SynthSeg,Putamen,t2,total,11.2435,mL
+Display SynthSeg,Putamen,t2,left,5.7359,mL
+Display SynthSeg,Putamen,t2,right,5.5076,mL
+Display SynthSeg,Putamen,t2,asymmetry,4.061,%
+Display SynthSeg,Putamen,sag,total,11.454,mL
+Display SynthSeg,Putamen,T1 vs T2,Dice overlap,0.921,ratio
+AOMIC,Putamen,larger side or tie,left,288,people
+AOMIC,Putamen,larger side or tie,right,639,people
+AOMIC,Putamen,larger side or tie,equal,1,people
+Display SynthSeg,Pallidum,t1,total,3.1061,mL
+Display SynthSeg,Pallidum,t1,left,1.3913,mL
+Display SynthSeg,Pallidum,t1,right,1.7148,mL
+Display SynthSeg,Pallidum,t1,asymmetry,-20.83,%
+Display SynthSeg,Pallidum,t2,total,3.184,mL
+Display SynthSeg,Pallidum,t2,left,1.4596,mL
+Display SynthSeg,Pallidum,t2,right,1.7244,mL
+Display SynthSeg,Pallidum,t2,asymmetry,-16.633,%
+Display SynthSeg,Pallidum,sag,total,3.0097,mL
+Display SynthSeg,Pallidum,T1 vs T2,Dice overlap,0.869,ratio
+AOMIC,Pallidum,larger side or tie,left,572,people
+AOMIC,Pallidum,larger side or tie,right,355,people
+AOMIC,Pallidum,larger side or tie,equal,1,people
+Display SynthSeg,Amygdala,t1,total,4.3228,mL
+Display SynthSeg,Amygdala,t1,left,1.9059,mL
+Display SynthSeg,Amygdala,t1,right,2.4169,mL
+Display SynthSeg,Amygdala,t1,asymmetry,-23.642,%
+Display SynthSeg,Amygdala,t2,total,4.067,mL
+Display SynthSeg,Amygdala,t2,left,1.9254,mL
+Display SynthSeg,Amygdala,t2,right,2.1416,mL
+Display SynthSeg,Amygdala,t2,asymmetry,-10.632,%
+Display SynthSeg,Amygdala,sag,total,4.2577,mL
+Display SynthSeg,Amygdala,T1 vs T2,Dice overlap,0.873,ratio
+AOMIC,Amygdala,larger side or tie,left,47,people
+AOMIC,Amygdala,larger side or tie,right,881,people
+AOMIC,Amygdala,larger side or tie,equal,0,people
+Display SynthSeg,Nucleus accumbens,t1,total,1.5533,mL
+Display SynthSeg,Nucleus accumbens,t1,left,0.748,mL
+Display SynthSeg,Nucleus accumbens,t1,right,0.8053,mL
+Display SynthSeg,Nucleus accumbens,t1,asymmetry,-7.378,%
+Display SynthSeg,Nucleus accumbens,t2,total,1.5033,mL
+Display SynthSeg,Nucleus accumbens,t2,left,0.7312,mL
+Display SynthSeg,Nucleus accumbens,t2,right,0.7721,mL
+Display SynthSeg,Nucleus accumbens,t2,asymmetry,-5.441,%
+Display SynthSeg,Nucleus accumbens,sag,total,1.6,mL
+Display SynthSeg,Nucleus accumbens,T1 vs T2,Dice overlap,0.905,ratio
+AOMIC,Nucleus accumbens,larger side or tie,left,16,people
+AOMIC,Nucleus accumbens,larger side or tie,right,912,people
+AOMIC,Nucleus accumbens,larger side or tie,equal,0,people
+Display SynthSeg,Ventral diencephalon,t1,total,9.2491,mL
+Display SynthSeg,Ventral diencephalon,t1,left,4.72,mL
+Display SynthSeg,Ventral diencephalon,t1,right,4.5291,mL
+Display SynthSeg,Ventral diencephalon,t1,asymmetry,4.128,%
+Display SynthSeg,Ventral diencephalon,t2,total,9.0522,mL
+Display SynthSeg,Ventral diencephalon,t2,left,4.6419,mL
+Display SynthSeg,Ventral diencephalon,t2,right,4.4103,mL
+Display SynthSeg,Ventral diencephalon,t2,asymmetry,5.117,%
+Display SynthSeg,Ventral diencephalon,sag,total,9.7661,mL
+Display SynthSeg,Ventral diencephalon,T1 vs T2,Dice overlap,0.905,ratio
+AOMIC,Ventral diencephalon,larger side or tie,left,714,people
+AOMIC,Ventral diencephalon,larger side or tie,right,214,people
+AOMIC,Ventral diencephalon,larger side or tie,equal,0,people
+Display SynthSeg,"Lateral ventricle, main part",t1,total,9.9147,mL
+Display SynthSeg,"Lateral ventricle, main part",t1,left,4.2717,mL
+Display SynthSeg,"Lateral ventricle, main part",t1,right,5.643,mL
+Display SynthSeg,"Lateral ventricle, main part",t1,asymmetry,-27.662,%
+Display SynthSeg,"Lateral ventricle, main part",t2,total,11.34,mL
+Display SynthSeg,"Lateral ventricle, main part",t2,left,4.7982,mL
+Display SynthSeg,"Lateral ventricle, main part",t2,right,6.5418,mL
+Display SynthSeg,"Lateral ventricle, main part",t2,asymmetry,-30.751,%
+Display SynthSeg,"Lateral ventricle, main part",sag,total,9.9677,mL
+Display SynthSeg,"Lateral ventricle, main part",T1 vs T2,Dice overlap,0.887,ratio
+AOMIC,"Lateral ventricle, main part",larger side or tie,left,549,people
+AOMIC,"Lateral ventricle, main part",larger side or tie,right,379,people
+AOMIC,"Lateral ventricle, main part",larger side or tie,equal,0,people
+Display SynthSeg,Inferior ventricular horn,t1,total,0.6655,mL
+Display SynthSeg,Inferior ventricular horn,t1,left,0.2873,mL
+Display SynthSeg,Inferior ventricular horn,t1,right,0.3782,mL
+Display SynthSeg,Inferior ventricular horn,t1,asymmetry,-27.318,%
+Display SynthSeg,Inferior ventricular horn,t2,total,0.839,mL
+Display SynthSeg,Inferior ventricular horn,t2,left,0.384,mL
+Display SynthSeg,Inferior ventricular horn,t2,right,0.455,mL
+Display SynthSeg,Inferior ventricular horn,t2,asymmetry,-16.925,%
+Display SynthSeg,Inferior ventricular horn,sag,total,0.6183,mL
+Display SynthSeg,Inferior ventricular horn,T1 vs T2,Dice overlap,0.71,ratio
+AOMIC,Inferior ventricular horn,larger side or tie,left,398,people
+AOMIC,Inferior ventricular horn,larger side or tie,right,530,people
+AOMIC,Inferior ventricular horn,larger side or tie,equal,0,people
+Display SynthSeg,Third ventricle,t1,total,0.7354,mL
+Display SynthSeg,Third ventricle,t2,total,0.8407,mL
+Display SynthSeg,Third ventricle,sag,total,0.7989,mL
+Display SynthSeg,Third ventricle,T1 vs T2,Dice overlap,0.834,ratio
+Display SynthSeg,Fourth ventricle,t1,total,1.4277,mL
+Display SynthSeg,Fourth ventricle,t2,total,1.8836,mL
+Display SynthSeg,Fourth ventricle,sag,total,1.3876,mL
+Display SynthSeg,Fourth ventricle,T1 vs T2,Dice overlap,0.829,ratio
+Display SynthSeg,Brainstem,t1,total,26.0993,mL
+Display SynthSeg,Brainstem,t2,total,26.6252,mL
+Display SynthSeg,Brainstem,sag,total,25.5312,mL
+Display SynthSeg,Brainstem,T1 vs T2,Dice overlap,0.941,ratio
+Display SynthSeg,Other CSF label,t1,total,246.2284,mL
+Display SynthSeg,Other CSF label,t2,total,226.4831,mL
+Display SynthSeg,Other CSF label,sag,total,254.6114,mL
+Display SynthSeg,Other CSF label,T1 vs T2,Dice overlap,0.678,ratio
+Brain2Print,Cerebral-White-Matter,T1,display grid,465.6758,mL
+Brain2Print,Cerebral-White-Matter,T1,model grid,464.858,mL
+Brain2Print,Cerebral-Cortex,T1,display grid,478.6426,mL
+Brain2Print,Cerebral-Cortex,T1,model grid,479.758,mL
+Brain2Print,Lateral-Ventricle,T1,display grid,19.7754,mL
+Brain2Print,Lateral-Ventricle,T1,model grid,19.858,mL
+Brain2Print,Inferior-Lateral-Ventricle,T1,display grid,0.8887,mL
+Brain2Print,Inferior-Lateral-Ventricle,T1,model grid,0.825,mL
+Brain2Print,Cerebellum-White-Matter,T1,display grid,21.8809,mL
+Brain2Print,Cerebellum-White-Matter,T1,model grid,21.872,mL
+Brain2Print,Cerebellum-Cortex,T1,display grid,86.6992,mL
+Brain2Print,Cerebellum-Cortex,T1,model grid,86.537,mL
+Brain2Print,Thalamus,T1,display grid,14.7598,mL
+Brain2Print,Thalamus,T1,model grid,14.65,mL
+Brain2Print,Caudate,T1,display grid,7.168,mL
+Brain2Print,Caudate,T1,model grid,7.226,mL
+Brain2Print,Putamen,T1,display grid,10.4023,mL
+Brain2Print,Putamen,T1,model grid,10.563,mL
+Brain2Print,Pallidum,T1,display grid,2.7168,mL
+Brain2Print,Pallidum,T1,model grid,2.694,mL
+Brain2Print,3rd-Ventricle,T1,display grid,0.541,mL
+Brain2Print,3rd-Ventricle,T1,model grid,0.618,mL
+Brain2Print,4th-Ventricle,T1,display grid,2.1484,mL
+Brain2Print,4th-Ventricle,T1,model grid,2.186,mL
+Brain2Print,Brain-Stem,T1,display grid,22.2637,mL
+Brain2Print,Brain-Stem,T1,model grid,22.248,mL
+Brain2Print,Hippocampus,T1,display grid,5.9395,mL
+Brain2Print,Hippocampus,T1,model grid,5.972,mL
+Brain2Print,Amygdala,T1,display grid,3.0918,mL
+Brain2Print,Amygdala,T1,model grid,3.088,mL
+Brain2Print,Accumbens-area,T1,display grid,0.8945,mL
+Brain2Print,Accumbens-area,T1,model grid,0.899,mL
+Brain2Print,VentralDC,T1,display grid,6.7422,mL
+Brain2Print,VentralDC,T1,model grid,6.766,mL
+Brain2Print,allNonzero,T1,display grid,1150.2305,mL
+Brain2Print,labelledTissue,T1,display grid,1126.877,mL
+Brain2Print,ventricles,T1,display grid,23.3535,mL
+Brain2Print,cerebralCortexAndWhiteMatter,T1,display grid,944.3184,mL
+Brain2Print,cerebellarCortexAndWhiteMatter,T1,display grid,108.5801,mL
+brain2print,rightAnteriorTipLeadMm,medianPlane_nativeAP,projection,3,mm
+brain2print,leftPosteriorTipLeadMm,medianPlane_nativeAP,projection,1,mm
+brain2print,spanAPmm,medianPlane_nativeAP,projection,163,mm
+brain2print,spanLRmm,medianPlane_nativeAP,projection,141,mm
+brain2print,leftMm,medianPlane_nativeAP,AP -58 mm,54,mm
+brain2print,rightMm,medianPlane_nativeAP,AP -58 mm,45,mm
+brain2print,rightMinusLeftMm,medianPlane_nativeAP,AP -58 mm,-9,mm
+brain2print,leftMm,medianPlane_nativeAP,AP -45 mm,61,mm
+brain2print,rightMm,medianPlane_nativeAP,AP -45 mm,57,mm
+brain2print,rightMinusLeftMm,medianPlane_nativeAP,AP -45 mm,-4,mm
+brain2print,leftMm,medianPlane_nativeAP,AP -27 mm,67,mm
+brain2print,rightMm,medianPlane_nativeAP,AP -27 mm,64,mm
+brain2print,rightMinusLeftMm,medianPlane_nativeAP,AP -27 mm,-3,mm
+brain2print,leftMm,medianPlane_nativeAP,AP 0 mm,71,mm
+brain2print,rightMm,medianPlane_nativeAP,AP 0 mm,70,mm
+brain2print,rightMinusLeftMm,medianPlane_nativeAP,AP 0 mm,-1,mm
+brain2print,leftMm,medianPlane_nativeAP,AP 27 mm,59,mm
+brain2print,rightMm,medianPlane_nativeAP,AP 27 mm,62,mm
+brain2print,rightMinusLeftMm,medianPlane_nativeAP,AP 27 mm,3,mm
+brain2print,leftMm,medianPlane_nativeAP,AP 45 mm,51,mm
+brain2print,rightMm,medianPlane_nativeAP,AP 45 mm,57,mm
+brain2print,rightMinusLeftMm,medianPlane_nativeAP,AP 45 mm,6,mm
+brain2print,leftMm,medianPlane_nativeAP,AP 58 mm,46,mm
+brain2print,rightMm,medianPlane_nativeAP,AP 58 mm,52,mm
+brain2print,rightMinusLeftMm,medianPlane_nativeAP,AP 58 mm,6,mm
+brain2print,projected footprint,medianPlane_nativeAP,left,88.7,cm2
+brain2print,projected footprint,medianPlane_nativeAP,right,87.8,cm2
+hdBet,rightAnteriorTipLeadMm,medianPlane_nativeAP,projection,2,mm
+hdBet,leftPosteriorTipLeadMm,medianPlane_nativeAP,projection,3,mm
+hdBet,spanAPmm,medianPlane_nativeAP,projection,167,mm
+hdBet,spanLRmm,medianPlane_nativeAP,projection,143,mm
+hdBet,leftMm,medianPlane_nativeAP,AP -58 mm,55,mm
+hdBet,rightMm,medianPlane_nativeAP,AP -58 mm,46,mm
+hdBet,rightMinusLeftMm,medianPlane_nativeAP,AP -58 mm,-9,mm
+hdBet,leftMm,medianPlane_nativeAP,AP -45 mm,62,mm
+hdBet,rightMm,medianPlane_nativeAP,AP -45 mm,55,mm
+hdBet,rightMinusLeftMm,medianPlane_nativeAP,AP -45 mm,-7,mm
+hdBet,leftMm,medianPlane_nativeAP,AP -27 mm,69,mm
+hdBet,rightMm,medianPlane_nativeAP,AP -27 mm,65,mm
+hdBet,rightMinusLeftMm,medianPlane_nativeAP,AP -27 mm,-4,mm
+hdBet,leftMm,medianPlane_nativeAP,AP 0 mm,71,mm
+hdBet,rightMm,medianPlane_nativeAP,AP 0 mm,70,mm
+hdBet,rightMinusLeftMm,medianPlane_nativeAP,AP 0 mm,-1,mm
+hdBet,leftMm,medianPlane_nativeAP,AP 27 mm,61,mm
+hdBet,rightMm,medianPlane_nativeAP,AP 27 mm,63,mm
+hdBet,rightMinusLeftMm,medianPlane_nativeAP,AP 27 mm,2,mm
+hdBet,leftMm,medianPlane_nativeAP,AP 45 mm,52,mm
+hdBet,rightMm,medianPlane_nativeAP,AP 45 mm,57,mm
+hdBet,rightMinusLeftMm,medianPlane_nativeAP,AP 45 mm,5,mm
+hdBet,leftMm,medianPlane_nativeAP,AP 58 mm,47,mm
+hdBet,rightMm,medianPlane_nativeAP,AP 58 mm,52,mm
+hdBet,rightMinusLeftMm,medianPlane_nativeAP,AP 58 mm,6,mm
+hdBet,projected footprint,medianPlane_nativeAP,left,92.2,cm2
+hdBet,projected footprint,medianPlane_nativeAP,right,89.5,cm2
+brain2print,rightAnteriorTipLeadMm,medianPlane_scannerAP,projection,2,mm
+brain2print,leftPosteriorTipLeadMm,medianPlane_scannerAP,projection,2,mm
+brain2print,spanAPmm,medianPlane_scannerAP,projection,164,mm
+brain2print,spanLRmm,medianPlane_scannerAP,projection,141,mm
+brain2print,leftMm,medianPlane_scannerAP,AP -58 mm,55,mm
+brain2print,rightMm,medianPlane_scannerAP,AP -58 mm,46,mm
+brain2print,rightMinusLeftMm,medianPlane_scannerAP,AP -58 mm,-9,mm
+brain2print,leftMm,medianPlane_scannerAP,AP -45 mm,61,mm
+brain2print,rightMm,medianPlane_scannerAP,AP -45 mm,55,mm
+brain2print,rightMinusLeftMm,medianPlane_scannerAP,AP -45 mm,-7,mm
+brain2print,leftMm,medianPlane_scannerAP,AP -27 mm,68,mm
+brain2print,rightMm,medianPlane_scannerAP,AP -27 mm,65,mm
+brain2print,rightMinusLeftMm,medianPlane_scannerAP,AP -27 mm,-3,mm
+brain2print,leftMm,medianPlane_scannerAP,AP 0 mm,70,mm
+brain2print,rightMm,medianPlane_scannerAP,AP 0 mm,69,mm
+brain2print,rightMinusLeftMm,medianPlane_scannerAP,AP 0 mm,0,mm
+brain2print,leftMm,medianPlane_scannerAP,AP 27 mm,59,mm
+brain2print,rightMm,medianPlane_scannerAP,AP 27 mm,63,mm
+brain2print,rightMinusLeftMm,medianPlane_scannerAP,AP 27 mm,4,mm
+brain2print,leftMm,medianPlane_scannerAP,AP 45 mm,52,mm
+brain2print,rightMm,medianPlane_scannerAP,AP 45 mm,58,mm
+brain2print,rightMinusLeftMm,medianPlane_scannerAP,AP 45 mm,5,mm
+brain2print,leftMm,medianPlane_scannerAP,AP 58 mm,45,mm
+brain2print,rightMm,medianPlane_scannerAP,AP 58 mm,52,mm
+brain2print,rightMinusLeftMm,medianPlane_scannerAP,AP 58 mm,7,mm
+hdBet,rightAnteriorTipLeadMm,medianPlane_scannerAP,projection,2,mm
+hdBet,leftPosteriorTipLeadMm,medianPlane_scannerAP,projection,4,mm
+hdBet,spanAPmm,medianPlane_scannerAP,projection,167,mm
+hdBet,spanLRmm,medianPlane_scannerAP,projection,143,mm
+hdBet,leftMm,medianPlane_scannerAP,AP -58 mm,56,mm
+hdBet,rightMm,medianPlane_scannerAP,AP -58 mm,48,mm
+hdBet,rightMinusLeftMm,medianPlane_scannerAP,AP -58 mm,-8,mm
+hdBet,leftMm,medianPlane_scannerAP,AP -45 mm,62,mm
+hdBet,rightMm,medianPlane_scannerAP,AP -45 mm,54,mm
+hdBet,rightMinusLeftMm,medianPlane_scannerAP,AP -45 mm,-8,mm
+hdBet,leftMm,medianPlane_scannerAP,AP -27 mm,69,mm
+hdBet,rightMm,medianPlane_scannerAP,AP -27 mm,66,mm
+hdBet,rightMinusLeftMm,medianPlane_scannerAP,AP -27 mm,-3,mm
+hdBet,leftMm,medianPlane_scannerAP,AP 0 mm,71,mm
+hdBet,rightMm,medianPlane_scannerAP,AP 0 mm,70,mm
+hdBet,rightMinusLeftMm,medianPlane_scannerAP,AP 0 mm,-1,mm
+hdBet,leftMm,medianPlane_scannerAP,AP 27 mm,59,mm
+hdBet,rightMm,medianPlane_scannerAP,AP 27 mm,64,mm
+hdBet,rightMinusLeftMm,medianPlane_scannerAP,AP 27 mm,4,mm
+hdBet,leftMm,medianPlane_scannerAP,AP 45 mm,53,mm
+hdBet,rightMm,medianPlane_scannerAP,AP 45 mm,58,mm
+hdBet,rightMinusLeftMm,medianPlane_scannerAP,AP 45 mm,5,mm
+hdBet,leftMm,medianPlane_scannerAP,AP 58 mm,46,mm
+hdBet,rightMm,medianPlane_scannerAP,AP 58 mm,52,mm
+hdBet,rightMinusLeftMm,medianPlane_scannerAP,AP 58 mm,6,mm
+brain2print,rightAnteriorTipLeadMm,uncorrectedScanner,projection,2,mm
+brain2print,leftPosteriorTipLeadMm,uncorrectedScanner,projection,-1,mm
+brain2print,spanAPmm,uncorrectedScanner,projection,162,mm
+brain2print,spanLRmm,uncorrectedScanner,projection,141,mm
+brain2print,leftMm,uncorrectedScanner,AP -58 mm,57,mm
+brain2print,rightMm,uncorrectedScanner,AP -58 mm,45,mm
+brain2print,rightMinusLeftMm,uncorrectedScanner,AP -58 mm,-12,mm
+brain2print,leftMm,uncorrectedScanner,AP -45 mm,62,mm
+brain2print,rightMm,uncorrectedScanner,AP -45 mm,56,mm
+brain2print,rightMinusLeftMm,uncorrectedScanner,AP -45 mm,-6,mm
+brain2print,leftMm,uncorrectedScanner,AP -27 mm,68,mm
+brain2print,rightMm,uncorrectedScanner,AP -27 mm,65,mm
+brain2print,rightMinusLeftMm,uncorrectedScanner,AP -27 mm,-3,mm
+brain2print,leftMm,uncorrectedScanner,AP 0 mm,70,mm
+brain2print,rightMm,uncorrectedScanner,AP 0 mm,69,mm
+brain2print,rightMinusLeftMm,uncorrectedScanner,AP 0 mm,-2,mm
+brain2print,leftMm,uncorrectedScanner,AP 27 mm,56,mm
+brain2print,rightMm,uncorrectedScanner,AP 27 mm,62,mm
+brain2print,rightMinusLeftMm,uncorrectedScanner,AP 27 mm,6,mm
+brain2print,leftMm,uncorrectedScanner,AP 45 mm,48,mm
+brain2print,rightMm,uncorrectedScanner,AP 45 mm,59,mm
+brain2print,rightMinusLeftMm,uncorrectedScanner,AP 45 mm,12,mm
+brain2print,leftMm,uncorrectedScanner,AP 58 mm,42,mm
+brain2print,rightMm,uncorrectedScanner,AP 58 mm,54,mm
+brain2print,rightMinusLeftMm,uncorrectedScanner,AP 58 mm,12,mm
+hdBet,rightAnteriorTipLeadMm,uncorrectedScanner,projection,1,mm
+hdBet,leftPosteriorTipLeadMm,uncorrectedScanner,projection,2,mm
+hdBet,spanAPmm,uncorrectedScanner,projection,165,mm
+hdBet,spanLRmm,uncorrectedScanner,projection,142,mm
+hdBet,leftMm,uncorrectedScanner,AP -58 mm,58,mm
+hdBet,rightMm,uncorrectedScanner,AP -58 mm,47,mm
+hdBet,rightMinusLeftMm,uncorrectedScanner,AP -58 mm,-12,mm
+hdBet,leftMm,uncorrectedScanner,AP -45 mm,62,mm
+hdBet,rightMm,uncorrectedScanner,AP -45 mm,54,mm
+hdBet,rightMinusLeftMm,uncorrectedScanner,AP -45 mm,-9,mm
+hdBet,leftMm,uncorrectedScanner,AP -27 mm,69,mm
+hdBet,rightMm,uncorrectedScanner,AP -27 mm,67,mm
+hdBet,rightMinusLeftMm,uncorrectedScanner,AP -27 mm,-3,mm
+hdBet,leftMm,uncorrectedScanner,AP 0 mm,71,mm
+hdBet,rightMm,uncorrectedScanner,AP 0 mm,69,mm
+hdBet,rightMinusLeftMm,uncorrectedScanner,AP 0 mm,-2,mm
+hdBet,leftMm,uncorrectedScanner,AP 27 mm,59,mm
+hdBet,rightMm,uncorrectedScanner,AP 27 mm,66,mm
+hdBet,rightMinusLeftMm,uncorrectedScanner,AP 27 mm,7,mm
+hdBet,leftMm,uncorrectedScanner,AP 45 mm,50,mm
+hdBet,rightMm,uncorrectedScanner,AP 45 mm,60,mm
+hdBet,rightMinusLeftMm,uncorrectedScanner,AP 45 mm,11,mm
+hdBet,leftMm,uncorrectedScanner,AP 58 mm,44,mm
+hdBet,rightMm,uncorrectedScanner,AP 58 mm,56,mm
+hdBet,rightMinusLeftMm,uncorrectedScanner,AP 58 mm,12,mm
+brain2print,rightAnteriorTipLeadMm,t1-axial_nativeAP,projection,3,mm
+brain2print,leftPosteriorTipLeadMm,t1-axial_nativeAP,projection,1,mm
+brain2print,spanAPmm,t1-axial_nativeAP,projection,163,mm
+brain2print,spanLRmm,t1-axial_nativeAP,projection,141,mm
+brain2print,leftMm,t1-axial_nativeAP,AP -58 mm,54,mm
+brain2print,rightMm,t1-axial_nativeAP,AP -58 mm,45,mm
+brain2print,rightMinusLeftMm,t1-axial_nativeAP,AP -58 mm,-9,mm
+brain2print,leftMm,t1-axial_nativeAP,AP -45 mm,61,mm
+brain2print,rightMm,t1-axial_nativeAP,AP -45 mm,57,mm
+brain2print,rightMinusLeftMm,t1-axial_nativeAP,AP -45 mm,-4,mm
+brain2print,leftMm,t1-axial_nativeAP,AP -27 mm,67,mm
+brain2print,rightMm,t1-axial_nativeAP,AP -27 mm,64,mm
+brain2print,rightMinusLeftMm,t1-axial_nativeAP,AP -27 mm,-3,mm
+brain2print,leftMm,t1-axial_nativeAP,AP 0 mm,71,mm
+brain2print,rightMm,t1-axial_nativeAP,AP 0 mm,70,mm
+brain2print,rightMinusLeftMm,t1-axial_nativeAP,AP 0 mm,-1,mm
+brain2print,leftMm,t1-axial_nativeAP,AP 27 mm,59,mm
+brain2print,rightMm,t1-axial_nativeAP,AP 27 mm,62,mm
+brain2print,rightMinusLeftMm,t1-axial_nativeAP,AP 27 mm,3,mm
+brain2print,leftMm,t1-axial_nativeAP,AP 45 mm,51,mm
+brain2print,rightMm,t1-axial_nativeAP,AP 45 mm,57,mm
+brain2print,rightMinusLeftMm,t1-axial_nativeAP,AP 45 mm,6,mm
+brain2print,leftMm,t1-axial_nativeAP,AP 58 mm,46,mm
+brain2print,rightMm,t1-axial_nativeAP,AP 58 mm,52,mm
+brain2print,rightMinusLeftMm,t1-axial_nativeAP,AP 58 mm,6,mm
+hdBet,rightAnteriorTipLeadMm,t1-axial_nativeAP,projection,2,mm
+hdBet,leftPosteriorTipLeadMm,t1-axial_nativeAP,projection,3,mm
+hdBet,spanAPmm,t1-axial_nativeAP,projection,167,mm
+hdBet,spanLRmm,t1-axial_nativeAP,projection,143,mm
+hdBet,leftMm,t1-axial_nativeAP,AP -58 mm,55,mm
+hdBet,rightMm,t1-axial_nativeAP,AP -58 mm,46,mm
+hdBet,rightMinusLeftMm,t1-axial_nativeAP,AP -58 mm,-9,mm
+hdBet,leftMm,t1-axial_nativeAP,AP -45 mm,62,mm
+hdBet,rightMm,t1-axial_nativeAP,AP -45 mm,55,mm
+hdBet,rightMinusLeftMm,t1-axial_nativeAP,AP -45 mm,-7,mm
+hdBet,leftMm,t1-axial_nativeAP,AP -27 mm,69,mm
+hdBet,rightMm,t1-axial_nativeAP,AP -27 mm,65,mm
+hdBet,rightMinusLeftMm,t1-axial_nativeAP,AP -27 mm,-4,mm
+hdBet,leftMm,t1-axial_nativeAP,AP 0 mm,71,mm
+hdBet,rightMm,t1-axial_nativeAP,AP 0 mm,70,mm
+hdBet,rightMinusLeftMm,t1-axial_nativeAP,AP 0 mm,-1,mm
+hdBet,leftMm,t1-axial_nativeAP,AP 27 mm,61,mm
+hdBet,rightMm,t1-axial_nativeAP,AP 27 mm,63,mm
+hdBet,rightMinusLeftMm,t1-axial_nativeAP,AP 27 mm,2,mm
+hdBet,leftMm,t1-axial_nativeAP,AP 45 mm,52,mm
+hdBet,rightMm,t1-axial_nativeAP,AP 45 mm,57,mm
+hdBet,rightMinusLeftMm,t1-axial_nativeAP,AP 45 mm,5,mm
+hdBet,leftMm,t1-axial_nativeAP,AP 58 mm,47,mm
+hdBet,rightMm,t1-axial_nativeAP,AP 58 mm,52,mm
+hdBet,rightMinusLeftMm,t1-axial_nativeAP,AP 58 mm,6,mm
+brain2print,rightAnteriorTipLeadMm,t1-axial_scannerAP,projection,2,mm
+brain2print,leftPosteriorTipLeadMm,t1-axial_scannerAP,projection,2,mm
+brain2print,spanAPmm,t1-axial_scannerAP,projection,164,mm
+brain2print,spanLRmm,t1-axial_scannerAP,projection,141,mm
+brain2print,leftMm,t1-axial_scannerAP,AP -58 mm,55,mm
+brain2print,rightMm,t1-axial_scannerAP,AP -58 mm,46,mm
+brain2print,rightMinusLeftMm,t1-axial_scannerAP,AP -58 mm,-9,mm
+brain2print,leftMm,t1-axial_scannerAP,AP -45 mm,61,mm
+brain2print,rightMm,t1-axial_scannerAP,AP -45 mm,55,mm
+brain2print,rightMinusLeftMm,t1-axial_scannerAP,AP -45 mm,-7,mm
+brain2print,leftMm,t1-axial_scannerAP,AP -27 mm,68,mm
+brain2print,rightMm,t1-axial_scannerAP,AP -27 mm,65,mm
+brain2print,rightMinusLeftMm,t1-axial_scannerAP,AP -27 mm,-3,mm
+brain2print,leftMm,t1-axial_scannerAP,AP 0 mm,70,mm
+brain2print,rightMm,t1-axial_scannerAP,AP 0 mm,69,mm
+brain2print,rightMinusLeftMm,t1-axial_scannerAP,AP 0 mm,0,mm
+brain2print,leftMm,t1-axial_scannerAP,AP 27 mm,59,mm
+brain2print,rightMm,t1-axial_scannerAP,AP 27 mm,63,mm
+brain2print,rightMinusLeftMm,t1-axial_scannerAP,AP 27 mm,4,mm
+brain2print,leftMm,t1-axial_scannerAP,AP 45 mm,52,mm
+brain2print,rightMm,t1-axial_scannerAP,AP 45 mm,58,mm
+brain2print,rightMinusLeftMm,t1-axial_scannerAP,AP 45 mm,5,mm
+brain2print,leftMm,t1-axial_scannerAP,AP 58 mm,45,mm
+brain2print,rightMm,t1-axial_scannerAP,AP 58 mm,52,mm
+brain2print,rightMinusLeftMm,t1-axial_scannerAP,AP 58 mm,7,mm
+hdBet,rightAnteriorTipLeadMm,t1-axial_scannerAP,projection,2,mm
+hdBet,leftPosteriorTipLeadMm,t1-axial_scannerAP,projection,4,mm
+hdBet,spanAPmm,t1-axial_scannerAP,projection,167,mm
+hdBet,spanLRmm,t1-axial_scannerAP,projection,143,mm
+hdBet,leftMm,t1-axial_scannerAP,AP -58 mm,56,mm
+hdBet,rightMm,t1-axial_scannerAP,AP -58 mm,48,mm
+hdBet,rightMinusLeftMm,t1-axial_scannerAP,AP -58 mm,-8,mm
+hdBet,leftMm,t1-axial_scannerAP,AP -45 mm,62,mm
+hdBet,rightMm,t1-axial_scannerAP,AP -45 mm,54,mm
+hdBet,rightMinusLeftMm,t1-axial_scannerAP,AP -45 mm,-8,mm
+hdBet,leftMm,t1-axial_scannerAP,AP -27 mm,69,mm
+hdBet,rightMm,t1-axial_scannerAP,AP -27 mm,66,mm
+hdBet,rightMinusLeftMm,t1-axial_scannerAP,AP -27 mm,-3,mm
+hdBet,leftMm,t1-axial_scannerAP,AP 0 mm,71,mm
+hdBet,rightMm,t1-axial_scannerAP,AP 0 mm,70,mm
+hdBet,rightMinusLeftMm,t1-axial_scannerAP,AP 0 mm,-1,mm
+hdBet,leftMm,t1-axial_scannerAP,AP 27 mm,59,mm
+hdBet,rightMm,t1-axial_scannerAP,AP 27 mm,64,mm
+hdBet,rightMinusLeftMm,t1-axial_scannerAP,AP 27 mm,4,mm
+hdBet,leftMm,t1-axial_scannerAP,AP 45 mm,53,mm
+hdBet,rightMm,t1-axial_scannerAP,AP 45 mm,58,mm
+hdBet,rightMinusLeftMm,t1-axial_scannerAP,AP 45 mm,5,mm
+hdBet,leftMm,t1-axial_scannerAP,AP 58 mm,46,mm
+hdBet,rightMm,t1-axial_scannerAP,AP 58 mm,52,mm
+hdBet,rightMinusLeftMm,t1-axial_scannerAP,AP 58 mm,6,mm
+brain2print,rightAnteriorTipLeadMm,t2-axial_nativeAP,projection,3,mm
+brain2print,leftPosteriorTipLeadMm,t2-axial_nativeAP,projection,1,mm
+brain2print,spanAPmm,t2-axial_nativeAP,projection,163,mm
+brain2print,spanLRmm,t2-axial_nativeAP,projection,141,mm
+brain2print,leftMm,t2-axial_nativeAP,AP -58 mm,54,mm
+brain2print,rightMm,t2-axial_nativeAP,AP -58 mm,45,mm
+brain2print,rightMinusLeftMm,t2-axial_nativeAP,AP -58 mm,-9,mm
+brain2print,leftMm,t2-axial_nativeAP,AP -45 mm,62,mm
+brain2print,rightMm,t2-axial_nativeAP,AP -45 mm,56,mm
+brain2print,rightMinusLeftMm,t2-axial_nativeAP,AP -45 mm,-5,mm
+brain2print,leftMm,t2-axial_nativeAP,AP -27 mm,68,mm
+brain2print,rightMm,t2-axial_nativeAP,AP -27 mm,64,mm
+brain2print,rightMinusLeftMm,t2-axial_nativeAP,AP -27 mm,-4,mm
+brain2print,leftMm,t2-axial_nativeAP,AP 0 mm,71,mm
+brain2print,rightMm,t2-axial_nativeAP,AP 0 mm,69,mm
+brain2print,rightMinusLeftMm,t2-axial_nativeAP,AP 0 mm,-1,mm
+brain2print,leftMm,t2-axial_nativeAP,AP 27 mm,59,mm
+brain2print,rightMm,t2-axial_nativeAP,AP 27 mm,61,mm
+brain2print,rightMinusLeftMm,t2-axial_nativeAP,AP 27 mm,2,mm
+brain2print,leftMm,t2-axial_nativeAP,AP 45 mm,52,mm
+brain2print,rightMm,t2-axial_nativeAP,AP 45 mm,56,mm
+brain2print,rightMinusLeftMm,t2-axial_nativeAP,AP 45 mm,5,mm
+brain2print,leftMm,t2-axial_nativeAP,AP 58 mm,46,mm
+brain2print,rightMm,t2-axial_nativeAP,AP 58 mm,52,mm
+brain2print,rightMinusLeftMm,t2-axial_nativeAP,AP 58 mm,5,mm
+hdBet,rightAnteriorTipLeadMm,t2-axial_nativeAP,projection,2,mm
+hdBet,leftPosteriorTipLeadMm,t2-axial_nativeAP,projection,3,mm
+hdBet,spanAPmm,t2-axial_nativeAP,projection,167,mm
+hdBet,spanLRmm,t2-axial_nativeAP,projection,143,mm
+hdBet,leftMm,t2-axial_nativeAP,AP -58 mm,55,mm
+hdBet,rightMm,t2-axial_nativeAP,AP -58 mm,46,mm
+hdBet,rightMinusLeftMm,t2-axial_nativeAP,AP -58 mm,-9,mm
+hdBet,leftMm,t2-axial_nativeAP,AP -45 mm,62,mm
+hdBet,rightMm,t2-axial_nativeAP,AP -45 mm,55,mm
+hdBet,rightMinusLeftMm,t2-axial_nativeAP,AP -45 mm,-8,mm
+hdBet,leftMm,t2-axial_nativeAP,AP -27 mm,69,mm
+hdBet,rightMm,t2-axial_nativeAP,AP -27 mm,65,mm
+hdBet,rightMinusLeftMm,t2-axial_nativeAP,AP -27 mm,-5,mm
+hdBet,leftMm,t2-axial_nativeAP,AP 0 mm,72,mm
+hdBet,rightMm,t2-axial_nativeAP,AP 0 mm,70,mm
+hdBet,rightMinusLeftMm,t2-axial_nativeAP,AP 0 mm,-2,mm
+hdBet,leftMm,t2-axial_nativeAP,AP 27 mm,61,mm
+hdBet,rightMm,t2-axial_nativeAP,AP 27 mm,62,mm
+hdBet,rightMinusLeftMm,t2-axial_nativeAP,AP 27 mm,1,mm
+hdBet,leftMm,t2-axial_nativeAP,AP 45 mm,53,mm
+hdBet,rightMm,t2-axial_nativeAP,AP 45 mm,57,mm
+hdBet,rightMinusLeftMm,t2-axial_nativeAP,AP 45 mm,4,mm
+hdBet,leftMm,t2-axial_nativeAP,AP 58 mm,47,mm
+hdBet,rightMm,t2-axial_nativeAP,AP 58 mm,52,mm
+hdBet,rightMinusLeftMm,t2-axial_nativeAP,AP 58 mm,5,mm
+brain2print,rightAnteriorTipLeadMm,t2-axial_scannerAP,projection,2,mm
+brain2print,leftPosteriorTipLeadMm,t2-axial_scannerAP,projection,2,mm
+brain2print,spanAPmm,t2-axial_scannerAP,projection,164,mm
+brain2print,spanLRmm,t2-axial_scannerAP,projection,141,mm
+brain2print,leftMm,t2-axial_scannerAP,AP -58 mm,55,mm
+brain2print,rightMm,t2-axial_scannerAP,AP -58 mm,46,mm
+brain2print,rightMinusLeftMm,t2-axial_scannerAP,AP -58 mm,-9,mm
+brain2print,leftMm,t2-axial_scannerAP,AP -45 mm,62,mm
+brain2print,rightMm,t2-axial_scannerAP,AP -45 mm,54,mm
+brain2print,rightMinusLeftMm,t2-axial_scannerAP,AP -45 mm,-7,mm
+brain2print,leftMm,t2-axial_scannerAP,AP -27 mm,68,mm
+brain2print,rightMm,t2-axial_scannerAP,AP -27 mm,65,mm
+brain2print,rightMinusLeftMm,t2-axial_scannerAP,AP -27 mm,-4,mm
+brain2print,leftMm,t2-axial_scannerAP,AP 0 mm,70,mm
+brain2print,rightMm,t2-axial_scannerAP,AP 0 mm,69,mm
+brain2print,rightMinusLeftMm,t2-axial_scannerAP,AP 0 mm,-1,mm
+brain2print,leftMm,t2-axial_scannerAP,AP 27 mm,59,mm
+brain2print,rightMm,t2-axial_scannerAP,AP 27 mm,62,mm
+brain2print,rightMinusLeftMm,t2-axial_scannerAP,AP 27 mm,3,mm
+brain2print,leftMm,t2-axial_scannerAP,AP 45 mm,53,mm
+brain2print,rightMm,t2-axial_scannerAP,AP 45 mm,57,mm
+brain2print,rightMinusLeftMm,t2-axial_scannerAP,AP 45 mm,4,mm
+brain2print,leftMm,t2-axial_scannerAP,AP 58 mm,46,mm
+brain2print,rightMm,t2-axial_scannerAP,AP 58 mm,51,mm
+brain2print,rightMinusLeftMm,t2-axial_scannerAP,AP 58 mm,6,mm
+hdBet,rightAnteriorTipLeadMm,t2-axial_scannerAP,projection,2,mm
+hdBet,leftPosteriorTipLeadMm,t2-axial_scannerAP,projection,4,mm
+hdBet,spanAPmm,t2-axial_scannerAP,projection,167,mm
+hdBet,spanLRmm,t2-axial_scannerAP,projection,143,mm
+hdBet,leftMm,t2-axial_scannerAP,AP -58 mm,56,mm
+hdBet,rightMm,t2-axial_scannerAP,AP -58 mm,47,mm
+hdBet,rightMinusLeftMm,t2-axial_scannerAP,AP -58 mm,-9,mm
+hdBet,leftMm,t2-axial_scannerAP,AP -45 mm,62,mm
+hdBet,rightMm,t2-axial_scannerAP,AP -45 mm,54,mm
+hdBet,rightMinusLeftMm,t2-axial_scannerAP,AP -45 mm,-8,mm
+hdBet,leftMm,t2-axial_scannerAP,AP -27 mm,69,mm
+hdBet,rightMm,t2-axial_scannerAP,AP -27 mm,66,mm
+hdBet,rightMinusLeftMm,t2-axial_scannerAP,AP -27 mm,-4,mm
+hdBet,leftMm,t2-axial_scannerAP,AP 0 mm,71,mm
+hdBet,rightMm,t2-axial_scannerAP,AP 0 mm,70,mm
+hdBet,rightMinusLeftMm,t2-axial_scannerAP,AP 0 mm,-1,mm
+hdBet,leftMm,t2-axial_scannerAP,AP 27 mm,60,mm
+hdBet,rightMm,t2-axial_scannerAP,AP 27 mm,63,mm
+hdBet,rightMinusLeftMm,t2-axial_scannerAP,AP 27 mm,3,mm
+hdBet,leftMm,t2-axial_scannerAP,AP 45 mm,54,mm
+hdBet,rightMm,t2-axial_scannerAP,AP 45 mm,58,mm
+hdBet,rightMinusLeftMm,t2-axial_scannerAP,AP 45 mm,4,mm
+hdBet,leftMm,t2-axial_scannerAP,AP 58 mm,46,mm
+hdBet,rightMm,t2-axial_scannerAP,AP 58 mm,51,mm
+hdBet,rightMinusLeftMm,t2-axial_scannerAP,AP 58 mm,5,mm
+brain2print,rightAnteriorTipLeadMm,t1-sagittal_nativeAP,projection,2,mm
+brain2print,leftPosteriorTipLeadMm,t1-sagittal_nativeAP,projection,1,mm
+brain2print,spanAPmm,t1-sagittal_nativeAP,projection,162,mm
+brain2print,spanLRmm,t1-sagittal_nativeAP,projection,141,mm
+brain2print,leftMm,t1-sagittal_nativeAP,AP -58 mm,54,mm
+brain2print,rightMm,t1-sagittal_nativeAP,AP -58 mm,45,mm
+brain2print,rightMinusLeftMm,t1-sagittal_nativeAP,AP -58 mm,-10,mm
+brain2print,leftMm,t1-sagittal_nativeAP,AP -45 mm,61,mm
+brain2print,rightMm,t1-sagittal_nativeAP,AP -45 mm,57,mm
+brain2print,rightMinusLeftMm,t1-sagittal_nativeAP,AP -45 mm,-4,mm
+brain2print,leftMm,t1-sagittal_nativeAP,AP -27 mm,67,mm
+brain2print,rightMm,t1-sagittal_nativeAP,AP -27 mm,64,mm
+brain2print,rightMinusLeftMm,t1-sagittal_nativeAP,AP -27 mm,-3,mm
+brain2print,leftMm,t1-sagittal_nativeAP,AP 0 mm,71,mm
+brain2print,rightMm,t1-sagittal_nativeAP,AP 0 mm,69,mm
+brain2print,rightMinusLeftMm,t1-sagittal_nativeAP,AP 0 mm,-2,mm
+brain2print,leftMm,t1-sagittal_nativeAP,AP 27 mm,58,mm
+brain2print,rightMm,t1-sagittal_nativeAP,AP 27 mm,61,mm
+brain2print,rightMinusLeftMm,t1-sagittal_nativeAP,AP 27 mm,2,mm
+brain2print,leftMm,t1-sagittal_nativeAP,AP 45 mm,50,mm
+brain2print,rightMm,t1-sagittal_nativeAP,AP 45 mm,57,mm
+brain2print,rightMinusLeftMm,t1-sagittal_nativeAP,AP 45 mm,7,mm
+brain2print,leftMm,t1-sagittal_nativeAP,AP 58 mm,45,mm
+brain2print,rightMm,t1-sagittal_nativeAP,AP 58 mm,53,mm
+brain2print,rightMinusLeftMm,t1-sagittal_nativeAP,AP 58 mm,7,mm
+hdBet,rightAnteriorTipLeadMm,t1-sagittal_nativeAP,projection,2,mm
+hdBet,leftPosteriorTipLeadMm,t1-sagittal_nativeAP,projection,3,mm
+hdBet,spanAPmm,t1-sagittal_nativeAP,projection,166,mm
+hdBet,spanLRmm,t1-sagittal_nativeAP,projection,143,mm
+hdBet,leftMm,t1-sagittal_nativeAP,AP -58 mm,56,mm
+hdBet,rightMm,t1-sagittal_nativeAP,AP -58 mm,47,mm
+hdBet,rightMinusLeftMm,t1-sagittal_nativeAP,AP -58 mm,-9,mm
+hdBet,leftMm,t1-sagittal_nativeAP,AP -45 mm,62,mm
+hdBet,rightMm,t1-sagittal_nativeAP,AP -45 mm,55,mm
+hdBet,rightMinusLeftMm,t1-sagittal_nativeAP,AP -45 mm,-7,mm
+hdBet,leftMm,t1-sagittal_nativeAP,AP -27 mm,69,mm
+hdBet,rightMm,t1-sagittal_nativeAP,AP -27 mm,65,mm
+hdBet,rightMinusLeftMm,t1-sagittal_nativeAP,AP -27 mm,-4,mm
+hdBet,leftMm,t1-sagittal_nativeAP,AP 0 mm,71,mm
+hdBet,rightMm,t1-sagittal_nativeAP,AP 0 mm,70,mm
+hdBet,rightMinusLeftMm,t1-sagittal_nativeAP,AP 0 mm,-2,mm
+hdBet,leftMm,t1-sagittal_nativeAP,AP 27 mm,61,mm
+hdBet,rightMm,t1-sagittal_nativeAP,AP 27 mm,63,mm
+hdBet,rightMinusLeftMm,t1-sagittal_nativeAP,AP 27 mm,1,mm
+hdBet,leftMm,t1-sagittal_nativeAP,AP 45 mm,52,mm
+hdBet,rightMm,t1-sagittal_nativeAP,AP 45 mm,58,mm
+hdBet,rightMinusLeftMm,t1-sagittal_nativeAP,AP 45 mm,6,mm
+hdBet,leftMm,t1-sagittal_nativeAP,AP 58 mm,46,mm
+hdBet,rightMm,t1-sagittal_nativeAP,AP 58 mm,53,mm
+hdBet,rightMinusLeftMm,t1-sagittal_nativeAP,AP 58 mm,7,mm
+brain2print,rightAnteriorTipLeadMm,t1-sagittal_scannerAP,projection,2,mm
+brain2print,leftPosteriorTipLeadMm,t1-sagittal_scannerAP,projection,2,mm
+brain2print,spanAPmm,t1-sagittal_scannerAP,projection,163,mm
+brain2print,spanLRmm,t1-sagittal_scannerAP,projection,141,mm
+brain2print,leftMm,t1-sagittal_scannerAP,AP -58 mm,56,mm
+brain2print,rightMm,t1-sagittal_scannerAP,AP -58 mm,46,mm
+brain2print,rightMinusLeftMm,t1-sagittal_scannerAP,AP -58 mm,-10,mm
+brain2print,leftMm,t1-sagittal_scannerAP,AP -45 mm,62,mm
+brain2print,rightMm,t1-sagittal_scannerAP,AP -45 mm,54,mm
+brain2print,rightMinusLeftMm,t1-sagittal_scannerAP,AP -45 mm,-7,mm
+brain2print,leftMm,t1-sagittal_scannerAP,AP -27 mm,68,mm
+brain2print,rightMm,t1-sagittal_scannerAP,AP -27 mm,65,mm
+brain2print,rightMinusLeftMm,t1-sagittal_scannerAP,AP -27 mm,-3,mm
+brain2print,leftMm,t1-sagittal_scannerAP,AP 0 mm,70,mm
+brain2print,rightMm,t1-sagittal_scannerAP,AP 0 mm,69,mm
+brain2print,rightMinusLeftMm,t1-sagittal_scannerAP,AP 0 mm,-1,mm
+brain2print,leftMm,t1-sagittal_scannerAP,AP 27 mm,59,mm
+brain2print,rightMm,t1-sagittal_scannerAP,AP 27 mm,63,mm
+brain2print,rightMinusLeftMm,t1-sagittal_scannerAP,AP 27 mm,4,mm
+brain2print,leftMm,t1-sagittal_scannerAP,AP 45 mm,51,mm
+brain2print,rightMm,t1-sagittal_scannerAP,AP 45 mm,58,mm
+brain2print,rightMinusLeftMm,t1-sagittal_scannerAP,AP 45 mm,7,mm
+brain2print,leftMm,t1-sagittal_scannerAP,AP 58 mm,45,mm
+brain2print,rightMm,t1-sagittal_scannerAP,AP 58 mm,52,mm
+brain2print,rightMinusLeftMm,t1-sagittal_scannerAP,AP 58 mm,8,mm
+hdBet,rightAnteriorTipLeadMm,t1-sagittal_scannerAP,projection,1,mm
+hdBet,leftPosteriorTipLeadMm,t1-sagittal_scannerAP,projection,4,mm
+hdBet,spanAPmm,t1-sagittal_scannerAP,projection,167,mm
+hdBet,spanLRmm,t1-sagittal_scannerAP,projection,143,mm
+hdBet,leftMm,t1-sagittal_scannerAP,AP -58 mm,57,mm
+hdBet,rightMm,t1-sagittal_scannerAP,AP -58 mm,47,mm
+hdBet,rightMinusLeftMm,t1-sagittal_scannerAP,AP -58 mm,-9,mm
+hdBet,leftMm,t1-sagittal_scannerAP,AP -45 mm,62,mm
+hdBet,rightMm,t1-sagittal_scannerAP,AP -45 mm,54,mm
+hdBet,rightMinusLeftMm,t1-sagittal_scannerAP,AP -45 mm,-8,mm
+hdBet,leftMm,t1-sagittal_scannerAP,AP -27 mm,69,mm
+hdBet,rightMm,t1-sagittal_scannerAP,AP -27 mm,66,mm
+hdBet,rightMinusLeftMm,t1-sagittal_scannerAP,AP -27 mm,-3,mm
+hdBet,leftMm,t1-sagittal_scannerAP,AP 0 mm,71,mm
+hdBet,rightMm,t1-sagittal_scannerAP,AP 0 mm,69,mm
+hdBet,rightMinusLeftMm,t1-sagittal_scannerAP,AP 0 mm,-1,mm
+hdBet,leftMm,t1-sagittal_scannerAP,AP 27 mm,59,mm
+hdBet,rightMm,t1-sagittal_scannerAP,AP 27 mm,64,mm
+hdBet,rightMinusLeftMm,t1-sagittal_scannerAP,AP 27 mm,5,mm
+hdBet,leftMm,t1-sagittal_scannerAP,AP 45 mm,53,mm
+hdBet,rightMm,t1-sagittal_scannerAP,AP 45 mm,59,mm
+hdBet,rightMinusLeftMm,t1-sagittal_scannerAP,AP 45 mm,5,mm
+hdBet,leftMm,t1-sagittal_scannerAP,AP 58 mm,45,mm
+hdBet,rightMm,t1-sagittal_scannerAP,AP 58 mm,53,mm
+hdBet,rightMinusLeftMm,t1-sagittal_scannerAP,AP 58 mm,7,mm
+Sagittal T1,Callosal chord,slice 13,estimate,74.63,mm
+Sagittal T1,Callosal chord,slice 13,low,73.21,mm
+Sagittal T1,Callosal chord,slice 13,high,75.71,mm
+Sagittal T1,Callosal thickness,slice 13,estimate,7.49,mm
+Sagittal T1,Callosal thickness,slice 13,low,6.94,mm
+Sagittal T1,Callosal thickness,slice 13,high,7.97,mm
+Sagittal T1,Callosal chord,slice 14,estimate,74.61,mm
+Sagittal T1,Callosal chord,slice 14,low,72.43,mm
+Sagittal T1,Callosal chord,slice 14,high,75.34,mm
+Sagittal T1,Callosal thickness,slice 14,estimate,6.68,mm
+Sagittal T1,Callosal thickness,slice 14,low,5.84,mm
+Sagittal T1,Callosal thickness,slice 14,high,7.16,mm
+Display diffusion,Bilateral thalamic tissue,ADC,Q1,43.0,8-bit level
+Display diffusion,Bilateral thalamic tissue,ADC,median,44.0,8-bit level
+Display diffusion,Bilateral thalamic tissue,ADC,Q3,46.0,8-bit level
+Display diffusion,Bilateral thalamic tissue,ADC,median on slice 15,44.5,8-bit level
+Display diffusion,Bilateral thalamic tissue,ADC,median on slice 16,44.0,8-bit level
+Display diffusion,Bilateral thalamic tissue,b1000,Q1,28.0,8-bit level
+Display diffusion,Bilateral thalamic tissue,b1000,median,30.0,8-bit level
+Display diffusion,Bilateral thalamic tissue,b1000,Q3,32.0,8-bit level
+Display diffusion,Bilateral thalamic tissue,b1000,median on slice 15,28.0,8-bit level
+Display diffusion,Bilateral thalamic tissue,b1000,median on slice 16,32.0,8-bit level
+Display diffusion,Bilateral deep cerebral white matter,ADC,Q1,41.0,8-bit level
+Display diffusion,Bilateral deep cerebral white matter,ADC,median,43.5,8-bit level
+Display diffusion,Bilateral deep cerebral white matter,ADC,Q3,46.0,8-bit level
+Display diffusion,Bilateral deep cerebral white matter,ADC,median on slice 20,40.0,8-bit level
+Display diffusion,Bilateral deep cerebral white matter,ADC,median on slice 21,44.0,8-bit level
+Display diffusion,Bilateral deep cerebral white matter,ADC,median on slice 22,46.0,8-bit level
+Display diffusion,Bilateral deep cerebral white matter,b1000,Q1,38.0,8-bit level
+Display diffusion,Bilateral deep cerebral white matter,b1000,median,40.0,8-bit level
+Display diffusion,Bilateral deep cerebral white matter,b1000,Q3,42.0,8-bit level
+Display diffusion,Bilateral deep cerebral white matter,b1000,median on slice 20,40.0,8-bit level
+Display diffusion,Bilateral deep cerebral white matter,b1000,median on slice 21,40.0,8-bit level
+Display diffusion,Bilateral deep cerebral white matter,b1000,median on slice 22,40.0,8-bit level
+Display diffusion,"Right lateral ventricle, posterior CSF sample",ADC,Q1,189.0,8-bit level
+Display diffusion,"Right lateral ventricle, posterior CSF sample",ADC,median,204.0,8-bit level
+Display diffusion,"Right lateral ventricle, posterior CSF sample",ADC,Q3,225.0,8-bit level
+Display diffusion,"Right lateral ventricle, posterior CSF sample",ADC,median on slice 17,198.0,8-bit level
+Display diffusion,"Right lateral ventricle, posterior CSF sample",ADC,median on slice 18,213.0,8-bit level
+Display diffusion,"Right lateral ventricle, posterior CSF sample",b1000,Q1,7.0,8-bit level
+Display diffusion,"Right lateral ventricle, posterior CSF sample",b1000,median,9.0,8-bit level
+Display diffusion,"Right lateral ventricle, posterior CSF sample",b1000,Q3,12.0,8-bit level
+Display diffusion,"Right lateral ventricle, posterior CSF sample",b1000,median on slice 17,11.0,8-bit level
+Display diffusion,"Right lateral ventricle, posterior CSF sample",b1000,median on slice 18,8.0,8-bit level
+AOMIC,"Brain tissue, defined sum",handedness,adjustedLeft,1212.1,mL
+AOMIC,"Brain tissue, defined sum",handedness,adjustedRight,1220.0,mL
+AOMIC,"Brain tissue, defined sum",handedness,differenceLeftMinusRight,-7.8,mL
+AOMIC,"Brain tissue, defined sum",handedness,p,0.1976,
+AOMIC,"Brain tissue, defined sum",handedness,pHolm,1.0,
+AOMIC,"Brain tissue, defined sum",handedness,95% CI low,-19.8,mL
+AOMIC,"Brain tissue, defined sum",handedness,95% CI high,4.1,mL
+AOMIC,Cerebral white matter,handedness,adjustedLeft,474.2,mL
+AOMIC,Cerebral white matter,handedness,adjustedRight,479.7,mL
+AOMIC,Cerebral white matter,handedness,differenceLeftMinusRight,-5.5,mL
+AOMIC,Cerebral white matter,handedness,p,0.1486,
+AOMIC,Cerebral white matter,handedness,pHolm,1.0,
+AOMIC,Cerebral white matter,handedness,95% CI low,-12.9,mL
+AOMIC,Cerebral white matter,handedness,95% CI high,2.0,mL
+AOMIC,Cerebral cortex,handedness,adjustedLeft,507.3,mL
+AOMIC,Cerebral cortex,handedness,adjustedRight,508.4,mL
+AOMIC,Cerebral cortex,handedness,differenceLeftMinusRight,-1.1,mL
+AOMIC,Cerebral cortex,handedness,p,0.682,
+AOMIC,Cerebral cortex,handedness,pHolm,1.0,
+AOMIC,Cerebral cortex,handedness,95% CI low,-6.4,mL
+AOMIC,Cerebral cortex,handedness,95% CI high,4.2,mL
+AOMIC,Brainstem,handedness,adjustedLeft,20.93,mL
+AOMIC,Brainstem,handedness,adjustedRight,21.33,mL
+AOMIC,Brainstem,handedness,differenceLeftMinusRight,-0.4,mL
+AOMIC,Brainstem,handedness,p,0.02923,
+AOMIC,Brainstem,handedness,pHolm,0.2631,
+AOMIC,Brainstem,handedness,95% CI low,-0.76,mL
+AOMIC,Brainstem,handedness,95% CI high,-0.04,mL
+AOMIC,"Cerebellum, gray and white matter",handedness,adjustedLeft,150.3,mL
+AOMIC,"Cerebellum, gray and white matter",handedness,adjustedRight,150.3,mL
+AOMIC,"Cerebellum, gray and white matter",handedness,differenceLeftMinusRight,0.0,mL
+AOMIC,"Cerebellum, gray and white matter",handedness,p,0.9794,
+AOMIC,"Cerebellum, gray and white matter",handedness,pHolm,1.0,
+AOMIC,"Cerebellum, gray and white matter",handedness,95% CI low,-2.2,mL
+AOMIC,"Cerebellum, gray and white matter",handedness,95% CI high,2.3,mL
+AOMIC,Lateral ventricles including inferior horns,handedness,adjustedLeft,16.18,mL
+AOMIC,Lateral ventricles including inferior horns,handedness,adjustedRight,15.45,mL
+AOMIC,Lateral ventricles including inferior horns,handedness,differenceLeftMinusRight,0.72,mL
+AOMIC,Lateral ventricles including inferior horns,handedness,p,0.3314,
+AOMIC,Lateral ventricles including inferior horns,handedness,pHolm,1.0,
+AOMIC,Lateral ventricles including inferior horns,handedness,95% CI low,-0.73,mL
+AOMIC,Lateral ventricles including inferior horns,handedness,95% CI high,2.18,mL
+AOMIC,Cerebral cortex asymmetry,handedness,adjustedLeft,-0.3,percentage points
+AOMIC,Cerebral cortex asymmetry,handedness,adjustedRight,-0.39,percentage points
+AOMIC,Cerebral cortex asymmetry,handedness,differenceLeftMinusRight,0.09,percentage points
+AOMIC,Cerebral cortex asymmetry,handedness,p,0.4158,
+AOMIC,Cerebral cortex asymmetry,handedness,pHolm,1.0,
+AOMIC,Cerebral cortex asymmetry,handedness,95% CI low,-0.12,percentage points
+AOMIC,Cerebral cortex asymmetry,handedness,95% CI high,0.3,percentage points
+AOMIC,Cerebral white matter asymmetry,handedness,adjustedLeft,0.26,percentage points
+AOMIC,Cerebral white matter asymmetry,handedness,adjustedRight,0.34,percentage points
+AOMIC,Cerebral white matter asymmetry,handedness,differenceLeftMinusRight,-0.08,percentage points
+AOMIC,Cerebral white matter asymmetry,handedness,p,0.4721,
+AOMIC,Cerebral white matter asymmetry,handedness,pHolm,1.0,
+AOMIC,Cerebral white matter asymmetry,handedness,95% CI low,-0.3,percentage points
+AOMIC,Cerebral white matter asymmetry,handedness,95% CI high,0.14,percentage points
+AOMIC,Cerebellar asymmetry,handedness,adjustedLeft,-0.32,percentage points
+AOMIC,Cerebellar asymmetry,handedness,adjustedRight,-0.42,percentage points
+AOMIC,Cerebellar asymmetry,handedness,differenceLeftMinusRight,0.1,percentage points
+AOMIC,Cerebellar asymmetry,handedness,p,0.6609,
+AOMIC,Cerebellar asymmetry,handedness,pHolm,1.0,
+AOMIC,Cerebellar asymmetry,handedness,95% CI low,-0.36,percentage points
+AOMIC,Cerebellar asymmetry,handedness,95% CI high,0.56,percentage points
+AOMIC,Brain tissue and IST total,unadjusted,correlation,0.24694,r
+AOMIC,Brain tissue and IST total,unadjusted,95% CI low,0.18546,r
+AOMIC,Brain tissue and IST total,unadjusted,95% CI high,0.30649,r
+AOMIC,Brain tissue and IST total,ageAndRecordedSex,correlation,0.22272,r
+AOMIC,Brain tissue and IST total,ageAndRecordedSex,95% CI low,0.16053,r
+AOMIC,Brain tissue and IST total,ageAndRecordedSex,95% CI high,0.28314,r
+AOMIC,Brain tissue and IST total,ageRecordedSexAndETIV,correlation,0.13584,r
+AOMIC,Brain tissue and IST total,ageRecordedSexAndETIV,95% CI low,0.07194,r
+AOMIC,Brain tissue and IST total,ageRecordedSexAndETIV,95% CI high,0.19863,r

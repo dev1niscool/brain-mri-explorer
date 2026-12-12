@@ -34,7 +34,7 @@ async function jsonFile(asset, file, signal) {
   return response.json();
 }
 
-async function gzipBytes(asset, file, size, signal) {
+export async function gzipBytes(asset, file, size, signal) {
   const response = await fetch(asset(file), {signal});
   if (!response.ok || !response.body) throw new Error('The MRI volume data could not load.');
   const reader = response.body.pipeThrough(new DecompressionStream('gzip')).getReader();
@@ -74,8 +74,8 @@ function maskGeometry(manifest) {
   return {maskDims: mask.dims, maskSpacing: mask.spacing, maskOrigin: grid.originWorldRAS};
 }
 
-async function readSource(asset, linked, key, signal) {
-  const id = sourceIds.get(key);
+export async function readSource(asset, linked, key, signal) {
+  const id = key === 'sag' ? 't1-sagittal' : sourceIds.get(key);
   const entry = linked.series.find(s => s.id === id);
   const file = `display-${id}.nii.gz`;
   if (entry?.file !== file || entry.dtype !== 'uint8' || !validDims(entry.dims)) throw new Error('The native display MRI description is invalid.');
