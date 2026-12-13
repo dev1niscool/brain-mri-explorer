@@ -1,15 +1,23 @@
+import {sceneFromHash} from './atlas-regions.js?v=2';
+
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const ASSET_VERSION = 'mri-display-2';
 const VIEW_IDS = ['brain2print','slices','volume','print','statistics','ai-interpretation'];
 const aiSections = new Map([
   ...['atlas','ranks','shape','diffusion','evidence'].map(page=>['research-'+page,'#research-heading']),
+  ['tissue-estimates', '#ai-measure-heading'],
+  ['review-methods', '#ai-methods-heading'],
   ['brain-shape', '#shape-heading'],
   ['brain-volume-comparison', '#brain-volume-heading'],
   ['skull-measurements', '#skull-measurements'],
 ]);
 const resolveView = view => VIEW_IDS.includes(view) ? view : 'brain2print';
 let activeView='brain2print', manifest, manifestError;
+let atlas, atlasPromise;
+const folds=new Set(['atlas-notes','workshop','legacy-cut','model-files','files-credits']);
+const fragmentKey=()=>location.hash.slice(1).split('?')[0];
+const sectionRoute=()=>folds.has(fragmentKey())||fragmentKey()==='room';
 let sliceStudio, sliceStudioPromise, printStudio, printStudioPromise, statistics, statisticsPromise, volumeStudio, volumeStudioPromise;
 let imageReviewPromise, brainVolumePromise, outlinePromise, researchPromise;
 let brain2printStarted=false, brain2printExtras, brain2printExtrasPromise;
@@ -35,10 +43,29 @@ async function navigate(view) {
   });
   revealActiveTab();
 
+  atlas?.activate(view==='brain2print',sectionRoute()?(atlas?.route||'brain2print'):location.hash.slice(1));
+  if(view==='brain2print'&&!atlasPromise) {
+    const root=$('#atlas');
+    atlasPromise=import('./atlas.js?v=2').then(({Atlas,fallback})=>{
+      try {
+        atlas=new Atlas(root);
+        atlas.activate(activeView==='brain2print',location.hash.slice(1));
+      }catch(error){
+        console.error('3D unavailable',error);
+        fallback(root);
+      }
+    }).catch(error=>{
+      console.error('The atlas could not be opened',error);
+      root.setAttribute('aria-busy','false');
+      root.querySelector('.atlas-notice span').textContent='The 3D atlas is unavailable. Reload to try again or open Slice Studio.';
+      document.documentElement.dataset.frame='fallback';
+    });
+  }
+
   printStudio?.setActive(view==='print');
   if(view==='print') {
     if(!printStudioPromise) {
-      printStudioPromise=import('./print-studio.js?v='+ASSET_VERSION).then(({PrintStudio})=>{
+      printStudioPromise=import('./print-studio.js?v=exhibit-2').then(({PrintStudio})=>{
         printStudio=new PrintStudio($('#print-studio'),ASSET_VERSION);
         printStudio.setActive(activeView==='print');
       }).catch(error=>{
@@ -52,8 +79,8 @@ async function navigate(view) {
 
   volumeStudio?.setActive(view==='volume');
   if(view==='volume'&&!volumeStudioPromise) {
-    volumeStudioPromise=import('./volume.js?v=detail-1').then(({VolumeStudio})=>{
-      volumeStudio=new VolumeStudio($('#volume-studio'),'detail-1');
+    volumeStudioPromise=import('./volume.js?v=exhibit-3').then(({VolumeStudio})=>{
+      volumeStudio=new VolumeStudio($('#volume-studio'),'exhibit-3');
       volumeStudio.setActive(activeView==='volume');
     }).catch(error=>{
       console.error('Volume Studio could not load',error);
@@ -66,7 +93,7 @@ async function navigate(view) {
 
   if(view==='ai-interpretation'&&!imageReviewPromise) {
     const root=$('#ai-image-review');
-    imageReviewPromise=import('./ai-image-review.js?v=astra-1')
+    imageReviewPromise=import('./ai-image-review.js?v=exhibit-3')
       .then(({initializeImageReview})=>initializeImageReview(root))
       .catch(error=>{
         console.error('Annotated images could not load',error);
@@ -77,7 +104,7 @@ async function navigate(view) {
 
   if(view==='ai-interpretation'&&!researchPromise) {
     const panel=$('#research-panel');
-    researchPromise=import('./research.js?v=1')
+    researchPromise=import('./research.js?v=3')
       .then(({initializeResearch})=>initializeResearch(panel))
       .catch(error=>{
         console.error('Research section could not load',error);
@@ -96,7 +123,7 @@ async function navigate(view) {
   }
 
   if(view==='ai-interpretation'&&!brainVolumePromise) {
-    brainVolumePromise=import('./brain-volume-chart.js?v=1')
+    brainVolumePromise=import('./brain-volume-chart.js?v=2')
       .then(({initializeBrainVolumeChart})=>initializeBrainVolumeChart($('#brain-volume-comparison')))
       .catch(error=>{
         console.error('Brain volume graph could not load',error);
@@ -107,7 +134,7 @@ async function navigate(view) {
 
   statistics?.setActive(view==='statistics');
   if(view==='statistics'&&!statisticsPromise) {
-    statisticsPromise=import('./statistics.js?v='+ASSET_VERSION).then(({Statistics})=>{
+    statisticsPromise=import('./statistics.js?v=exhibit-2').then(({Statistics})=>{
       statistics=new Statistics($('#view-statistics'),ASSET_VERSION);
       statistics.setActive(activeView==='statistics');
     }).catch(error=>{
@@ -118,10 +145,14 @@ async function navigate(view) {
   }
 
   if(view!=='slices')sliceStudio?.pause?.();
+  else if(sliceStudio)sliceStudio.route?.(location.hash.slice(1));
   if(view==='slices'&&!manifest)$('#slice-workspace').textContent=manifestError||'Loading the MRI series…';
   if(view==='slices'&&manifest&&!sliceStudio&&!sliceStudioPromise) {
-    sliceStudioPromise=import('./slices.js?v=navy-studio-1').then(({SliceStudio})=>{
-      if(activeView==='slices')sliceStudio=new SliceStudio($('#slice-workspace'),manifest);
+    sliceStudioPromise=import('./slices.js?v=exhibit-2').then(({SliceStudio})=>{
+      if(activeView==='slices'){
+        sliceStudio=new SliceStudio($('#slice-workspace'),manifest);
+
+      }
     }).catch(error=>{
       console.error('Slice Studio could not load',error);
       $('#slice-workspace').textContent='Slice Studio could not load. Reopen this tab to try again.';
@@ -141,17 +172,31 @@ async function navigate(view) {
         brain2printExtrasPromise=null;
       });
     }
-    const frame=$('#brain2print-frame');
-    if(!brain2printStarted) {
-      brain2printStarted=true;
-      window.addEventListener('message',event=>{
-        if(event.origin===location.origin&&event.source===frame.contentWindow&&event.data?.type==='brain2print:height'&&Number.isFinite(event.data.height))frame.style.height=Math.max(620,Math.min(2200,event.data.height))+'px';
-      });
-      frame.src=frame.dataset.src;
-      import('./brain2print-story.js?v='+ASSET_VERSION).then(({initializeStory})=>initializeStory($('#brain2print-story'))).catch(error=>console.error('Brain2Print story could not load',error));
-    } else frame.contentWindow?.postMessage({type:'brain2print:resize'},location.origin);
+    if($('#workshop').open)startWorkshop();
   }
 }
+
+// Heavy re-segmentation dependencies belong to the optional original workshop.
+function startWorkshop() {
+  const frame=$('#brain2print-frame');
+  if(brain2printStarted){
+    frame.contentWindow?.postMessage({type:'brain2print:resize'},location.origin);
+    return;
+  }
+  brain2printStarted=true;
+  window.addEventListener('message',event=>{
+    if(event.origin===location.origin&&event.source===frame.contentWindow&&event.data?.type==='brain2print:height'&&Number.isFinite(event.data.height))
+      frame.style.height=Math.max(620,Math.min(2200,event.data.height))+'px';
+  });
+  import('./workshop-loader.js?v=2').finally(()=>{frame.src=frame.dataset.src});
+}
+$('#workshop').addEventListener('toggle',e=>{if(e.currentTarget.open)startWorkshop()});
+$('#model-files').addEventListener('toggle',e=>{
+  if(e.currentTarget.open&&!$('#brain2print-story').children.length){
+    import('./brain2print-story.js?v=2').then(({initializeStory})=>initializeStory($('#brain2print-story')))
+      .catch(error=>console.error('Brain2Print story could not load',error));
+  }
+});
 
 function focusHeading(view) {
   const heading=$(`#view-${view} h1`);
@@ -185,13 +230,22 @@ async function openAiSection(fragment, target) {
 }
 
 function readRoute(moveFocus=false) {
-  const fragment=location.hash.slice(1);
+  const fragment=fragmentKey();
   const target=aiSections.get(fragment);
-  const view=target ? 'ai-interpretation' : resolveView(fragment);
+  const view=target?'ai-interpretation':['contrast','linked-volume'].includes(fragment)?'slices':resolveView(fragment);
   navigate(view);
-  if (fragment==='interactive-brain') jumpToSection('#interactive-brain');
-  else if (target) openAiSection(fragment,target);
-  else if (moveFocus && VIEW_IDS.includes(fragment)) focusHeading(view);
+  if(sectionRoute()){
+    atlas?.full(false);
+    const destination=document.getElementById(fragment);
+    if(folds.has(fragment))destination.open=true;
+    (destination.querySelector('summary')||destination).focus({preventScroll:true});
+    const smooth=moveFocus&&matchMedia('(prefers-reduced-motion:no-preference)').matches;
+    destination.scrollIntoView({block:'start',behavior:smooth?'smooth':'instant'});
+  } else if(target) openAiSection(fragment,target);
+  else if(moveFocus&&(VIEW_IDS.includes(fragment)||sceneFromHash(fragment)||['contrast','linked-volume','interactive-brain'].includes(fragment))){
+    focusHeading(view);
+    window.scrollTo({top:0,behavior:'instant'});
+  }
 }
 
 document.addEventListener('click',event=>{
@@ -210,13 +264,11 @@ document.addEventListener('click',event=>{
     main.scrollIntoView({block:'start'});
     return;
   }
-  const view=url.hash.slice(1);
-  if (!VIEW_IDS.includes(view)) return;
+  const key=url.hash.slice(1).split('?')[0];
+  if(!folds.has(key)&&key!=='room'&&!VIEW_IDS.includes(key)&&!sceneFromHash(key)&&!['contrast','linked-volume'].includes(key))return;
   event.preventDefault();
-  if (location.hash!==url.hash) history.pushState(null,'',url);
-  navigate(view);
-  focusHeading(view);
-  window.scrollTo({top:0,behavior:'instant'});
+  if(location.hash!==url.hash)history.pushState(null,'',url);
+  readRoute(true);
 });
 window.addEventListener('hashchange',()=>readRoute(true));
 
@@ -247,3 +299,30 @@ async function boot() {
   }
 }
 boot();
+import('./find.js?v=2').then(({enableSearch})=>enableSearch()).catch(()=>{
+  document.querySelectorAll('[data-search]').forEach(b=>b.hidden=true);
+});
+
+// Only advertise Quick Look when the browser recognizes AR anchors. Keep
+// the USDZ and glTF files directly downloadable on every platform.
+const launch=$('#room-launch');
+const phone=$('#room-phone'),code=$('#room-code');
+if(launch.relList?.supports?.('ar')){
+  launch.hidden=false;
+  const picture=$('.room-picture > img');
+  const quick=document.createElement('a');
+  quick.href=launch.href;
+  quick.rel='ar';
+  quick.setAttribute('aria-label','Place the surface in AR');
+  picture.replaceWith(quick);quick.append(picture);
+}else{
+  phone.hidden=false;
+  phone.onclick=()=>{code.querySelector('output').textContent='';code.showModal()};
+  code.addEventListener('click',event=>{if(event.target===code)code.close()});
+  $('#room-link').onclick=async()=>{
+    const url=new URL('./#room',location.href).href;
+    const output=code.querySelector('output');
+    try{await navigator.clipboard.writeText(url);output.textContent='Link copied'}
+    catch{output.textContent=url}
+  };
+}

@@ -187,7 +187,7 @@ async function main() {
   nv.opts.dragMode=nv.dragModes.pan; nv.opts.multiplanarForceRender=true; nv.opts.yoke3Dto2DZoom=false; nv.opts.crosshairGap=9; nv.volScaleMultiplier=1.65;
   $('run').onclick=run; $('mesh').onclick=makeMesh;
   $('cancel').onclick=()=>{ ++runToken; worker?.terminate(); worker=null; location.reload(); };
-  $('download').onclick=()=>{if(!busy && nv.meshes.length)NVMeshUtilities.saveMesh(nv.meshes[0].pts,nv.meshes[0].tris,'devin-brain2print-brain.stl',true);};
+  $('download').onclick=()=>{if(!busy && nv.meshes.length)NVMeshUtilities.saveMesh(nv.meshes[0].pts,nv.meshes[0].tris,'brain2print-brain.stl',true);};
   $('smooth').oninput=()=>{$('smooth-value').textContent=$('smooth').value+' passes';};
   $('overlay-opacity').oninput=()=>{$('opacity-value').textContent=$('overlay-opacity').value+'%';if(nv.volumes[1])nv.setOpacity(1,Number($('overlay-opacity').value)/100);};
   $('clip-depth').oninput=()=>{const value=Number($('clip-depth').value);$('cut-value').textContent=value?value+'%':'Off';nv.setClipPlane(value?[(value-50)/50,0,90]:[2,0,90]);};

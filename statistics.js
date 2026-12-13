@@ -1,9 +1,11 @@
-import {StatisticsModel} from './statistics-model.js?v=statistics-2';
+import {SectionProfile} from './section-profile.js?v=2';
 const NS='http://www.w3.org/2000/svg';
 export class Statistics {
   constructor(root,version) {
-    this.root=root;this.version=version;this.modelName='brain';this.unit='mm';this.active=false;
+    this.root=root;this.version=version;this.modelName='brain';this.unit='mm';this.view='front';this.active=false;
     this.q=selector=>root.querySelector(selector);
+    const profile=this.q('#section-profile');
+    if(profile)this.profile=new SectionProfile(profile);
     this.ready=this.initialize().catch(error=>{
       console.error('Statistics:',error);
       this.q('#statistics-status').hidden=false;
@@ -26,17 +28,41 @@ export class Statistics {
     this.root.querySelectorAll('[data-stats-unit]').forEach(button=>button.addEventListener('click',()=>this.setUnits(button.dataset.statsUnit)));
     this.root.querySelectorAll('[data-stats-view]').forEach(button=>button.addEventListener('click',()=>{
       this.root.querySelectorAll('[data-stats-view]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-      this.viewer?.setView(button.dataset.statsView);
+      this.view=button.dataset.statsView;this.viewer?.setView(this.view);
     }));
     for(const selector of ['#stats-contour-level','#stats-show-circle','#stats-show-box'])this.q(selector).addEventListener('input',()=>this.renderContour());
     this.q('#statistics-status').hidden=true;
     this.q('#statistics-content').hidden=false;
-    this.viewer=new StatisticsModel(this.q('#statistics-model'),this.version);
-    this.viewer.setActive(this.active);
     this.renderMeasurements();this.renderContour();
-    this.q('#stats-source-record').textContent=`These measurements refer to the current model files: brain ${this.data.models.brain.sha256.slice(0,12)}… and head ${this.data.models.head.sha256.slice(0,12)}… (SHA-256). The contour display is simplified within ${contours.outlineSimplificationToleranceMm} mm; measurements use the full section.`;
+    // The measurements are available immediately. Fetch Three and the STL
+    // only when the separate printable model enters the viewport.
+    const observer=new IntersectionObserver(entries=>{
+      if(!entries.some(entry=>entry.isIntersecting))return;
+      observer.disconnect();
+      this.loadViewer();
+    });
+    observer.observe(this.q('#statistics-model'));
+    const source=this.q('#stats-source-record');
+    source.textContent=`The outline display uses a simplification tolerance of ${contours.outlineSimplificationToleranceMm} mm. Measurements use the full section. The model files have SHA-256 prefixes ${this.data.models.brain.sha256.slice(0,12)} (brain) and ${this.data.models.head.sha256.slice(0,12)} (head).`;
+    if(this.profile){
+      const method=document.createElement('p');
+      method.textContent='The area chart uses the smoothed five-scan surface. At each T1 slice center, the mask includes pixels inside the surface and fills enclosed cavities. Multiply the pixel count by both in-plane spacings (about 0.4688 mm each) and divide by 100 to convert square millimeters to square centimeters.';
+      source.parentNode.prepend(method);
+    }
   }
-  setActive(active) {this.active=active;this.viewer?.setActive(active);}
+  async loadViewer(){
+    try{
+      const {StatisticsModel}=await import('./statistics-model.js?v=statistics-2');
+      this.viewer=new StatisticsModel(this.q('#statistics-model'),this.version);
+      this.viewer.setUnits(this.unit);
+      this.viewer.setView(this.view);
+      if(this.modelName!=='brain')this.viewer.selectModel(this.modelName);
+      this.viewer.setActive(this.active);
+    }catch{
+      this.q('[data-stats-model-status]').textContent='The 3D preview could not load. The measurements are still available.';
+    }
+  }
+  setActive(active) {this.active=active;this.viewer?.setActive(active);if(!active)this.profile?.pause();}
   length(mm) {return this.unit==='cm'?`${(mm/10).toFixed(1)} cm`:`${Math.round(mm)} mm`;}
   setUnits(unit) {
     this.unit=unit;
@@ -54,10 +80,10 @@ export class Statistics {
     for(const [key,value] of Object.entries(model.dimensionsMm))this.q(`[data-stats-value="${key}"]`).textContent=this.length(value);
     this.q('[data-stats-object-label]').textContent=isBrain?'HD-BET BRAIN MODEL':'CAPTURED HEAD MODEL';
     this.q('[data-stats-height-label]').textContent=isBrain?'Superior–inferior span':'Captured height';
-    this.q('[data-stats-dimension-note]').textContent=isBrain?'Spans along the scan’s left–right, front–back and vertical axes. Head position and segmentation affect these estimates.':'Spans along the scan’s left–right, front–back and vertical axes. The model includes scalp and face; its lower boundary is cropped.';
+    this.q('[data-stats-dimension-note]').textContent=isBrain?'Spans along the scan’s left–right, front–back and vertical axes. Head position and segmentation affect these estimates.':'Spans along the scan’s left–right, front–back and vertical axes. The model includes scalp and face. Its lower boundary is cropped.';
     this.q('[data-stats-volume-label]').textContent=`Space enclosed by the ${isBrain?'brain':'captured head'} model`;
     this.q('[data-stats-volume]').textContent=`${(model.enclosedModelVolumeMl/1000).toFixed(2)} L`;
-    this.q('[data-stats-volume-note]').textContent=isBrain?'The printable surface closes over internal spaces. This is not a measured gray + white matter tissue volume.':'This closed exterior includes internal spaces and the face. The cropped scan does not measure complete head volume or intracranial capacity.';
+    this.q('[data-stats-volume-note]').textContent=isBrain?'The printable surface closes over internal spaces. Its enclosed volume includes more than gray and white matter.':'This closed exterior includes internal spaces and the face. The cropped scan does not measure complete head volume or intracranial capacity.';
     this.q('[data-stats-proportion]').textContent=`${model.ratios.anteriorPosteriorToRightLeft.toFixed(2)}×`;
     this.q('[data-stats-sphere]').textContent=this.length(model.equivalentVolumeSphereDiameterMm);
   }
@@ -69,9 +95,9 @@ export class Statistics {
     this.q('[data-stats-contour-width]').textContent=this.length(box.widthMm);
     this.q('[data-stats-contour-area]').textContent=`${(level.areaMm2/100).toFixed(0)} cm²`;
     this.q('.stats-contour-legend>span:last-child').hidden=!this.q('#stats-show-circle').checked;
-    this.q('#stats-contour-level-label').textContent=`${index+1} / ${contours.levels.length} · ${this.length(contours.zBandMm[1]-level.zMm)} below band top`;
+    this.q('#stats-contour-level-label').textContent=`${index+1}/${contours.levels.length} · ${this.length(contours.zBandMm[1]-level.zMm)} below top`;
     this.q('#stats-contour-level').setAttribute('aria-valuetext',`Section ${index+1} of ${contours.levels.length}, ${this.length(contours.zBandMm[1]-level.zMm)} below the top of the selected band`);
-    this.q('[data-stats-contour-band]').textContent='The selected band spans 60–95% of the captured model’s height. The middle level is selected by default. This is a geometric band, not an anatomical landmark.';
+    this.q('[data-stats-contour-band]').textContent='The band runs from 60% to 95% of the captured model’s height. The starting section is halfway between these limits.';
     const svg=this.q('#stats-contour');svg.replaceChildren();
     const append=(tag,attrs={},text,parent=svg)=>{
       const el=document.createElementNS(NS,tag);for(const [key,value] of Object.entries(attrs))el.setAttribute(key,String(value));

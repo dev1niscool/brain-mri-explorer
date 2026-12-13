@@ -91,13 +91,13 @@ export class NativeViews {
   build() {
     this.root.replaceChildren(); this.root.classList.add('slice-studio');
     const displayOptions = this.el('details', 'slice-display-options');
-    displayOptions.open = window.matchMedia('(min-width: 761px)').matches;
+    displayOptions.open = false;
     const toolbar = this.el('div', 'slice-toolbar panel');
     this.windowControl = this.el('div', 'native-window-control');
     this.windowControl.hidden = true;
     this.windowControl.setAttribute('role', 'group');
     this.windowControl.setAttribute('aria-label', 'Intensity window for all original slices');
-    this.windowControl.append(this.el('span', '', 'Intensity window'));
+    this.windowControl.append(this.el('span', '', 'Window'));
     for (const [mode, label] of [['source', 'Source'], ['brain', 'Brain']]) {
       const button = this.el('button', 'button', label); button.type = 'button'; button.dataset.window = mode;
       button.setAttribute('aria-pressed', String(mode === this.windowMode));
@@ -105,7 +105,7 @@ export class NativeViews {
     }
     toolbar.append(this.windowControl);
     this.monaiNote = this.el('p', 'native-monai-note muted'); this.monaiNote.hidden = true;
-    displayOptions.append(this.el('summary', '', 'Display controls'), toolbar, this.monaiNote);
+    displayOptions.append(this.el('summary', '', 'Adjust brightness and contrast'), toolbar, this.monaiNote);
     const makeRange = (name, min, max, value, change) => {
       const label = this.el('label', 'control slice-adjustment'); const caption = this.el('span', '', name);
       const output = this.el('output', 'slice-control-value', `${value}${name === 'Contrast' ? '%' : ''}`);
@@ -159,7 +159,8 @@ export class NativeViews {
       this.on(slider, 'input', () => { this.setActive(plane.id); this.setIndex(plane, Number(slider.value)); });
       this.on(canvas, 'click', () => this.setActive(plane.id));
       this.on(canvas, 'wheel', event => {
-        if (!plane.volume || !event.deltaY) return;
+        if (!plane.volume || !event.deltaY || event.ctrlKey) return;
+        if (event.deltaY<0&&plane.index===0||event.deltaY>0&&plane.index===plane.series.sourceSlices-1) return;
         event.preventDefault(); this.setActive(plane.id); this.step(plane, event.deltaY > 0 ? 1 : -1);
       }, { passive: false });
       this.on(canvas, 'keydown', event => {
@@ -170,7 +171,11 @@ export class NativeViews {
     const instructions = this.el('p', 'slice-notes muted', 'Browse with the slider, scroll wheel or arrow keys. Playback advances the selected view.');
     const orientation = this.el('p', 'slice-notes muted', 'The images retain their original angle. R/L mark right/left, A/P front/back, and S/I top/bottom.');
     const caveat = this.el('p', 'slice-notes muted', 'Acquired slices are 5 mm thick and spaced about 6.5 mm center to center. Screen fitting adds no measured detail.');
-    this.root.append(displayOptions, this.status, this.recovery, this.grid, instructions, orientation, caveat);
+    const quick=this.el('div','native-quick');
+    quick.append(this.windowControl,actions);
+    const bar=this.el('div','native-topbar');
+    bar.append(quick,displayOptions);
+    this.root.append(bar, this.status, this.recovery, this.grid, instructions, orientation, caveat);
     this.setActive(this.active); this.scheduleRender();
   }
 
@@ -261,7 +266,10 @@ export class NativeViews {
           if (typeof DecompressionStream === 'undefined') throw new Error('This browser does not support gzip decompression.');
           const response = await fetch(this.assetUrl(plane.series.file), { signal });
           if (!response.ok || !response.body) throw new Error(`Download failed (${response.status}).`);
-          const buffer = await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+          // WebKit can stall when network chunks feed the gzip decoder directly.
+          const compressed = await response.blob();
+          signal?.throwIfAborted();
+          const buffer = await new Response(compressed.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
           if (!this.isCurrent(token)) return;
           const volume = new Uint8Array(buffer);
           if (volume.length !== plane.series.dims.reduce((a, b) => a * b, 1)) throw new Error('The downloaded scan has an unexpected size.');

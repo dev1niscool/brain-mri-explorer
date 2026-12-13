@@ -1,5 +1,6 @@
 import { parseNativeNifti, createLinkedGrid, renderLinkedPlane } from './linked-volume.js?v=protected-nifti-1';
 
+import {Compare} from './contrast.js?v=2';
 const ASSET_VERSION = 'mri-display-2';
 
 export function sliceAssetUrl(file) {
@@ -273,7 +274,10 @@ export class LinkedVolumeViews {
         if (typeof DecompressionStream === 'undefined') throw new Error('This viewer needs a browser with gzip decompression support. Try a current Safari, Chrome, Edge, or Firefox.');
         const response = await fetch(sliceAssetUrl(source.file), { signal });
         if (!response.ok || !response.body) throw new Error(`The MRI file could not be downloaded (${response.status}).`);
-        const buffer = await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+        // WebKit can stall when network chunks feed the gzip decoder directly.
+        const compressed = await response.blob();
+        signal?.throwIfAborted();
+        const buffer = await new Response(compressed.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
         if (token !== this.loadToken || this.disposed) return;
         volume = parseNativeNifti(buffer);
         if (!Array.isArray(source.dims) || volume.dims.some((n, axis) => n !== source.dims[axis])) throw new Error('The MRI dimensions do not match its source details.');
@@ -495,17 +499,33 @@ export class SliceStudio {
     modes.setAttribute('role', 'group'); modes.setAttribute('aria-label', 'MRI viewing mode');
     this.buttons = {};
     this.roots = {};
-    for (const [id, label] of [['native', 'Original slices'], ['linked', 'Linked volume']]) {
+    for (const [id, label] of [['native', 'Original slices'], ['linked', 'Linked volume'], ['contrast', 'Compare']]) {
       const button = document.createElement('button'); button.type = 'button'; button.className = 'button';
       button.textContent = label; button.setAttribute('aria-pressed', 'false');
-      button.addEventListener('click', () => this.setMode(id), { signal: this.events.signal });
+      button.addEventListener('click', () => {
+        if(this.mode===id)return;
+        const fragment={native:'slices',linked:'linked-volume',contrast:'contrast'}[id];
+        const axial=this.native?.planes.find(p=>p.id==='axial');
+        const target=id==='contrast'&&this.mode==='native'&&axial?.volume?fragment+'?slice='+(axial.index+1):fragment;
+        history.pushState(null,'','#'+target);
+        this.route(target);
+      }, { signal: this.events.signal });
       modes.append(button); this.buttons[id] = button;
       const content = document.createElement('div'); content.className = `slice-mode-content slice-mode-${id}`;
       content.hidden = true; this.roots[id] = content;
     }
     this.note = document.createElement('p'); this.note.className = 'slice-mode-note muted';
-    root.append(modes, this.note, this.roots.native, this.roots.linked);
-    this.setMode('native');
+    root.append(modes, this.note, this.roots.native, this.roots.linked, this.roots.contrast);
+    this.route(location.hash.slice(1));
+  }
+
+  route(fragment) {
+    const which=fragment.split('?')[0];
+    this.pairRoute=fragment;
+    const mode=which==='contrast'?'contrast':which==='linked-volume'?'linked':'native';
+    if(mode==='contrast'&&this.mode===mode&&this.contrast){
+      this.contrast.route(fragment);
+    } else if(this.mode!==mode) this.setMode(mode);
   }
 
   async setMode(mode) {
@@ -516,9 +536,17 @@ export class SliceStudio {
       this.roots[id].hidden = id !== mode;
       this.buttons[id].setAttribute('aria-pressed', String(id === mode));
     }
+    this.root.dataset.mode=mode;
+    this.note.hidden=mode==='contrast';
     this.note.textContent = mode === 'native'
       ? 'Each plane has its own scan and slice position.'
       : 'Browse the same scan in three linked planes.';
+    if(mode==='contrast'){
+      this.contrast??=new Compare(this.roots.contrast);
+      this.contrast.resume();
+      this.contrast.route(this.pairRoute);
+      return;
+    }
     if (this[mode]) { this[mode].resume(); return; }
     if (mode === 'linked') {
       this.linked = new LinkedVolumeViews(this.roots.linked, this.manifest);
@@ -527,11 +555,11 @@ export class SliceStudio {
     const loading = document.createElement('p'); loading.className = 'slice-status muted'; loading.setAttribute('role', 'status');
     loading.textContent = 'Loading original MRI slices…'; this.roots.native.replaceChildren(loading);
     try {
-      const { NativeViews } = await import('./native-slices.js?v=navy-studio-1');
+      const { NativeViews } = await import('./native-slices.js?v=exhibit-2');
       if (token !== this.token || this.disposed || this.mode !== 'native') return;
       this.native = new NativeViews(this.roots.native, {
         assetUrl: sliceAssetUrl, displayTransform: getSliceDisplayTransform,
-        showLinked: () => { this.setMode('linked'); this.buttons.linked.focus(); }
+        showLinked: () => { this.buttons.linked.click(); this.buttons.linked.focus(); }
       });
     } catch {
       if (token !== this.token || this.disposed) return;
@@ -545,6 +573,6 @@ export class SliceStudio {
   pause() { this.native?.pause(); this.linked?.pause(); }
   destroy() {
     this.disposed = true; this.token++; this.events.abort();
-    this.native?.destroy(); this.linked?.destroy(); this.root.replaceChildren();
+    this.native?.destroy(); this.linked?.destroy(); this.contrast?.destroy(); this.root.replaceChildren();
   }
 }

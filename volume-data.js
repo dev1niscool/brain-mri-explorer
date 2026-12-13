@@ -1,6 +1,6 @@
 import {parseNativeNifti} from './linked-volume.js?v=protected-nifti-1';
 
-const sourceIds = new Map([['t1', 't1-axial'], ['t2', 't2-axial'], ['merge', 'merge-axial']]);
+const sourceIds = new Map([['t1', 't1-axial'], ['t2', 't2-axial'], ['merge', 'merge-axial'], ['flair','flair-axial']]);
 
 function validDims(dims) {
   return Array.isArray(dims) && dims.length === 3 && dims.every(d => Number.isInteger(d) && d >= 2 && d <= 1024)
@@ -37,7 +37,10 @@ async function jsonFile(asset, file, signal) {
 export async function gzipBytes(asset, file, size, signal) {
   const response = await fetch(asset(file), {signal});
   if (!response.ok || !response.body) throw new Error('The MRI volume data could not load.');
-  const reader = response.body.pipeThrough(new DecompressionStream('gzip')).getReader();
+  // WebKit can stall when network chunks feed the gzip decoder directly.
+  const compressed = await response.blob();
+  signal?.throwIfAborted();
+  const reader = compressed.stream().pipeThrough(new DecompressionStream('gzip')).getReader();
   const bytes = new Uint8Array(size);
   let offset = 0;
   try {
@@ -91,7 +94,7 @@ export async function readSource(asset, linked, key, signal) {
   return {data, dims, affine, inverseAffine, spacing, window};
 }
 
-/** Load the T1 source and its scanner-aligned mask; cache other sources on demand. */
+/** Load the T2 source and the aligned T1 mask; cache other sources on demand. */
 export async function loadVolumeData(asset, signal) {
   if (typeof DecompressionStream === 'undefined') throw new Error('The MRI viewer requires gzip decompression support.');
   const [linked, manifest] = await Promise.all([

@@ -1,4 +1,16 @@
 import {gzipBytes,readSource} from './volume-data.js?v=atlas-1';
+import {regionFromId} from './atlas-regions.js?v=2';
+import {icon} from './studio-kit.js?v=2';
+
+// Only a complete, single regional label has a one-to-one atlas counterpart.
+// In particular, extra-ventricular CSF and composite totals have no 3D link.
+export function regionLink(record) {
+  if(!record)return '';
+  const region=regionFromId(record.ids[0]);
+  if(!region || region.ids.length!==record.ids.length ||
+     !region.ids.every(id=>record.ids.includes(id)))return '';
+  return `<a class="review-region-link" href="#region-${region.slug}" aria-label="View ${region.name} in 3D">${icon('cube')} <span><span class="link-verb">View in </span>3D</span> ${icon('right')}</a>`;
+}
 
 const pixels=512*512;
 const asset=file=>'./public/data/'+file;
@@ -83,7 +95,9 @@ function draw(ctx,source,mode,lookup,z,style) {
   ctx.putImageData(image,0,0);
 }
 
+let inspector;
 export function setupInspector(regions) {
+  if(inspector)return inspector;
   const groups=new Map(regions.map(r=>[r.label,[r]]));
   groups.set('Brain tissue',regions.filter(r=>![4,5,14,15,24].includes(r.ids[0])));
   groups.set('Cerebellum',regions.filter(r=>[7,8].includes(r.ids[0])));
@@ -92,7 +106,11 @@ export function setupInspector(regions) {
   const modal=document.createElement('dialog');
   modal.id='scan-inspector';
   modal.setAttribute('aria-labelledby','inspect-title');
-  modal.innerHTML=`<header><h2 id="inspect-title"></h2><button type="button" data-close aria-label="Close scan viewer" autofocus>✕</button></header>
+  modal.innerHTML=`<header>
+      <h2 id="inspect-title"></h2>
+      <div class="inspect-atlas"></div>
+      <button type="button" data-close aria-label="Close scan viewer" autofocus>${icon('close')}</button>
+    </header>
     <div class="inspect-layout">
       <div class="inspect-image">
         <canvas width="512" height="512" role="img"></canvas>
@@ -208,6 +226,8 @@ export function setupInspector(regions) {
     if(!groups.has(name))return;
     current=name;
     q('#inspect-title').textContent=current;
+    const items=groups.get(name);
+    q('.inspect-atlas').innerHTML=items.length===1?regionLink(items[0]):'';
     style='fill';
     modal.showModal();
     modal.scrollTop=0;
@@ -216,6 +236,10 @@ export function setupInspector(regions) {
   }
   q('[data-close]').onclick=()=>modal.close();
   modal.addEventListener('click',e=>{
+    // The app routes atlas links with pushState, which skips hashchange.
+    // Opening a link in another tab leaves this inspection in place.
+    if(e.target.closest('.review-region-link') && e.button===0 && !e.defaultPrevented &&
+      !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey)modal.close();
     if(e.target!==modal)return;
     const r=modal.getBoundingClientRect();
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close();
@@ -236,4 +260,6 @@ export function setupInspector(regions) {
     const button=e.target.closest('[data-inspect]');
     if(button)open(button.dataset.inspect,button.dataset.preferred);
   });
+  inspector=open;
+  return inspector;
 }

@@ -1,14 +1,14 @@
 {
   "id": "/brain-mri-explorer/",
-  "name": "Devin’s Brain",
-  "short_name": "Devin’s Brain",
+  "name": "insideDevin",
+  "short_name": "insideDevin",
   "description": "Interactive brain MRI, acquired slices and printable models.",
   "lang": "en",
   "start_url": "./#brain2print",
   "scope": "./",
   "display": "standalone",
-  "theme_color": "#0c1625",
-  "background_color": "#0c1625",
+  "theme_color": "#070f20",
+  "background_color": "#070f20",
   "icons": [
     {
       "src": "./public/images/icon-192.png",

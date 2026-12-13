@@ -139,7 +139,7 @@ export async function initializeBrainVolumeChart(root) {
     }
     buttons.forEach(button => button.addEventListener('click', () => select(button.dataset.volumeMarker)));
     select(selected);
-    new ResizeObserver(() => render()).observe(plot);
+    new ResizeObserver(() => requestAnimationFrame(() => render())).observe(plot);
   } catch {
     initialized.delete(root);
     buttons.forEach(button => { button.disabled = true; });

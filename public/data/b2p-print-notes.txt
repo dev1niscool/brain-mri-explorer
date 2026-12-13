@@ -1,67 +1,66 @@
-BRAIN2PRINT STL PRINT NOTES
+BRAIN2PRINT DISPLAY KIT
 
-These two files come from the same saved Brain2Print reconstruction of the
-public T1 MRI. They are experimental models; upper cortical tissue is missing.
-Neither option reconstructs that missing anatomy.
+Use b2p-print-full.stl and b2p-display-stand.stl together. These are the
+two parts in b2p-display-kit.zip. Print both at the same uniform scale.
 
-CHOOSE A FILE
-- b2p-print-full.stl: 96,828 triangles; 4,841,484 bytes.
-  Exact triangle coordinates from the saved Brain2Print MZ3. Already below 100k
-  triangles, so this is the default when your slicer handles it comfortably.
-- b2p-print-compact.stl: 40,000 triangles; 2,000,084 bytes.
-  About 59% fewer triangles. Topology-preserving quadric reduction, with no
-  smoothing, hole filling or rescaling. Compared with Full, sampled nearest-
-  surface deviation is 0.146 mm at the 95th percentile and 1.082 mm maximum.
-  These are geometric comparisons, not anatomical accuracy estimates or a
-  guaranteed continuous surface-distance bound.
+BEFORE YOU PRINT
+The experimental Brain2Print reconstruction omits part of the upper cortex.
+Both editions share this limitation. Use them for display and education.
 
-IMPORT AND CHECK SCALE
-1. Import either STL into your slicer and interpret coordinates as millimeters.
-   STL does not store a unit declaration.
-2. Before rotating the full model, its XYZ size is
-   141.031 x 161.698 x 121.939 mm
-   (right-left x front-back x bottom-top). The compact edition is
-   141.013 x 161.647 x 122.023 mm.
-3. Keep uniform scaling enabled. At 50%, all dimensions halve; the full edition
-   becomes 70.52 x 80.85 x 60.97 mm.
-   Smaller scale also makes grooves and thin features harder to print.
-4. The anatomical coordinate frame is retained, so the mesh is not centered on
-   the printer bed. Use your slicer's center-on-bed and drop-to-bed commands.
+Both brain files are closed, consistently wound meshes. A separate MeshLab
+check for self-intersections flagged 619 faces in Full and 23 in Compact.
+These counts refer to flagged faces. A single intersection can involve
+several faces. The stand had no flagged faces.
 
-SLICE BEFORE PRINTING
-5. Select your printer, nozzle and material profile. Choose orientation and
-   supports in the slicer; the underside is curved and this is not a flat-base
-   or support-free design. Review contact points, unsupported islands and thin
-   features in the layer preview before printing. Verify that every intended
-   part is present in the sliced result.
-6. Both exports passed closed-surface, winding, connected-component and Euler
-   topology checks. Those checks are not a printer-specific guarantee. If the
-   slicer reports a repair or discards features, inspect the changed preview;
-   do not assume that automatic repair preserves the original surface.
-7. Use Compact to reduce polygon-processing cost. Reducing triangle count is
-   not the same as lowering layer height, adding MRI detail or reducing plastic
-   use at a fixed model size and print profile.
+Review every layer in your slicer. Check for missing regions, thin features
+and unsupported islands. If you repair a mesh, keep the original and compare
+the results before printing. Repairs can change how the brain fits the stand.
 
-FITTED DISPLAY STAND
-Use b2p-display-stand.stl with b2p-print-full.stl. The b2p-display-kit.zip download
-contains this exact Full brain, its fitted three-point stand, and these notes.
-Print brain and stand at the same uniform percentage. Put the stand's flat
-base on the bed; use center-on-bed and drop-to-bed without rotating the stand.
-After printing, rest the brain gently on the three fitted caps. It lifts off
-vertically; no holes, sockets or glue are required. Inspect the fit gently and
-adjust printing high spots or add thin felt if needed. Fit and stability were
-checked geometrically; the combination has not been physically print-tested.
-See b2p-display-stand.json for the exact source hash, clearance and fit checks.
+CHOOSE AN EDITION
+- b2p-print-full.stl has 96,828 triangles and uses the exact surface saved
+  by Brain2Print. The stand fits this edition. The full-size dimensions are
+  141.031 x 161.698 x 121.939 mm before rotation.
+- b2p-print-compact.stl is a separate download with 40,000 triangles, about
+  59% fewer. Its dimensions are 141.013 x 161.647 x 122.023 mm. Simplifying
+  the surface changes some details. The measured nearest-surface distances
+  from the comparison with Full were 0.146 mm at the 95th percentile and
+  1.082 mm at the largest sample. These sample values describe the geometry.
+  They do not establish anatomical accuracy or fit with the stand.
+- The HD-BET model has its own stand and optional split pieces.
 
-The Compact edition changes local surfaces and is not the fitted reference.
-The older site's stand and split halves were fitted to a different generated
-brain mesh; they are separate accessories and are not this Brain2Print kit.
+SCALE AND ORIENTATION
+1. Import each part in millimeters. STL files do not specify units.
+2. Check the available print area. The stand measures about
+   161.0 x 200.7 x 29.5 mm at 100%. Reducing scale also reduces clearance
+   and makes grooves and small features harder to print.
+3. Use the slicer's centering and drop-to-bed commands. Keep the stand
+   upright with its flat base on the bed and its sloped front panel facing
+   out. The front panel is plain.
+4. Choose an orientation and supports for the curved brain. Check your
+   printer, nozzle, material and layer settings before starting the print.
 
-SOURCE AND REPRODUCIBILITY
-Source: b2p-brain.mz3
-SHA256: 31bc0f1d884751ede46abaa04bb962b02a5efd3cad2bf506db3ef94026ee2d91
-Full STL SHA256: a6ea51484f248c4ce4c720add83adf9e4fb449c2848a867db2dc132dd02e04b6
-Compact STL SHA256: 333ba4b130f73194477c7d0f1466f3c43d13566d34ae76ebd7c5f74e68cb6671
-Detailed numerical checks: b2p-print-editions.json
-Generator: processing/build_b2p_print_editions.py
-Both exports preserve the source RAS millimeter coordinate frame.
+ASSEMBLY
+Rest the brain gently on the three fitted caps. Lift it vertically to remove
+it. No holes, sockets or glue are needed. Check high spots and avoid forcing
+the parts together. Keep the removable model away from table edges.
+
+The digital parts have no overlap at the supplied coordinates. At full size
+the brain moves down about 0.307 mm before first contact. Earlier point
+samples missed the closest location. Printer tolerances and surface finish
+will affect seating. No physical test print has been made.
+
+FILE CHECKS
+The source file is b2p-brain.mz3. The two STL editions preserve its
+right-anterior-superior coordinate frame in millimeters.
+See b2p-print-editions.json for the surface comparison and
+b2p-display-stand.json for the stand dimensions and fit checks.
+
+SHA-256
+b2p-brain.mz3
+31bc0f1d884751ede46abaa04bb962b02a5efd3cad2bf506db3ef94026ee2d91
+b2p-print-full.stl
+a6ea51484f248c4ce4c720add83adf9e4fb449c2848a867db2dc132dd02e04b6
+b2p-print-compact.stl
+333ba4b130f73194477c7d0f1466f3c43d13566d34ae76ebd7c5f74e68cb6671
+b2p-display-stand.stl
+7d8947ae65799945808115970cad37986e5cc7753ca37c07ffa651b619a6bbc5

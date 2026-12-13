@@ -1,4 +1,5 @@
-import {setupInspector} from './scan-inspector.js?v=1';
+import {setupInspector,regionLink} from './scan-inspector.js?v=3';
+import {icon} from './studio-kit.js?v=2';
 
 const inspect=(name,text=name)=>`<button type="button" class="ra-inspect" aria-haspopup="dialog" data-inspect="${name}">${text}</button>`;
 const folder='./public/data/research/';
@@ -35,11 +36,18 @@ function showRegions(panel,{regional,study}) {
   const {regions,tissueMl}=regional;
   panel.innerHTML=`<div class="ra-grid">
     <div class="ra-controls">
-      <label for="ra-select">Region</label>
-      <select id="ra-select">${regions.map((r,i)=>`<option value="${i}">${r.label}</option>`).join('')}</select>
+      <label for="ra-select">Region <span class="ra-index"></span></label>
+      <div class="ra-select-row">
+        <button type="button" data-region-step="-1" aria-label="Previous region">${icon('left')}</button>
+        <select id="ra-select">${regions.map((r,i)=>`<option value="${i}">${r.label}</option>`).join('')}</select>
+        <button type="button" data-region-step="1" aria-label="Next region">${icon('next')}</button>
+      </div>
       <div class="ra-pair"></div>
-      <button type="button" class="ra-expand" aria-haspopup="dialog">Inspect on full MRI ↗</button>
       <div class="ra-key"><span></span><label><input type="checkbox" checked> Show labels</label></div>
+      <div class="ra-actions">
+        <button type="button" class="ra-expand" aria-haspopup="dialog">${icon('expand')} Inspect full MRI</button>
+        <div class="ra-atlas"></div>
+      </div>
       <p class="ra-note">Axial view · Front up · Anatomical left on the left. Each image shows one resampled plane through the selected region. Dark areas outside the brain have been masked.</p>
     </div>
     <div class="ra-result" aria-live="polite"></div>
@@ -54,6 +62,8 @@ function showRegions(panel,{regional,study}) {
   function change() {
     const i=select.selectedIndex, r=regions[i], {t1,t2,referenceSides:sides}=r;
     panel.querySelector('.ra-expand').dataset.inspect=r.label;
+    panel.querySelector('.ra-atlas').innerHTML=regionLink(r);
+    panel.querySelector('.ra-index').textContent=String(i+1).padStart(2,'0')+' / '+regions.length;
     pair.innerHTML=['t1','t2'].map(s=>`<figure><figcaption>${s.toUpperCase()}</figcaption>
       <img src="${folder}${s}-${r.z}.png" width="192" height="224" alt="${s.toUpperCase()} resampled image through the ${r.label.toLowerCase()}">
       <img class="ra-mask" src="${folder}${s}-mask-${i}.png" width="192" height="224" alt="">
@@ -64,17 +74,25 @@ function showRegions(panel,{regional,study}) {
     const rows=sides ? [['Left',num(t1.left,2),num(t2.left,2)],['Right',num(t1.right,2),num(t2.right,2)],
       ['Asymmetry',signed(t1.asymmetry)+'%',signed(t2.asymmetry)+'%']] : [];
     rows.push(['Total',num(t1.total,2),num(t2.total,2)]);
-    const direction=t1.asymmetry*t2.asymmetry<0
+    const direction=!sides?'':t1.asymmetry*t2.asymmetry<0
       ? 'The larger side switches between T1 and T2. The direction is uncertain.'
       : `Both estimates are larger on the ${t1.asymmetry>0?'left':'right'}. The gap is ${num(Math.abs(t1.left-t1.right),2)} mL on T1 and ${num(Math.abs(t2.left-t2.right),2)} mL on T2.`;
     panel.querySelector('.ra-result').innerHTML=`<h3>${inspect(r.label,r.label+' ↗')}</h3>
       <p>${anatomy[i]}</p>
       ${table('Estimated volume · mL',['Measure','T1','T2'],rows)}
-      <p>${sides?`<strong>${direction}</strong> `:''}The T1 and T2 labels overlap by ${num(100*r.dice)}% on the Dice scale.</p>
+      ${sides?`<p>${direction}</p>`:''}
+      <div class="ra-agreement">
+        <p>T1 and T2 label overlap <span>(Dice)</span> <strong>${num(100*r.dice)}%</strong></p>
+        <div aria-hidden="true"><i style="width:${100*r.dice}%"></i></div>
+      </div>
       ${sides?`<p class="ra-note">Among ${study.hand.n} AOMIC scans, FreeSurfer measured a larger left side in ${sides.left}, a larger right side in ${sides.right} and a tie in ${sides.equal}. Even a tiny difference counts. Labeling methods can favor one side, so these counts describe this dataset and software.</p>`:''}
-      <p><a href="#research-evidence">What can asymmetry tell us about handedness?</a></p>`;
+      <p><a href="#research-evidence">What can group comparisons tell us?</a></p>`;
   }
   select.addEventListener('change',change);
+  panel.querySelectorAll('[data-region-step]').forEach(button=>button.addEventListener('click',()=>{
+    select.selectedIndex=(select.selectedIndex+Number(button.dataset.regionStep)+regions.length)%regions.length;
+    change();
+  }));
   toggle.addEventListener('change',()=>pair.classList.toggle('ra-plain',!toggle.checked));
   change();
 }
@@ -85,20 +103,20 @@ function showRanks(panel,{study,regional}) {
       <h3>How many estimates fall below this scan?</h3>
       <p>Each mark shows the share of the selected reference group with a smaller measured volume. The center line is 50%. These unadjusted ranks depend on the software and sample. Select a row to open the highlighted MRI and update the comparison.</p>
       <div class="ra-groups" role="group" aria-label="Study reference group">
-        <button type="button" data-group="male">Male sample · 445</button>
         <button type="button" data-group="all">Full sample · 928</button>
+        <button type="button" data-group="male">Male subset · 445</button>
       </div>
       <div class="ra-chart"></div>
     </div>
     <div>
       <div class="ra-rank-info" aria-live="polite"></div>
       <h4>Why a high rank can move</h4>
-      <p>On the same T1 scan, SynthSeg places the brainstem above 94.2% of the male sample. Brain2Print draws a smaller boundary and places it above 46.3%. The software choice has a much larger effect here than the T1–T2 difference.</p>
+      <p class="ra-method-effect"></p>
       <p class="ra-note">The scan used SynthSeg and the ${aomic} used FreeSurfer. Each method draws boundaries differently. The ranks are unadjusted sample comparisons. They cannot establish a clinical percentile, abnormality or performance advantage.</p>
       <p><a href="#brain-volume-comparison">Open the original tissue distribution</a></p>
     </div>
   </div>`;
-  let group='male',selected=3;
+  let group='all',selected=3;
   const pct=n=>num(100*n/study.ranks[0][group].n)+'%';
   const buttons=panel.querySelectorAll('[data-group]'), chart=panel.querySelector('.ra-chart');
   function describe() {
@@ -111,15 +129,19 @@ function showRanks(panel,{study,regional}) {
       'Both estimates include the folded gray matter of the two cerebral hemispheres.',
       'This combines the white matter of both cerebral hemispheres. It does not measure the speed of their connections.',
       'The print estimate uses the Brain2Print display grid. Counts use the unrounded value.',
-      'The cerebellum shifts by 13.9 mL. Thin folds and surrounding fluid can share a slice. T1 and T2 contrast make different edges visible, so neither estimate is a verified ground truth.',
+      'The rounded table entries differ by 13.9 mL. The difference before rounding is 13.8 mL. Thin folds and surrounding fluid can share a slice. T1 and T2 contrast make different edges visible, so neither estimate is a verified ground truth.',
       'Both inferior horns are included. Small differences in the estimated fluid boundary affect this rank.'
     ];
     panel.querySelector('.ra-rank-info').innerHTML=`<h3>${inspect(r.label,r.label+' ↗')}</h3>
       <p>Reference median <strong>${num(q[1])} mL</strong>. The middle half spans ${num(q[0])}–${num(q[2])} mL.</p>
       ${table('Reference values strictly below each marker',['Scan','mL','Count','Share'],rows)}
-      <p>${notes[selected]}</p>`;
+      <p>${notes[selected]}</p>
+      ${regionLink(regional.regions.find(item=>item.label===r.label))}`;
   }
   function render() {
+    const brainstem=study.ranks.find(r=>r.label==='Brainstem')[group];
+    const sample=group==='all'?'full sample':'male subset';
+    panel.querySelector('.ra-method-effect').textContent=`On the same T1 scan, SynthSeg places the brainstem above ${pct(brainstem.below[0])} of the ${sample}. Brain2Print draws a smaller boundary and places it above ${pct(brainstem.b2pBelow)}. The software choice has a much larger effect here than the T1–T2 difference.`;
     buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.group===group));
     chart.innerHTML=`<div class="ra-axis"><span>0%</span><span>50%</span><span>100%</span></div>`+study.ranks.map(r=>{
       const [a,b]=r[group].below.map(pct);
@@ -213,9 +235,9 @@ function showEvidence(panel,{study}) {
   const correlations=[[c.unadjusted,'None'],[c.ageAndRecordedSex,'Age and recorded sex'],[c.ageRecordedSexAndETIV,'Plus estimated intracranial volume']];
   panel.innerHTML=`<div class="ra-grid">
     <div>
-      <h3>Can the shape reveal handedness?</h3>
-      <p><strong>This MRI cannot reliably predict which hand someone uses.</strong> The right-front and left-back pattern is common. In a ${pm(33836062,'large study of brain shape')}, right-handers had slightly greater front-to-back skew on average. The gap between groups was just 0.09 standard deviations. The vertical difference went the other way and was also small (0.165).</p>
-      <p>Those researchers measured skew across the entire brain. The <a href="#research-shape">tip offsets here</a> capture only two points per side. You cannot convert a few millimeters at the tips into odds of writing with either hand.</p>
+      <h3>Hand preference in group studies</h3>
+      <p><strong>A brain outline cannot reliably predict hand preference.</strong> The right-front and left-back pattern is common. In a ${pm(33836062,'large study of brain shape')}, right-handers had slightly greater front-to-back skew on average. The gap between groups was just 0.09 standard deviations. The vertical difference went the other way and was also small (0.165).</p>
+      <p>Those researchers measured skew across the entire brain. The <a href="#research-shape">tip offsets here</a> capture only two points per side. These measurements cannot establish the odds of writing with either hand.</p>
       <h4>What about the smaller structures?</h4>
       <p>In ${pm(27738994,'15,847 scans')}, seven deep structures showed no detectable handedness effect on asymmetry. A ${pm(34851460,'meta-analysis of the corpus callosum')} and ${pm(41049587,'a study of 1,057 people')} also found no convincing hand preference differences in callosal size.</p>
       <p>Some local associations do exist. ${pm(34785596,'Research in 31,864 people')} found small differences in the asymmetry of certain cortical regions. The slices here are too widely spaced to measure those fine surface features reliably.</p>
@@ -231,9 +253,9 @@ function showEvidence(panel,{study}) {
       </details>
     </div>
     <div>
-      <h3>Sex, gender and population labels</h3>
+      <h3>Population labels and their limits</h3>
       <p>In ${pm(35027165,'24,112 scans')}, the typical torque pattern was slightly more pronounced in the male group. The frontal and occipital tip differences between sex groups were each around one tenth of a standard deviation. ${pm(29771288,'Another study of 5,216 adults')} found higher average raw volumes in men and greater average cortical thickness in women, with substantial overlap.</p>
-      <p>Group averages cannot establish this person’s sex. Gender identity, race and ethnicity cannot be read from a contour or volume. In ${pm(36722118,'one developmental MRI study')}, some differences between groups narrowed when researchers accounted for unequal exposure to adversity. This is one reason ${pm(38519749,'neuroimaging researchers recommend')} interpreting these categories in their social context. <a href="#skull-measurements">How skull reference samples differ from identity</a></p>
+      <p>A group average cannot identify an individual’s sex, gender, race or ethnicity. In ${pm(36722118,'one developmental MRI study')}, some differences between groups narrowed when researchers accounted for unequal exposure to adversity. This is one reason ${pm(38519749,'neuroimaging researchers recommend')} interpreting these categories in their social context. <a href="#skull-measurements">Limits of skull comparisons</a></p>
     </div>
     <div>
       <h3>Volume and cognitive tests</h3>
@@ -255,6 +277,8 @@ export async function initializeResearch(panel) {
   const renderers=new Map([['#research-atlas',showRegions],['#research-ranks',showRanks],
     ['#research-shape',showShape],['#research-diffusion',showDiffusion],['#research-evidence',showEvidence]]);
   function render() {
+    // Preserve the selected research panel while reading other chapters.
+    if(panel.dataset.section&&!renderers.has(location.hash))return;
     const section=renderers.has(location.hash)?location.hash:'#research-atlas';
     if(section===panel.dataset.section)return;
     links.forEach(a=>{

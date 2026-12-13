@@ -132,7 +132,7 @@ export function initializeStory(root, options = {}) {
   });
   visual.append(visualTop, drawing, visualLabel, visualNote, steps);
   layout.append(visual, chapterList);
-  const limit = element('p', 'b2p-story-limit', options.limit || 'Devin’s scan has 5 mm slices with gaps. Smoothing softens visible steps; it cannot recover detail between slices.');
+  const limit = element('p', 'b2p-story-limit', options.limit || 'The MRI has 5 mm slices with gaps. Smoothing softens visible steps; it cannot recover detail between slices.');
   const source = element('a', '', 'Brain2Print project ↗');
   source.href = 'https://github.com/niivue/brain2print';
   source.target = '_blank'; source.rel = 'noopener noreferrer';

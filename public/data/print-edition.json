@@ -83,8 +83,11 @@
       "watertight": true,
       "windingConsistent": true,
       "components": 1,
-      "faces": 8240,
-      "volumeCubicMm": 282254.4014077348
+      "faces": 5884,
+      "volumeCubicMm": 282096.23711921397,
+      "vertices": 2944,
+      "eulerNumber": 2,
+      "selfIntersectingFaces": 0
     },
     "nominalClearanceMm": 0.4,
     "brainIntersectionCubicMm": 0.0,
@@ -165,28 +168,28 @@
       "brainCenterOfMassInsideSupportTriangle": true,
       "brainCenterOfMassSupportTriangleMarginMm": 5.086193840669884,
       "sameDensityAssemblyCenterOfMassMm": [
-        0.3240569229395079,
-        -1.408396031542706,
-        -11.344275520631408
+        0.324077547494123,
+        -1.417091446939122,
+        -11.338965539730447
       ],
-      "assemblyBaseEdgeMarginMm": 80.98306435391596,
-      "rigidAssemblyTipAngleDegrees": 48.39782856912305,
-      "assumptions": "Uniform density for each solid. Actual infill, shell thickness, friction and seating change these values; the removable brain can move independently."
+      "assemblyBaseEdgeMarginMm": 80.98304372936134,
+      "rigidAssemblyTipAngleDegrees": 48.395720708084234,
+      "assumptions": "The estimate assumes uniform density and a rigid assembly. Infill, shell thickness, friction and seating affect stability. The removable brain can move independently."
     },
     "printing": {
-      "orientation": "Flat base on the bed; translate stand minZ to zero. No rotation.",
+      "orientation": "Keep the stand upright. Drop the flat base to Z=0 on the print bed.",
       "scale": "Print brain and stand at the same percentage. STL units are millimetres.",
       "suggestedLayerHeightMm": 0.2,
       "supportMaterial": "The stand has upright or sloped walls and should not need generated supports. Inspect in your slicer.",
-      "caption": "DEVIN'S BRAIN / PROOF THAT I HAVE ONE.",
-      "embossedReliefMm": 0.55
+      "caption": "",
+      "embossedReliefMm": 0
     },
     "fittingNotes": [
-      "Three broad caps follow the lower surface of this exact source mesh. Tall areas are capped so the supports do not climb into fissures.",
-      "The brain lifts vertically off the stand; no brain drilling, sockets or attachment are required.",
-      "A small nominal clearance allows for printing variation. Check seating gently; sand contact high spots or add thin felt where needed.",
-      "Keep the assembled display away from edges. Fit and stability are geometric estimates, not a tested or certified physical product.",
-      "Regenerate the stand after changing the brain shape; the recorded source hash identifies the fitted model."
+      "Three broad support caps follow the lower surface of the fitted model.",
+      "Lift the model vertically to remove it. No drilling, sockets or attachment are needed.",
+      "Check the fit gently. Printer tolerances, surface finish and scale can change the clearance.",
+      "Keep the display away from edges. Fit and stability were checked digitally only.",
+      "Changing the brain surface can change the fit. The recorded source hash identifies the fitted model."
     ],
     "splitPieces": [
       {
@@ -313,7 +316,84 @@
       "The two flat surfaces can be joined after printing. No magnets, alignment pins or glue allowance are built in.",
       "The complete brain remains the fitted stand reference. Join the halves before displaying the brain on the stand."
     ],
-    "splitVolumeErrorCubicMm": 1.1641532182693481e-07
+    "splitVolumeErrorCubicMm": 1.1641532182693481e-07,
+    "standSha256": "0617697d7bcba4c41edd3383923231840211bf763f310eae04eb4519d75931e4",
+    "kitSha256": "cdbe23d55109f8a925f5dc672f61188942edeeaeb596eab137ca1f5f426664fd",
+    "standBytes": 294284,
+    "kitBytes": 5993607,
+    "kit": {
+      "entries": [
+        {
+          "file": "brain.stl",
+          "bytes": 6000084,
+          "sha256": "743999d595274effae2303432dc6b078cf536fa5a068a4527468538efdc11c60"
+        },
+        {
+          "file": "brain-display-stand.stl",
+          "bytes": 294284,
+          "sha256": "0617697d7bcba4c41edd3383923231840211bf763f310eae04eb4519d75931e4"
+        },
+        {
+          "file": "brain-left-flat.stl",
+          "bytes": 3184384,
+          "sha256": "59d2d2b54bd99b0d71921bf02186bc0fe43172a08f6b272b43e4257242207c36"
+        },
+        {
+          "file": "brain-right-flat.stl",
+          "bytes": 3012384,
+          "sha256": "83e3a0a762324cf41e350920a80af44943624474076cfcef8524171b3e5ad99f"
+        },
+        {
+          "file": "PRINT-NOTES.txt",
+          "bytes": 2616,
+          "sha256": "7fe45c2f07c6d7e7dad6452e44941139cc3150ec43a7e1173c380f548d73481e"
+        }
+      ],
+      "zipCrcCheckPassed": true,
+      "allStlEntriesByteIdenticalToPublicFiles": true
+    },
+    "fit": {
+      "nominalVerticalClearanceMm": 0.4,
+      "sampledMinimumVerticalClearanceMm": 0.3999999999999986,
+      "firstContactVerticalDropMm": 0.323425,
+      "minimumSurfaceDistanceMm": 0.18956,
+      "clearanceSamplingNote": "The initial point samples miss the closest location. The first contact distance is the vertical drop from the supplied assembly position, calculated over projected triangle pairs. Minimum surface distance is measured in any direction. These digital distances do not predict printer tolerances.",
+      "booleanIntersectionEmpty": true,
+      "brainCenterOfMassInsideSupportTriangle": true,
+      "supportTriangleMarginMm": 5.086193840669884
+    },
+    "verification": {
+      "exactFullBrainUnchanged": true,
+      "savedStlIntersectionEmpty": true,
+      "verticalRemovalChecks": [
+        {
+          "liftMm": 0.25,
+          "intersectionEmpty": true
+        },
+        {
+          "liftMm": 1.0,
+          "intersectionEmpty": true
+        },
+        {
+          "liftMm": 5.0,
+          "intersectionEmpty": true
+        },
+        {
+          "liftMm": 15.0,
+          "intersectionEmpty": true
+        }
+      ],
+      "standSelfIntersectionFaces": 0,
+      "sourceBrainSelfIntersectionFaces": 0,
+      "selfIntersectionCheck": "MeshLab face selection for self-intersections counts flagged faces. Several faces can belong to a single intersection.",
+      "noPhysicalPrintTestPerformed": true,
+      "alignedSplitPiecesClearOfStand": true
+    },
+    "assemblyDimensionsMm": [
+      162.46131134033203,
+      203.79084014892578,
+      149.31110382080078
+    ]
   },
-  "note": "Print the brain and stand at the same scale. Use the whole brain OR the two joined flat pieces. Fit has been checked digitally; no physical test print has been made."
+  "note": "Print all parts at the same scale. Use either the one-piece brain or the two joined halves. Fit was checked digitally. No physical test print has been made."
 }

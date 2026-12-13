@@ -43,8 +43,11 @@
     "watertight": true,
     "windingConsistent": true,
     "components": 1,
-    "faces": 19906,
-    "volumeCubicMm": 262184.81921749533
+    "faces": 17636,
+    "volumeCubicMm": 262026.65619594694,
+    "vertices": 8820,
+    "eulerNumber": 2,
+    "selfIntersectingFaces": 0
   },
   "nominalClearanceMm": 0.4,
   "brainIntersectionCubicMm": 0.0,
@@ -137,46 +140,48 @@
     "brainCenterOfMassInsideSupportTriangle": true,
     "brainCenterOfMassSupportTriangleMarginMm": 13.298109392184513,
     "sameDensityAssemblyCenterOfMassMm": [
-      -1.8648124472901304,
-      52.69509637651257,
-      -12.241907604705672
+      -1.8647920369164426,
+      52.68466064890535,
+      -12.23622306878525
     ],
-    "assemblyBaseEdgeMarginMm": 80.31042249367687,
-    "rigidAssemblyTipAngleDegrees": 51.04780596509987,
-    "assumptions": "Uniform density for each solid. Actual infill, shell thickness, friction and seating change these values; the removable brain can move independently."
+    "assemblyBaseEdgeMarginMm": 80.31040208330316,
+    "rigidAssemblyTipAngleDegrees": 51.04534627109259,
+    "assumptions": "The estimate assumes uniform density and a rigid assembly. Infill, shell thickness, friction and seating affect stability. The removable brain can move independently."
   },
   "printing": {
-    "orientation": "Flat base on the bed; translate stand minZ to zero. No rotation.",
+    "orientation": "Keep the stand upright. Drop the flat base to Z=0 on the print bed.",
     "scale": "Print brain and stand at the same percentage. STL units are millimetres.",
     "suggestedLayerHeightMm": 0.2,
     "supportMaterial": "The stand has upright or sloped walls and should not need generated supports. Inspect in your slicer.",
-    "caption": "DEVIN'S BRAIN / PROOF THAT I HAVE ONE.",
-    "embossedReliefMm": 0.55
+    "caption": "",
+    "embossedReliefMm": 0
   },
   "fittingNotes": [
-    "Three broad caps follow the lower surface of this exact source mesh. Tall areas are capped so the supports do not climb into fissures.",
-    "The brain lifts vertically off the stand; no brain drilling, sockets or attachment are required.",
-    "A small nominal clearance allows for printing variation. Check seating gently; sand contact high spots or add thin felt where needed.",
-    "Keep the assembled display away from edges. Fit and stability are geometric estimates, not a tested or certified physical product.",
-    "Regenerate the stand after changing the brain shape; the recorded source hash identifies the fitted model.",
-    "This stand is fitted to b2p-print-full.stl. Compact and older brain editions are not the fitted reference."
+    "Three broad support caps follow the lower surface of the fitted model.",
+    "Lift the model vertically to remove it. No drilling, sockets or attachment are needed.",
+    "Check the fit gently. Printer tolerances, surface finish and scale can change the clearance.",
+    "Keep the display away from edges. Fit and stability were checked digitally only.",
+    "Changing the brain surface can change the fit. The recorded source hash identifies the fitted model.",
+    "Use this stand with b2p-print-full.stl. Compact and HD-BET use different surfaces."
   ],
   "brainFile": "b2p-print-full.stl",
   "kitFile": "b2p-display-kit.zip",
   "notesFile": "b2p-print-notes.txt",
   "units": "mm",
   "brainSha256": "a6ea51484f248c4ce4c720add83adf9e4fb449c2848a867db2dc132dd02e04b6",
-  "standSha256": "dc45a357209d3de9da0872b2d7924c4c9503b0a5fbf2f83124f758b032253400",
-  "kitSha256": "c70834cb4a46850498b859d73b361e6b384d19f5bff99e46cd7d7f11283ac9e7",
-  "standBytes": 995384,
-  "kitBytes": 3056594,
+  "standSha256": "7d8947ae65799945808115970cad37986e5cc7753ca37c07ffa651b619a6bbc5",
+  "kitSha256": "0d5f9878f1e1b5152fc65aca3d76c7d7f0606e21f7b1cf20b1a8d6301729dabb",
+  "standBytes": 881884,
+  "kitBytes": 3020676,
   "fit": {
     "nominalVerticalClearanceMm": 0.4,
     "sampledMinimumVerticalClearanceMm": 0.9099999999999966,
-    "clearanceSamplingNote": "Sampled vertical clearance, not a certified continuous minimum or printer tolerance",
+    "clearanceSamplingNote": "The initial point samples miss the closest location. The first contact distance is the vertical drop from the supplied assembly position, calculated over projected triangle pairs. Minimum surface distance is measured in any direction. These digital distances do not predict printer tolerances.",
     "booleanIntersectionEmpty": true,
     "brainCenterOfMassInsideSupportTriangle": true,
-    "supportTriangleMarginMm": 13.298109392184513
+    "supportTriangleMarginMm": 13.298109392184513,
+    "firstContactVerticalDropMm": 0.307428,
+    "minimumSurfaceDistanceMm": 0.057915
   },
   "kit": {
     "entries": [
@@ -187,13 +192,13 @@
       },
       {
         "file": "b2p-display-stand.stl",
-        "bytes": 995384,
-        "sha256": "dc45a357209d3de9da0872b2d7924c4c9503b0a5fbf2f83124f758b032253400"
+        "bytes": 881884,
+        "sha256": "7d8947ae65799945808115970cad37986e5cc7753ca37c07ffa651b619a6bbc5"
       },
       {
         "file": "b2p-print-notes.txt",
-        "bytes": 3853,
-        "sha256": "9ee770220c075e4eca2f5d4eb5785e83fec67ece7bc2cf517edf2a8e15d8a6b6"
+        "bytes": 3295,
+        "sha256": "396b590f6caf36bcf83390ea7fba3c973adebd5d875ed6f196ad80af472eded0"
       }
     ],
     "zipCrcCheckPassed": true,
@@ -220,14 +225,15 @@
         "intersectionEmpty": true
       }
     ],
-    "noPhysicalPrintTestPerformed": true
+    "noPhysicalPrintTestPerformed": true,
+    "standSelfIntersectionFaces": 0,
+    "sourceBrainSelfIntersectionFaces": 619,
+    "selfIntersectionCheck": "MeshLab face selection for self-intersections counts flagged faces. Several faces can belong to a single intersection."
   },
   "generation": {
-    "script": "processing/build_b2p_display_kit.py",
-    "baseScript": "processing/build_brain_stand.py",
     "capSamplingResolutionMm": 0.5,
     "additionalConservativeCapLoweringMm": 0.5,
-    "method": "Original three-support cradle with extra source-vertex clearance probes; lower each support top as needed, without changing the brain"
+    "method": "Three fitted supports use additional source-vertex clearance probes. The front panel is a plane spanning the four original corners."
   },
   "assemblyDimensionsMm": [
     161.03116607666016,

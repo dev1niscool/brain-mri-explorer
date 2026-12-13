@@ -59,7 +59,7 @@ def image(data, series):
     info = next(
         e
         for e in json.loads((data / "linked-series.json").read_text())["series"]
-        if e["id"] == ("t1-sagittal" if series == "sag" else series + "-axial")
+        if e["id"] == ("flair-coronal" if series == "cor" else "t1-sagittal" if series == "sag" else series + "-axial")
     )
     with gzip.open(data / info["file"]) as f:
         raw = np.frombuffer(f.read(), np.uint8, offset=352).reshape(info["dims"], order="F")
@@ -76,7 +76,11 @@ def image(data, series):
         mode="nearest",
     )
     # Preserve the full acquisition in the through-plane direction.
-    if series == "sag":
+    if series == "cor":
+        assert im.shape == (241, 222, 241)
+        im = im[24:216, :, 32:224].copy()
+        padding = [(0, 0), (1, 1), (0, 0)]
+    elif series == "sag":
         assert im.shape == (170, 241, 241)
         im = im[:, 0:224, 24:216].copy()
         padding = [(11, 11), (0, 0), (0, 0)]
@@ -121,7 +125,7 @@ def main():
             del labels
             logits = predict(torch.cat([im, cleaned], dim=1), weights, "unet2")
             del cleaned
-            crop = np.s_[11:-11, :, :] if series == "sag" else np.s_[:, :, 2:-1]
+            crop = np.s_[:, 1:-1, :] if series == "cor" else np.s_[11:-11, :, :] if series == "sag" else np.s_[:, :, 2:-1]
             post = logits.permute(0, 2, 3, 4, 1)[0][crop].softmax(-1).numpy()
             del logits
             volumes = calculate(post)

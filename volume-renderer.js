@@ -37,9 +37,12 @@ uniform vec3 spacing;
 uniform vec3 maskOrigin;
 uniform vec3 maskPitch;
 uniform vec3 maskDims;
+uniform vec3 brainMin;
+uniform vec3 brainMax;
 uniform vec2 windowRange;
 uniform vec2 bodyWindow;
-uniform float cutX;
+uniform float cutPosition;
+uniform int cutAxis;
 uniform float stepSize;
 uniform int maxSteps;
 uniform int mode;
@@ -128,13 +131,24 @@ void main() {
   if (!slab(vo.x,vd.x,-.5,dims.x-.5,start,end)
    || !slab(vo.y,vd.y,-.5,dims.y-.5,start,end)
    || !slab(vo.z,vd.z,cutaway ? float(detailSlice) : -.5,dims.z-.5,start,end)
-   || (!cutaway && !slab(origin.x,direction.x,-1e5,cutX,start,end))) discard;
+   || (!cutaway && !slab(origin[cutAxis],direction[cutAxis],-1e5,cutPosition,start,end))) discard;
 
   // Travel in mm, adapting to the anisotropic voxel spacing along this ray.
   vec3 rate = abs(vd);
   float stepsPerMm = max(max(rate.x,rate.y),max(rate.z,1.25)) / stepSize;
   int count = int(clamp(ceil((end-start)*stepsPerMm),1.0,float(maxSteps)));
   float dt = (end-start)/float(count);
+  // Skip rays and steps outside the mask's bounding box. Keep the original
+  // sample grid and front/back distances so lighting and depth stay stable.
+  int first = 0;
+  if (brainOnly) {
+    float lo = start, hi = end;
+    if (!slab(origin.x,direction.x,brainMin.x,brainMax.x,lo,hi)
+     || !slab(origin.y,direction.y,brainMin.y,brainMax.y,lo,hi)
+     || !slab(origin.z,direction.z,brainMin.z,brainMax.z,lo,hi)) discard;
+    first = int(floor((lo-start)/dt));
+    count = min(count,int(ceil((hi-start)/dt)));
+  }
   vec3 maskStart = ((origin-maskOrigin)/maskPitch+.5)/maskDims;
   vec3 maskStep = direction/(maskPitch*maskDims);
   vec3 sideLight = lightBasis * vec3(-.55,.72,0.0);
@@ -151,12 +165,35 @@ void main() {
       return;
     }
   }
+  // Oblique RAS cuts fall between native planes. Interpolate the display
+  // samples at the exposed face. The pink edge follows the T1 mask where
+  // it crosses the selected plane, independent of the underlying contrast.
+  if (cut > 0.0 && brainOnly && mode == 3 && !cutaway && direction[cutAxis] < 0.0
+      && abs(origin[cutAxis]+start*direction[cutAxis]-cutPosition) < .001) {
+    vec3 at = maskStart + start * maskStep;
+    if (texture(brainMask,at).r >= .5) {
+      float signal = windowSignal(sampleMRI(vo + vd*start).r,vec2(floorValue,ceilingValue));
+      vec3 u = vec3(0.0), v = vec3(0.0);
+      u[(cutAxis+1)%3] = .8;
+      v[(cutAxis+2)%3] = .8;
+      u /= maskDims;
+      v /= maskDims;
+      float inside = min(min(texture(brainMask,at+u).r,texture(brainMask,at-u).r),
+                         min(texture(brainMask,at+v).r,texture(brainMask,at-v).r));
+      float edge = 1.0 - smoothstep(.05,.95,inside);
+      vec3 face = mix(vec3(signal),vec3(1.0,.62,.73),edge*.92);
+      fragmentColor = vec4(face,opacity);
+      return;
+    }
+  }
   float maximum = 0.0;
+  float peakDepth = 0.0;
+  float rawPeak = -1.0;
   float integral = 0.0;
   vec4 accumulated = vec4(0.0);
   bool shaded = mode == 3;
   float extinction = -log(max(1.0-opacity*.995,.005)) / (shaded ? 3.0 : 18.0);
-  for (int i=0; i<768; i++) {
+  for (int i=first; i<768; i++) {
     if (i >= count) break;
     float t = start+(float(i)+.5)*dt;
     float coverage = 1.0;
@@ -164,11 +201,19 @@ void main() {
       vec3 uvw = maskStart + t * maskStep;
       if (any(lessThan(uvw,vec3(0.0))) || any(greaterThan(uvw,vec3(1.0)))) continue;
       coverage = texture(brainMask,uvw).r;
-      if (coverage == 0.0 || (mode == 2 && coverage < .5)) continue;
+      if (coverage == 0.0 || ((mode == 2 || mode == 4) && coverage < .5)) continue;
     }
     vec4 voxel = sampleMRI(vo + vd*t);
     float value = windowSignal(voxel.r,cutaway ? bodyWindow : vec2(floorValue,ceilingValue));
-    if (mode == 2) {
+    if (mode == 4) {
+      // Windowing can saturate multiple samples at white. Choose the peak
+      // using the source display value first and retain the nearest tie.
+      if(voxel.r>rawPeak){
+        rawPeak=voxel.r;
+        peakDepth=(t-start)/(end-start);
+        maximum=value;
+      }
+    } else if (mode == 2) {
       maximum = max(maximum,value);
       if (maximum >= 1.0) break;
     } else if (mode == 1) {
@@ -190,7 +235,13 @@ void main() {
       if (accumulated.a > .995) break;
     }
   }
-  if (mode == 2) {
+  if (mode == 4) {
+    // Ray fraction through the visible acquisition box, not anatomical depth.
+    vec3 warm = mix(vec3(1.0,.83,.48), vec3(1.,.37,.58),smoothstep(.14,.43,peakDepth));
+    vec3 cool = mix(vec3(.52,.44,1.),vec3(.23,.91,1.),smoothstep(.55,.87,peakDepth));
+    vec3 hue = mix(warm,cool,smoothstep(.4,.6,peakDepth));
+    fragmentColor=vec4(hue,maximum*opacity);
+  } else if (mode == 2) {
     fragmentColor = vec4(vec3(1.0), maximum * opacity);
   } else if (mode == 1) {
     float intensity = 1.0-exp(-integral/length(dims*spacing)*opacity*10.0);
@@ -258,17 +309,24 @@ function framePoints(data, dims, transform, threshold) {
     }
   }
   if (!points.length) throw new Error('The scan has no visible signal.');
-  const center = new THREE.Box3().setFromPoints(points).getCenter(new THREE.Vector3());
+  const box = new THREE.Box3().setFromPoints(points);
+  const center = box.getCenter(new THREE.Vector3());
+  const bounds = new THREE.Box3(
+    new THREE.Vector3(box.min.x,-box.max.z,box.min.y),
+    new THREE.Vector3(box.max.x,-box.min.z,box.max.y)
+  );
   for (const point of points) point.sub(center);
-  return {center, points};
+  return {center, points, bounds};
 }
 
 /** Standalone on-demand renderer; no data loading or UI settings are owned here. */
 export class VolumeRenderer {
-  constructor(holder, {onError, onInteraction} = {}) {
+  constructor(holder, {onError, onInteraction, onCamera} = {}) {
     this.holder = holder;
     this.onError = onError;
     this.onInteraction = onInteraction;
+    this.onCamera = onCamera;
+    this.sweeping = false;
     this.settings = null;
     this.active = true;
     this.disposed = false;
@@ -287,7 +345,12 @@ export class VolumeRenderer {
       this.canvas.tabIndex = 0;
       this.canvas.setAttribute('role','img');
       this.canvas.setAttribute('aria-label','3D MRI volume. Drag to rotate, scroll or pinch to zoom. Arrow keys rotate; plus and minus zoom; Home resets the camera.');
-      const context = this.canvas.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:false,powerPreference:'low-power'});
+      // This viewer draws only on demand. Keep the last frame visible when WebKit
+      // recomposites the canvas after a rotation or change of render resolution.
+      const context = this.canvas.getContext('webgl2',{
+        alpha:true,antialias:false,premultipliedAlpha:false,powerPreference:'low-power',
+        preserveDrawingBuffer:true
+      });
       if (!context) throw new Error('3D MRI rendering requires WebGL 2. Try another browser or enable graphics acceleration.');
       this.renderer = new THREE.WebGLRenderer({canvas:this.canvas,context,alpha:true,antialias:false,premultipliedAlpha:false});
       this.renderer.setClearColor(0x000000,0);
@@ -309,10 +372,11 @@ export class VolumeRenderer {
       this.uniforms = {
         volume:{value:null},brainMask:{value:null},
         inverseProjection:{value:new THREE.Matrix4()},cameraWorld:{value:new THREE.Matrix4()},
+        brainMin:{value:new THREE.Vector3()},brainMax:{value:new THREE.Vector3()},
         dims:{value:new THREE.Vector3()},spacing:{value:new THREE.Vector3()},
         maskOrigin:{value:new THREE.Vector3()},maskPitch:{value:new THREE.Vector3()},maskDims:{value:new THREE.Vector3()},
         rasToVoxel:{value:new THREE.Matrix4()},voxelToRAS:{value:new THREE.Matrix4()},cutaway:{value:false},normalToRAS:{value:new THREE.Matrix3()},
-        windowRange:{value:new THREE.Vector2()},bodyWindow:{value:new THREE.Vector2()},cutX:{value:0},stepSize:{value:1},maxSteps:{value:448},
+        windowRange:{value:new THREE.Vector2()},bodyWindow:{value:new THREE.Vector2()},cutPosition:{value:0},cutAxis:{value:0},stepSize:{value:1},maxSteps:{value:448},
         detailSlice:{value:-1},slabRadius:{value:0},
         mode:{value:0},brainOnly:{value:false},opacity:{value:.45},floorValue:{value:.05},ceilingValue:{value:.6},cut:{value:0},
       };
@@ -358,9 +422,12 @@ export class VolumeRenderer {
       brain: framePoints(mask, maskDims, maskMatrix, 0),
     };
     const [nx, ny, nz] = source.dims;
-    this.sagittalBounds = new THREE.Box3();
+    // Extend by one voxel to include all partially occupied samples.
+    u.brainMin.value.copy(this.frames.brain.bounds.min).sub(u.maskPitch.value);
+    u.brainMax.value.copy(this.frames.brain.bounds.max).add(u.maskPitch.value);
+    this.scanBounds = new THREE.Box3();
     for (const x of [-.5,nx-.5]) for (const y of [-.5,ny-.5]) for (const z of [-.5,nz-.5]) {
-      this.sagittalBounds.expandByPoint(new THREE.Vector3(x,y,z).applyMatrix4(matrix));
+      this.scanBounds.expandByPoint(new THREE.Vector3(x,y,z).applyMatrix4(matrix));
     }
     this.hasData = true;
     this.setSource(source);
@@ -398,17 +465,41 @@ export class VolumeRenderer {
     u.cutaway.value = detail && settings.cutaway;
     u.detailSlice.value = detail ? settings.slice-1 : -1;
     u.slabRadius.value = (settings.slab-1)/2;
-    u.mode.value = ['translucent','xray','mip','shaded'].indexOf(settings.mode);
+    u.mode.value = ['translucent','xray','mip','shaded','depth'].indexOf(settings.mode);
     u.brainOnly.value = settings.selection === 'brain' || u.cutaway.value;
     u.opacity.value = settings.opacity;
     u.floorValue.value = settings.floor;
     u.ceilingValue.value = settings.ceiling;
     if (settings.bodyWindow) u.bodyWindow.value.set(...settings.bodyWindow);
-    u.cut.value = settings.cut;
-    const {min,max} = this.sagittalBounds;
-    u.cutX.value = THREE.MathUtils.lerp(max.x,min.x,settings.cut);
+    const axis = settings.axis || 'x';
+    u.cutAxis.value = 'xyz'.indexOf(axis);
+    // In Brain only, map the scrubber to the mask's full extent. Otherwise
+    // the first and last quarter of a side cut only traverse empty space.
+    this.cutBounds = settings.selection === 'brain' ? this.frames.brain.bounds : this.scanBounds;
+    const {min,max} = this.cutBounds;
+    const bounds = this.frames[settings.selection]?.bounds || this.scanBounds;
+    const range = max[axis]-min[axis];
+    this.cutStart = (max[axis]-bounds.max[axis])/range;
+    this.cutLimit = (max[axis]-bounds.min[axis])/range;
     if (changedView) this.reset();
+    this.setCut(settings.cut);
+  }
+
+  setCut(depth) {
+    const axis = this.settings.axis || 'x';
+    const {min,max} = this.cutBounds;
+    this.settings.cut = depth;
+    this.uniforms.cut.value = depth;
+    // With no cut, depth colors refer to the complete acquisition box.
+    this.uniforms.cutPosition.value = depth ? THREE.MathUtils.lerp(max[axis],min[axis],depth) : this.scanBounds.max[axis];
     this.requestDraw();
+  }
+
+  sweepBounds() {
+    // Skip the margins of the acquisition box and turn around before the
+    // last visible tissue vanishes.
+    const span = this.cutLimit-this.cutStart;
+    return [this.cutStart+.035*span,this.cutLimit-.12*span];
   }
 
   reset() { this.setCamera(this.settings.selection === 'detail' ? (this.settings.cutaway ? 'cutaway' : 'axial') : 'angle'); }
@@ -470,6 +561,19 @@ export class VolumeRenderer {
     this.endInteraction();
   }
 
+  zoom(inward) {
+    if (!this.canDraw() || !this.hasData) return;
+    if (inward) this.controls.dollyIn(.84);
+    else this.controls.dollyOut(.84);
+    this.preview();
+  }
+
+  preview() {
+    if (!this.canDraw()) return;
+    this.interacting = true;
+    this.endInteraction();
+  }
+
   beginInteraction() {
     if (!this.canDraw()) return;
     clearTimeout(this.restoreTimer);
@@ -528,23 +632,39 @@ export class VolumeRenderer {
     this.frame = requestAnimationFrame(() => { this.frame = null; this.draw(); });
   }
 
-  draw() {
+  draw(full = false) {
     if (!this.canDraw() || !this.hasData || !this.width || !this.height) return;
     try {
       const plane = this.settings.selection === 'detail' && !this.settings.cutaway;
       const quality = QUALITY[plane ? 'high' : this.settings.quality];
-      const ratio = Math.min(globalThis.devicePixelRatio || 1,quality.ratio,2)*(this.interacting && !plane ? .6 : 1);
+      const moving = (this.interacting || this.sweeping) && !plane && !full;
+      const scale = Math.min(globalThis.devicePixelRatio || 1,quality.ratio,2);
+      const previewScale = Math.min(1,scale*.68,Math.sqrt(210000/(this.width*this.height)));
+      const ratio = moving ? previewScale : scale;
       if (this.renderer.getPixelRatio() !== ratio) this.renderer.setPixelRatio(ratio);
       const size = this.renderer.getSize(new THREE.Vector2());
       if (size.x !== this.width || size.y !== this.height) this.renderer.setSize(this.width,this.height,false);
-      this.uniforms.stepSize.value = this.interacting ? 3 : quality.step;
-      this.uniforms.maxSteps.value = this.interacting ? Math.min(quality.steps,144) : quality.steps;
+      this.uniforms.stepSize.value = moving ? 3 : quality.step;
+      this.uniforms.maxSteps.value = moving ? Math.min(quality.steps,144) : quality.steps;
       this.camera.updateMatrixWorld();
       this.uniforms.inverseProjection.value.copy(this.camera.projectionMatrixInverse);
       this.uniforms.cameraWorld.value.copy(this.camera.matrixWorld);
+      if (!this.sweeping) this.onCamera?.(this.camera.matrixWorld.elements,this.lastPreset);
       this.renderer.render(this.scene,this.camera);
       if (this.renderer.getContext().isContextLost()) throw new Error('The graphics context was lost while rendering the MRI.');
     } catch (error) { this.fail(error); }
+  }
+
+  snapshot() {
+    // Render at full detail even when a drag is using preview resolution.
+    this.draw(true);
+    if (!this.canDraw() || !this.hasData) throw new Error('The volume is unavailable.');
+    const image=document.createElement('canvas');
+    image.width=this.canvas.width;image.height=this.canvas.height;
+    const ctx=image.getContext('2d');
+    ctx.fillStyle='#030914';ctx.fillRect(0,0,image.width,image.height);
+    ctx.drawImage(this.canvas,0,0);
+    return image;
   }
 
   fail(error) {
