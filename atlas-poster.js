@@ -15,6 +15,7 @@ function caption(s){
         s.splitType==='relief'?'SURFACE RELIEF   /   FIVE MRI SERIES':'CEREBRUM   /   FIVE MRI SERIES'];
     }
     case 'anatomy':return [regionFromSlug(s.region).name,'T1   /   ESTIMATED ANATOMY'];
+    case 'ripple':return ['Ripple','SURFACE '+Math.round(s.trace.distance)+' mm   /   DIRECT '+Math.round(s.trace.direct)+' mm'];
     case 'agreement':return ['Edge map','FIVE TISSUE ESTIMATES'];
     case 'signal':return ['Signal',s.key.toUpperCase()+'   /   LIGHT STUDY'];
     case 'layers':return [s.spread?'Slice stack':'Cutaway',s.key.toUpperCase()+'   /   AXIAL   '+(s.slice+1)];
@@ -110,7 +111,7 @@ export function openPoster(exhibit,state,cam){
   const label=dialog.querySelector('input');
   const status=dialog.querySelector('[role=status]');
   const view=new Exhibit(document.createElement('canvas'));
-  view.data=exhibit.data;view.sources=exhibit.sources;
+  view.data=exhibit.data;view.sources=exhibit.sources;view.ripple=exhibit.ripple;
   document.body.append(dialog);
   dialog.showModal();
   let queued;

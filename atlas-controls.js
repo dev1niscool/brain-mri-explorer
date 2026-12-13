@@ -1,5 +1,5 @@
 import {action,call,icon,segment} from './studio-kit.js?v=2';
-import {modes,structures,sceneRoutes,regionFromSlug} from './atlas-regions.js?v=3';
+import {modes,structures,sceneRoutes,regionFromSlug,examples} from './atlas-regions.js?v=3';
 
 function range(id,label,min,max){
   return `<div class="studio-range">
@@ -16,8 +16,9 @@ export function mount(root) {
   const q=x=>root.querySelector(x);
   q('.scene-strip').style.setProperty('--scenes',modes.length);
   q('.scene-strip').innerHTML=modes.map(([id,label],i)=>
-    `<a href="#${sceneRoutes[i]}" data-scene="${id}"><img width="66" height="54" src="./public/data/atlas/${id}.webp" alt=""><span>${label}</span></a>`).join('');
+    `<a href="#${sceneRoutes[i]}" data-scene="${id}" aria-label="${label}"><img width="66" height="54" src="./public/data/atlas/${id}.webp" alt=""><span>${label}</span>${id==='layers'||id==='agreement'?'<span class="short-name">'+(id==='layers'?'Slices':'Edges')+'</span>':''}</a>`).join('');
   q('.atlas-viewport').insertAdjacentHTML('beforeend',`
+    <div class="route-tips" hidden aria-hidden="true"><b>A</b><b>B</b></div>
     <div class="split-labels" hidden>
       <button data-set="side" data-value="left" aria-label="Focus left hemisphere"><b>L</b><span>Left</span></button>
       <button data-set="side" data-value="right" aria-label="Focus right hemisphere"><b>R</b><span>Right</span></button>
@@ -70,6 +71,16 @@ export function mount(root) {
       <div class="anatomy-options">${call('sweep','Play stack','play')}${call('top','From top','globe')}</div>
       ${call('compare','Compare on MRI','scan','studio-highlight')}
     </div>
+    <div data-panel="ripple" class="atlas-options" hidden>
+      <div class="route-examples">${segment('pair','Example routes',Object.entries(examples).map(([key,e])=>[key,e.title]))}</div>
+      <div class="route-pick">${segment('marker','Which pin to move',[['a','Move A'],['b','Move B']])}</div>
+      <div class="route-metrics" aria-live="polite" aria-atomic="true">
+        <div><i></i><span>Over folds</span><strong data-length="mesh"></strong></div>
+        <div><i></i><span>Straight</span><strong data-length="direct"></strong></div>
+      </div>
+      ${call('pulse','Send a wave','play','studio-highlight')}
+      <p class="atlas-blurb">Each contour is 10 mm farther from A along the model’s triangle edges. The wave illustrates distance.</p>
+    </div>
     <div data-panel="signal" class="atlas-options" hidden>
       ${contrast()}
       <div class="signal-meter" aria-hidden="true">${Array.from({length:22},()=>'<i></i>').join('')}</div>
@@ -103,7 +114,7 @@ export function controls(root,state,exhibit){
   q('#interactive-brain').textContent=modes[idx][1];
   q('#scene-summary').textContent=mode==='surface'&&source==='print'?
     'The original single-scan model used for the full-detail STL. Some upper tissue is missing.':modes[idx][2];
-  const cues={split:state.side==='both'?'Tap a side':'Tap to see both',anatomy:'Pick a structure',layers:'Move the slice',agreement:'Pick a point',signal:'Try sound'};
+  const cues={ripple:'Tap to move '+state.marker.toUpperCase(),split:state.side==='both'?'Tap a side':'Tap to see both',anatomy:'Pick a structure',layers:'Move the slice',agreement:'Pick a point',signal:'Try sound'};
   if(mode==='surface'&&source==='surface')cues.surface='Slide to reveal';
   q('.atlas-cue').innerHTML=icon('drag')+'Drag to rotate <i></i> '+(cues[mode]||'Pinch or scroll to zoom');
   q('#atlas-canvas').setAttribute('aria-label',modes[idx][1]+'. '+modes[idx][2]+' Drag or use the arrow keys to rotate. Use plus and minus to zoom.');
@@ -117,6 +128,12 @@ export function controls(root,state,exhibit){
   q('.atlas-direction option[value="base"]').disabled=mode==='layers';
   q('.atlas-pin').hidden=true;
   q('.scene-strip').style.setProperty('--selection',idx);
+  if(mode==='ripple'){
+    q('#atlas-canvas').setAttribute('aria-label','Ripple. Tap the surface to move a pin. Arrow keys rotate. Enter moves the next pin to the surface at the center of the view.');
+    const mm=n=>n<10?n.toFixed(1):Math.round(n);
+    q('[data-length="mesh"]').textContent=mm(state.trace.distance)+' mm';
+    q('[data-length="direct"]').textContent=mm(state.trace.direct)+' mm';
+  }
   if(mode==='split'){
     const mri=state.splitType==='mri',relief=state.splitType==='relief';
     const both=state.side==='both';

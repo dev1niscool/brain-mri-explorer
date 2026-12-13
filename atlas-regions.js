@@ -42,14 +42,22 @@ export const structures=codes.map(([slug,label,ids,color,offset,description])=>(
 }));
 export const regionFromId=id=>structures.find(r=>r.ids.includes(id));
 export const regionFromSlug=slug=>structures.find(r=>r.slug===slug);
+// Vertex IDs in the published Five Scans surface. The three poses keep
+// both ends visible from the initial camera angle for each example.
+export const examples={
+  arch:{title:'Arch',a:70580,b:27093,yaw:57,pitch:13},
+  side:{title:'Side',a:28923,b:45592,yaw:17,pitch:21},
+  crown:{title:'Crown',a:46953,b:76181,yaw:-90,pitch:90}
+};
 export const modes=[
   ['surface','Surface','Drag the divider to look through the folds. Select a colored structure to explore it.'],
   ['split','Split','Open the two sides of the cerebrum. Select a half to see its inner surface up close.'],
   ['anatomy','Anatomy','Pick a structure in 3D, then find the same label on a full MRI slice.'],
   ['layers','Slice stack','Move a real MRI slice through the model. Each stop is an acquired plane.'],
+  ['ripple','Ripple','Tap two spots to compare a route over the folds with a straight line between them.'],
   ['signal','Signal','Interior points sample the MRI. Listen as the scan moves from the base to the crown.'],
   ['agreement','Edge map','Where do the five tissue outlines differ? Pick a spot to measure the spread.']
 ];
-export const sceneRoutes=['brain2print','split','anatomy','layers','signal','agreement'];
+export const sceneRoutes=['brain2print','split','anatomy','layers','ripple','signal','agreement'];
 export const sceneFromHash=fragment=>fragment.startsWith('region-')&&regionFromSlug(fragment.slice(7))
   ?'anatomy':modes[sceneRoutes.indexOf(fragment)]?.[0];

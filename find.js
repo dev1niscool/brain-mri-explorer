@@ -12,6 +12,7 @@ const tools=[
   ['print?model=flat','Flat halves','Split the original Five Scans print in two','down'],
   ['split?view=relief','Ridges and grooves','Surface relief · gyri and sulci on both hemispheres','brain'],
   ['split?view=mri','Sagittal MRI','Cut through both sides at acquired T1 slices','scan'],
+  ['ripple?path=crown','Distance over the crown','Measure a path along the mesh and a straight line in mm','pin'],
   ['statistics','Statistics','Model dimensions and shape','focus'],
   ['ai-interpretation','AI interpretation','Image annotations and model comparisons','star'],
   ['research-atlas','Regional measurements','T1 and T2 volumes and label overlap','brain'],
@@ -26,7 +27,7 @@ const tools=[
   ['files-credits','Sources and credits','Licenses and protected NIfTI downloads','book'],
   ['atlas-notes','Atlas methods','What each of the 3D views shows','help']
 ];
-const atlas=modes.map(([mode,label,more],i)=>[sceneRoutes[i],label,more,['globe','swap','brain','scan','sound','focus'][i]]);
+const atlas=modes.map(([mode,label,more],i)=>[sceneRoutes[i],label,more,['globe','swap','brain','scan','pin','sound','focus'][i]]);
 const synonyms={
   hippocampus:'memory spatial navigation memories hippocampi',
   brainstem:'brain stem pons midbrain medulla spinal cord',

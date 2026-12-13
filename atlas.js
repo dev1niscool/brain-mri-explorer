@@ -1,6 +1,6 @@
 import {readSplit,writeSplit,updateSplitLabels} from './atlas-split.js?v=1';
 import {Exhibit,defaults,preset} from './atlas-scene.js?v=3';
-import {sceneFromHash,regionFromSlug,sceneRoutes,modes} from './atlas-regions.js?v=3';
+import {sceneFromHash,regionFromSlug,sceneRoutes,modes,examples} from './atlas-regions.js?v=3';
 import {mount,controls,instrument,updatePosition} from './atlas-controls.js?v=3';
 import {tourScenes,tourFrame,duration} from './atlas-tour.js?v=3';
 import {announce,icon} from './studio-kit.js?v=2';
@@ -27,6 +27,13 @@ export function sceneFor(fragment){
   };
   if(route.startsWith('region-')&&regionFromSlug(route.slice(7)))s.region=route.slice(7);
   if(mode==='split')readSplit(s,params,number);
+  if(mode==='ripple'){
+    const pair=params.get('path');
+    if(Object.hasOwn(examples,pair))s.pair=pair;
+    if(['a','b'].every(k=>/^\d{1,6}$/.test(params.get(k)))){
+      s.pair='custom';s.a=Number(params.get('a'));s.b=Number(params.get('b'));
+    }
+  }
   if(params.get('model')==='print')s.source='print';
   if(mode==='surface'&&s.source==='surface')s.reveal=number('inside',.43,0,1);
   if(params.get('contrast')==='t2')s.key='t2';
@@ -57,6 +64,10 @@ export function viewLink(s,cam){
     }
   }
   if(s.mode==='split')writeSplit(s,params);
+  if(s.mode==='ripple'){
+    if(s.pair==='custom'){params.set('a',s.a);params.set('b',s.b)}
+    else params.set('path',s.pair);
+  }
   if(s.mode==='anatomy'){
     params.set('split',s.separate.toFixed(2));
     if(s.isolate)params.set('solo','1');
@@ -168,6 +179,7 @@ export class Atlas {
         this.q('.atlas-direction select').value='default';
       }else this.move(this.exhibit.fit(s,{...this.cam}),transition?380:0);
       controls(this.root,s,this.exhibit);
+      if(s.mode==='ripple'&&transitions.matches&&this.active)this.pulse(switching?620:60);
       if(s.mode==='split'){
         const entering=was?.mode!=='split';
         if(entering && !Number.isFinite(angle?.yaw) && s.side==='both' && s.splitType!=='mri' && s.aperture===1 && transitions.matches && this.active){
@@ -245,6 +257,11 @@ export class Atlas {
         if(x>=1)this.folding=null;
         updatePosition(this.root,this.state);
       }
+      if(this.emission&&this.state.mode==='ripple'){
+        const elapsed=this.emission.elapsed+=dt;
+        this.state.wave=elapsed<0?-100:elapsed*.092;
+        if(this.state.wave>this.state.trace.maximum+70)this.endPulse();
+      }
       this.shutter.tick(now);
       if(this.score&&Number.isFinite(this.score.start)){
         const pos=this.score.position;
@@ -256,7 +273,7 @@ export class Atlas {
         }
       }
       this.paint();
-      if(this.motion||this.folding||this.wipe||this.spinning||this.score||this.tour&&!this.tour.paused)this.request();
+      if(this.motion||this.folding||this.emission||this.wipe||this.spinning||this.score||this.tour&&!this.tour.paused)this.request();
     });
   }
   paint(){
@@ -282,6 +299,7 @@ export class Atlas {
     this.shutter.update(c);
     instrument(this.root,c);
     updateSplitLabels(this.root,this.state,c);
+    if(this.state.mode==='ripple')this.exhibit.ripple.labels(this.root,this.state,c);
     if(this.state.mode==='split'){
       const word=c.w[1]>.02?'Inside':'Outside';
       const caption=this.q('[data-action="turn"] span');
@@ -318,6 +336,21 @@ export class Atlas {
     this.request();
   }
 
+  pulse(delay=0){
+    if(this.state?.mode!=='ripple')return;
+    this.emission={elapsed:-delay};
+    this.state.wave=-100;
+    const button=this.q('[data-action="pulse"]');
+    button.innerHTML=icon('stop')+'<span>Stop wave</span>';
+    this.request();
+  }
+  endPulse(){
+    if(!this.emission)return;
+    this.emission=0;
+    if(this.state)this.state.wave=-100;
+    this.q('[data-action="pulse"]').innerHTML=icon('play')+'<span>Send a wave</span>';
+    this.request();
+  }
   unpin(){this.q('.atlas-distance').hidden=true}
   spin(on){
     this.spinning=on;this.q('[data-action="spin"]').setAttribute('aria-pressed',on);
@@ -364,6 +397,19 @@ export class Atlas {
     if(x<0||x>=1||y<0||y>=1)return;
     const item=this.exhibit.pick(this.state,this.cam,x*this.canvas.width,y*this.canvas.height);
     if(item==null)return;
+    if(this.state.mode==='ripple'){
+      const s=this.state;
+      const next=s.marker==='a'?'b':'a';
+      if(item===s[next]){announce('Choose two different spots');return}
+      this.endPulse();
+      s[s.marker]=item;
+      s.marker=next;s.pair='custom';
+      this.exhibit.ripple.measure(this.exhibit.data.surface[0],s);
+      controls(this.root,s,this.exhibit);
+      if(transitions.matches)this.pulse();
+      this.request();
+      return;
+    }
     if(this.state.mode==='split'){
       const side=this.state.side==='both'?item:'both';
       this.load({...this.state,side,aperture:1},{reset:true,transition:false});
@@ -385,6 +431,7 @@ export class Atlas {
     pin.hidden=false;
   }
   stopPlayback(){
+    this.endPulse();
     if(this.sweep){
       clearInterval(this.sweep);this.sweep=0;
       this.q('[data-action="sweep"]').innerHTML=icon('play')+'<span>Play stack</span>';
@@ -490,6 +537,7 @@ export class Atlas {
       case 'top':this.orient('top');break;
       case 'spin':this.spin(!this.spinning);break;
       case 'expand':this.full(!this.root.hasAttribute('data-wide'));break;
+      case 'pulse':this.emission?this.endPulse():this.pulse();break;
       case 'unfold':{
         const direction=this.folding ? 1-this.folding.to : s.aperture<.5?1:0;
         const rotateBack=Math.abs(this.exhibit.renderer.cam.w[1]+1)>.0001;
@@ -559,9 +607,20 @@ export class Atlas {
       if(!b||!this.state)return;
       const {set,value}=b.dataset;
       const current=this.state[set];
-      if(String(current)===value)return;
+      if(String(current)===value&&set!=='pair')return;
       const parsed=typeof current==='number'?Number(value):typeof current==='boolean'?value==='true':value;
       const next={...this.state,[set]:parsed};
+      if(set==='marker'){
+        this.state.marker=value;
+        controls(this.root,this.state,this.exhibit);
+        return;
+      }
+      if(set==='pair'){
+        this.spin(false);
+        next.marker='a';
+        this.load(next,{reset:true,transition:true});
+        return;
+      }
       if(set==='side'||set==='splitType'){
         this.spin(false);
         if(set==='side'||next.splitType==='mri')next.aperture=1;
@@ -632,13 +691,19 @@ export class Atlas {
     },{passive:false});
     field.addEventListener('keydown',e=>{
       if(!this.state||this.tour)return;
+      if(e.key==='Enter'&&this.state.mode==='ripple'){
+        e.preventDefault();
+        const box=field.getBoundingClientRect();
+        this.hit({clientX:box.left+box.width/2,clientY:box.top+box.height/2});
+        return;
+      }
       const op={ArrowLeft:()=>this.rotate(-8,0),ArrowRight:()=>this.rotate(8,0),
         ArrowUp:()=>this.rotate(0,-8),ArrowDown:()=>this.rotate(0,8),
         '+':()=>this.zoom(1.18),'=':()=>this.zoom(1.18),'-':()=>this.zoom(1/1.18),
         Home:()=>this.reset(),' ':()=>this.spin(!this.spinning)}[e.key];
       if(op){e.preventDefault();op()}
     });
-    field.addEventListener('dblclick',()=>this.reset());
+    field.addEventListener('dblclick',()=>{if(this.state?.mode!=='ripple')this.reset()});
     field.addEventListener('webglcontextlost',e=>{
       e.preventDefault();this.pauseMedia();this.endTour();this.full(false);
       fallback(this.root,'The graphics session was interrupted.');

@@ -1,6 +1,6 @@
 import {Renderer,loadMesh,pigment,mix} from './atlas-render.js?v=3';
 import {once,maskedScan,regional,sectionZ} from './atlas-scans.js?v=2';
-import {regionFromId,regionFromSlug} from './atlas-regions.js?v=3';
+import {regionFromId,regionFromSlug,examples} from './atlas-regions.js?v=3';
 
 import {splitDefaults,splitDraw,splitView,sagittal} from './atlas-split.js?v=1';
 
@@ -11,7 +11,7 @@ const rgb=color=>{
   return colors.get(color);
 };
 export const defaults=()=>({
-  ...splitDefaults, mode:'surface', source:'surface', reveal:0, region:'brainstem', separate:.48,
+  ...splitDefaults, pair:'arch',marker:'a', mode:'surface', source:'surface', reveal:0, region:'brainstem', separate:.48,
   isolate:false, shell:true, key:'t1', slice:15, spread:false,
   palette:0, level:14, drift:.56, cut:Infinity
 });
@@ -30,11 +30,13 @@ const meshes=(name,progress)=>once('mesh-'+name,async()=>{
 });
 
 export function preset(state) {
+  const mood=examples[state.pair]||examples.arch;
   const cameras={
     surface:[27,18,198,[0,0,5]],
     split:[-90,0,194,[0,0,state.splitType==='mri'?0:14]],
     anatomy:[49,18,204,[0,0,-10]],
     layers:[51,43,201,[0,0,-13]],
+    ripple:[mood.yaw,mood.pitch,192,[0,0,5]],
     signal:[30,22,196,[0,0,3]],
     agreement:[-26,30,197,[0,0,6]]
   };
@@ -78,7 +80,11 @@ export class Exhibit {
       const {key}=state;
       tasks.push(maskedScan(key).then(data=>{this.sources[key]=data}));
     }
+    if(state.mode==='ripple'){
+      tasks.push(import('./atlas-ripple.js?v=1').then(tool=>{this.ripple=tool}));
+    }
     await Promise.all(tasks);
+    if(state.mode==='ripple')this.ripple.measure(this.data.surface[0],state);
   }
 
   pieces({region,isolate,separate}){
@@ -157,6 +163,8 @@ export class Exhibit {
     const {mode,source,level,palette,slice,spread,shell,isolate,key}=state;
     if(mode==='split'){
       splitDraw(r,state,this.data,this.sources.sagittal,pick);
+    } else if(mode==='ripple'){
+      this.ripple.draw(r,surface,state);
     } else if(mode==='anatomy'){
       if(shell&&!pick&&!isolate&&!regionFromSlug(state.region).outer)
         r.surface(surface,{style:1,alpha:.67});
@@ -197,6 +205,7 @@ export class Exhibit {
     }
   }
   pick(state,camera,x,y){
+    if(state.mode==='ripple')return this.ripple.pick(this.renderer,this.data.surface[0],x,y);
     if(!['agreement','anatomy','split'].includes(state.mode)&&!(state.mode==='surface'&&state.source==='surface'&&state.reveal))return;
     this.draw(state,camera,{pick:true});
     const rgba=this.renderer.sample(x,y);
