@@ -19,7 +19,7 @@ Open [the viewer](http://127.0.0.1:8765/) in a recent browser with WebGL 2. Serv
 | 3D atlas | `#brain2print` | Drag the divider across the pink surface, select a colored structure, then choose **See on MRI** to inspect the label on a full slice. |
 | Slice Studio | `#slices` | Browse native slices independently, compare two axial contrasts at `#contrast`, or follow linked crosshairs at `#linked-volume`. |
 | Volume Studio | `#volume` | Rotate the T2 volume, sweep a cut through it or use depth coloring to locate bright signal along a viewing ray. |
-| Print lab | `#print` | Try a material, choose a square bed, set the scale and export STL geometry in millimeters. |
+| Print lab | `#print` | Choose a stand, add lettering to Strata at `#print?model=strata`, or export a pair of hemispheres. All STLs use millimeters. |
 | Statistics | `#statistics` | Scrub the area chart, follow the matching outline and open the same level in the atlas or Slice Studio. |
 | AI interpretation | `#ai-interpretation` | Compare annotations with the images, inspect regional estimates and see how results vary by model and sequence. |
 
@@ -41,6 +41,8 @@ The anatomical slices are **5 mm thick with roughly 6.5 mm between centers**. Fi
 
 The default 155,822-triangle surface combines five tissue masks from a local implementation of [SynthSeg-robust 2.0](https://github.com/BBillot/SynthSeg). The colored structures come from the axial T1 labels alone. Set separation to zero to see estimated positions. The 17 selectable regions link to slice overlays, which can expose segmentation errors.
 
+- **Split** (`#split`) opens the left and right cerebral surfaces. Select one to face its inner folds, use Relief to see grooves and ridges, or switch to acquired sagittal T1 slices. The surface estimates can smooth over narrow grooves. Relief shows local shape and does not measure the anatomical depth of a sulcus.
+- **Ripple** (`#ripple`) compares the straight distance between two points with a shortest path along the mesh edges. Each contour marks another 10 mm along the mesh. The wave illustrates geometry only.
 - **Slice stack** (`#layers`) cuts the shell at native T1 or T2 levels. The expanded stack spaces five planes farther apart for visibility.
 - **Signal** (`#signal`) samples every third row and column inside the mask. In the optional audio, section area sets the bass note and mean display brightness sets the high note.
 - **Edge map** (`#agreement`) shows the largest of five distances from each surface vertex to the nearest boundary in each tissue mask. Shared errors may produce small distances.
@@ -64,6 +66,7 @@ Print lab opens with the Five Scans model on Halo. [Download the full collection
 | Five scans | The default atlas shell, also used for the AR models and cross-section chart. The chart covers 22 of 29 axial levels and includes enclosed cavities. Halo, Trestle, Strata and Pixel each cradle the same underside. |
 | [Flat halves](public/data/five-scans/guide.pdf) | One plane splits the complete Five Scans STL into two parts that print flat side down. Join both parts before mounting. |
 | [Medial folds](public/data/five-scans/medial.zip) | Two independently estimated cerebral shells. Their inside faces point up for printing. The brainstem and cerebellum are excluded. Keep these pieces separate. See the [build notes](tools/print/README.md). |
+| [Light print](public/data/five-scans/light-t2.zip) | Use **Light print** below an eligible slice or open `#print?model=light`. Choose from 122 slices across six series. The kit contains a translucent relief panel, a separate foot and printing instructions. Backlight color and brightness affect only the preview. |
 | Brain2Print | The full 96,828-triangle mesh fits the [Brain2Print stand](public/data/b2p-display-stand.json). The 40,000-triangle compact version is a separate simplification. Both miss some upper cortex and have flagged self-intersections. Read the [print notes](public/data/b2p-print-notes.txt) before slicing. |
 | HD-BET | The earlier T1 tissue envelope has its [own stand](public/data/print-edition.json). Its flat left and right print pieces follow a geometric cut. Their seam does not trace a segmented hemisphere boundary. |
 | Captured head | A smoothed outer surface from sagittal T1 includes scalp and facial soft tissue. Its lower crop is closed for printing. It cannot measure skull shape or intracranial capacity. |

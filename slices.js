@@ -1,6 +1,6 @@
 import { parseNativeNifti, createLinkedGrid, renderLinkedPlane } from './linked-volume.js?v=protected-nifti-1';
 
-import {Compare} from './contrast.js?v=2';
+import {Compare} from './contrast.js?v=3';
 const ASSET_VERSION = 'mri-display-2';
 
 export function sliceAssetUrl(file) {
@@ -555,7 +555,7 @@ export class SliceStudio {
     const loading = document.createElement('p'); loading.className = 'slice-status muted'; loading.setAttribute('role', 'status');
     loading.textContent = 'Loading original MRI slices…'; this.roots.native.replaceChildren(loading);
     try {
-      const { NativeViews } = await import('./native-slices.js?v=exhibit-2');
+      const { NativeViews } = await import('./native-slices.js?v=workshop-1');
       if (token !== this.token || this.disposed || this.mode !== 'native') return;
       this.native = new NativeViews(this.roots.native, {
         assetUrl: sliceAssetUrl, displayTransform: getSliceDisplayTransform,

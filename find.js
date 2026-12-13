@@ -10,6 +10,7 @@ const tools=[
   ['print?model=halo','Display stands','Halo, Trestle, Strata and Pixel bases','cube'],
   ['print?model=medial','Print the inner folds','Left and right hemisphere STLs','down'],
   ['print?model=flat','Flat halves','Split the original Five Scans print in two','down'],
+  ['print?model=light','Light print','Turn an MRI slice into a backlit lithophane and slotted stand','star'],
   ['split?view=relief','Ridges and grooves','Surface relief · gyri and sulci on both hemispheres','brain'],
   ['split?view=mri','Sagittal MRI','Cut through both sides at acquired T1 slices','scan'],
   ['ripple?path=crown','Distance over the crown','Measure a path along the mesh and a straight line in mm','pin'],

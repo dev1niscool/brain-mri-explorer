@@ -148,7 +148,7 @@
   <link rel="stylesheet" href="./native-slice-navigation.css?v=1">
   <link rel="stylesheet" href="./brain-volume-chart.css?v=scan-notes-1">
   <link rel="stylesheet" href="./atlas.css?v=3">
-  <link rel="stylesheet" href="./studios.css?v=2">
+  <link rel="stylesheet" href="./studios.css?v=3">
   <link rel="stylesheet" href="./section-profile.css?v=2">
   <link rel="stylesheet" href="./volume-lab.css?v=2">
   <link rel="stylesheet" href="./print-lab.css?v=3">
@@ -366,10 +366,12 @@
       </div>
       <section id="print-studio" aria-label="Print planner" data-project-type="display">
         <nav class="lab-projects" aria-label="Print projects">
-          <button type="button" data-project="display" aria-pressed="true"><span class="design-glyph" data-lab-icon="cube" aria-hidden="true"></span>Brain &amp; stands</button>
-          <button type="button" data-project="split" aria-pressed="false"><span class="design-glyph split-glyph" aria-hidden="true"></span>Split brain</button>
-          <button type="button" data-project="other" aria-pressed="false"><span class="design-glyph" data-lab-icon="brain" aria-hidden="true"></span>Other models</button>
+          <button type="button" data-project="display" aria-pressed="true"><span class="design-glyph" data-lab-icon="cube" aria-hidden="true"></span><span class="project-full">Brain &amp; stands</span><span class="project-short">Stands</span></button>
+          <button type="button" data-project="split" aria-pressed="false"><span class="design-glyph split-glyph" aria-hidden="true"></span><span class="project-full">Split brain</span><span class="project-short">Split</span></button>
+          <button type="button" data-project="light" aria-pressed="false"><span class="design-glyph" data-lab-icon="star" aria-hidden="true"></span>Light print</button>
+          <button type="button" data-project="other" aria-pressed="false"><span class="design-glyph" data-lab-icon="brain" aria-hidden="true"></span><span class="project-full">Other models</span><span class="project-short">Other</span></button>
         </nav>
+        <section id="lab-light" aria-label="Light print designer" hidden><p class="light-failure" role="status">Preparing light print…</p></section>
         <div class="lab-scene">
           <div class="lab-scene-head">
             <div class="lab-title">
@@ -532,6 +534,14 @@
       <section class="lab-library" aria-labelledby="lab-files">
         <h2 id="lab-files" tabindex="-1">Original files</h2>
         <p>These downloads stay at 100% with blank nameplates. The planner above exports scaled parts and custom lettering.</p>
+        <article>
+          <div><h3>Light prints</h3><p>Hold an MRI slice up to light. Both kits include a relief panel, its slotted foot and print instructions.</p></div>
+          <div class="lab-files">
+            <a href="#print?model=light">Design a panel →</a>
+            <a href="./public/data/five-scans/light-t2.zip" download="light-t2.zip">Axial T2 ↓</a>
+            <a href="./public/data/five-scans/light-sag.zip" download="light-sagittal.zip">Sagittal T1 ↓</a>
+          </div>
+        </article>
         <article>
           <div><h3>Five scans</h3><p>The same outer surface as the atlas. Use the planner above to make a smaller or larger version.</p><div id="surface-mesh-stats" class="lab-stats"></div></div>
           <div class="lab-files"><button data-print-original disabled>Five scans STL ↓</button></div>

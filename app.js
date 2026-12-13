@@ -149,7 +149,7 @@ async function navigate(view) {
   else if(sliceStudio)sliceStudio.route?.(location.hash.slice(1));
   if(view==='slices'&&!manifest)$('#slice-workspace').textContent=manifestError||'Loading the MRI series…';
   if(view==='slices'&&manifest&&!sliceStudio&&!sliceStudioPromise) {
-    sliceStudioPromise=import('./slices.js?v=exhibit-2').then(({SliceStudio})=>{
+    sliceStudioPromise=import('./slices.js?v=workshop-1').then(({SliceStudio})=>{
       if(activeView==='slices'){
         sliceStudio=new SliceStudio($('#slice-workspace'),manifest);
 

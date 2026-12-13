@@ -30,9 +30,19 @@ After the [atlas build](../atlas/README.md), use the same public display geometr
 ```sh
 python -B "$work/bin/atlas_inputs.py" public/data "$work"
 python -B "$work/bin/hemispheres.py" public/data "$work" "$work/out"
-python -B "$work/bin/sagittal.py" public/data "$work" "$work/out"
+python -B "$work/bin/native_cuts.py" public/data "$work" "$work/out"
 ```
 
 The two cerebral surfaces combine lateralized regions in the same five registered segmentation grids as the exterior. The algorithm lightly smooths each field and attenuates it where the two sides meet to avoid surface intersections. It fills enclosed cavities for printing and keeps the largest connected component. It does not recover an exact sulcal boundary. Both parts have 120,000 faces. The registration and the 1/128 mm storage grid do not improve the resolution of the source acquisitions.
 
-The sagittal cutaways use the original T1 display pixels at their acquired positions. The shell is transformed into image space to create the mask. Enclosed spaces are filled in the mask to show signal across internal cavities. This mode includes structures below the cerebrum. The anatomical pair and the geometric flat cut answer different questions.
+The sagittal T1 and coronal FLAIR cutaways use the original display pixels at their acquired positions. The shell is transformed into image space to create the mask. Enclosed spaces are filled in the mask to show signal across internal cavities. This mode includes structures below the cerebrum. The anatomical pair and the geometric flat cut answer different questions.
+
+## Backlit panels
+
+In Print lab, **Light print** turns the masked signal into a one-piece relief. The six series cover 122 choices. Only slices with a usable central image are offered. The front of the plate has the same left and right orientation as the unflipped scan viewer. We use sagittal front at left, axial front at top, and anatomical right on the viewer's left for axial and coronal sections.
+
+* A sampled 0.4 mm grid maps brightness to thickness using an illustrative exponential light transmission curve. Thickness is limited to 0.8–3.2 mm. Limiting the change between successive rows protects overhanging edges on the upright plate. The bottom tab is full thickness.
+* A separate 92 × 38 × 10 mm foot has a 3.72 mm slot with an open top, a 4 mm floor and an eased entry. Use the same scale for both parts. The [axial](../../public/data/five-scans/light-t2.zip) and [sagittal](../../public/data/five-scans/light-sag.zip) sample kits include print directions.
+* The website uses the same vertex data for the preview and export. Amber, ice and unlit are simulated lighting choices. No lamp or electronics are needed for the file. The screen preview is illustrative. Real results depend on the filament and slicer.
+
+Run `node tools/print/test-light.mjs` to check the mapping, plate, foot and available slices. Pass a fresh output directory to also export example files for slicing. Keep machine-specific instructions outside the repository.

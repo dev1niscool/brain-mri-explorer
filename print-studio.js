@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {OrbitControls} from './vendor/OrbitControls.js';
 import {STLLoader} from './vendor/STLLoader.js';
 import {mergeVertices} from './vendor/BufferGeometryUtils.js';
-import {loadMesh} from './atlas-render.js?v=2';
+import {loadMesh} from './atlas-render.js?v=3';
 import {icon, announce} from './studio-kit.js?v=2';
 import {marginMm, planPrint, stlCount} from './print-planner.js?v=3';
 
@@ -10,6 +10,7 @@ import {once} from './atlas-scans.js?v=2';
 import {MODES,PARTS,faceUp,projectFor,printRoute,printLink} from './print-models.js?v=1';
 import {offerFile,printArchive,pairNotes,fileFor} from './print-files.js?v=1';
 import {PlateEditor} from './plate-editor.js?v=1';
+import {lightLink,lightState} from './light-geometry.js?v=1';
 
 const VIEWS = {perspective:[1,.64,-.74], front:[0,0,-1], side:[1,0,0], top:[0,1,.000001]};
 const triangleText = n => n.toLocaleString('en-US') + ' triangles';
@@ -88,7 +89,7 @@ export class PrintStudio {
     this.root=root;
     // Use the plain-stand edition even if an older kit is cached.
     this.version=version+'-display3';
-    this.projects={display:'halo',split:'medial',other:'b2p'};
+    this.projects={display:'halo',split:'medial',light:'light',other:'b2p'};
     this.pose='together';
     this.preferences=matchMedia('(prefers-reduced-motion: no-preference)');
     this.events=new AbortController();
@@ -188,6 +189,12 @@ export class PrintStudio {
   }
 
   route(hash) {
+    const image=lightState(hash);
+    if(image){
+      if(this.lightActive&&this.lightState.key===image.key&&this.lightState.slice===image.slice)return;
+      return this.showLight(image);
+    }
+    if(hash==='#print'&&this.lightActive){this.record();return}
     const route=printRoute(hash);
     if(!route)return;
     if(this.mode && hash==='#print' && this.box) {
@@ -203,13 +210,42 @@ export class PrintStudio {
     return this.select(route.key,route.side);
   }
 
-  link() { return printLink(this.mode,this.scale.valueAsNumber,this.pose) }
+  link() {
+    return this.lightActive?lightLink(this.lightState):printLink(this.mode,this.scale.valueAsNumber,this.pose);
+  }
 
   record() {
-    if(this.active && this.mode && location.hash!==this.link()) history.replaceState(history.state,'',this.link());
+    if(this.active && (this.mode||this.lightActive) && location.hash!==this.link()) history.replaceState(history.state,'',this.link());
+  }
+
+  async showLight(state) {
+    const token=++this.selection;
+    this.stopLift();
+    this.box=null;
+    this.lightActive=true;this.lightState=state;
+    this.root.dataset.projectType='light';
+    this.root.dataset.designName='light';
+    for(const b of this.all('[data-project]'))b.setAttribute('aria-pressed',String(b.dataset.project==='light'));
+    const panel=this.q('#lab-light');
+    panel.hidden=false;
+    try{
+      const {LightPrint}=await import('./light-print.js?v=1');
+      if(this.disposed||token!==this.selection)return;
+      this.light??=new LightPrint(this);
+      await this.light.show(state);
+    }catch{
+      if(token!==this.selection)return;
+      panel.innerHTML='<p class="light-failure">Could not open the designer. <a href="./public/data/five-scans/light-t2.zip" download>Download the T2 panel and foot ↓</a></p>';
+      this.light?.dispose();this.light=null;
+    }
   }
 
   choose(key) {
+    if(key==='light'){
+      this.ready=this.showLight(this.lightState||{key:'t2',slice:16});
+      this.record();
+      return this.ready;
+    }
     this.ready=this.select(key, this.pose==='right'?'right':'left');
     this.record();
     return this.ready;
@@ -366,6 +402,10 @@ export class PrintStudio {
 
   async select(mode,side='left') {
     if(!Object.hasOwn(MODES,mode)||this.disposed)return false;
+    if(this.lightActive){
+      this.light?.leave();this.lightActive=false;
+      this.q('#lab-light').hidden=true;
+    }
     this.stopLift();
     this.mode=mode;
     this.model.value=mode;
@@ -382,6 +422,7 @@ export class PrintStudio {
     });
     if(this.bed)this.bed.visible=false;
     this.refreshControls();
+    this.resize();
     this.setReady(false);
     this.q('[data-print-triangles]').textContent='';
     this.q('[data-print-fit]').textContent='';
@@ -652,10 +693,15 @@ export class PrintStudio {
     this.on(this.renderer.domElement,'webglcontextlost',event=>{
       event.preventDefault();
       this.previewUnavailable=true;
-      this.showFallback();
+      if(this.lightActive)this.light?.setActive(this.active);
+      else this.showFallback();
     });
     this.on(this.renderer.domElement,'webglcontextrestored',()=>{
       this.previewUnavailable=false;
+      if(this.lightActive){
+        this.light?.setActive(this.active);
+        return;
+      }
       this.still.hidden=true;
       if(!this.box)return;
       this.status.hidden=true;
@@ -682,11 +728,13 @@ export class PrintStudio {
 
   setActive(active) {
     this.active=Boolean(active);
+    if(this.lightActive){this.light?.setActive(this.active);return}
     if(this.controls)this.controls.enabled=this.active&&Boolean(this.box)&&!this.previewUnavailable;
     if(this.active)this.resize();
   }
 
   resize() {
+    if(this.lightActive){this.light?.resize();return}
     if(!this.renderer||this.disposed||this.previewUnavailable)return;
     const {width,height}=this.holder.getBoundingClientRect();
     if(width<1||height<1)return;
@@ -831,10 +879,10 @@ export class PrintStudio {
   }
 
   draw() {
-    if(!this.active||this.disposed||this.previewUnavailable||!this.aspect||this.raf)return;
+    if(this.lightActive||!this.active||this.disposed||this.previewUnavailable||!this.aspect||this.raf)return;
     this.raf=requestAnimationFrame(()=>{
       this.raf=null;
-      if(!this.active||this.disposed||this.previewUnavailable)return;
+      if(this.lightActive||!this.active||this.disposed||this.previewUnavailable)return;
       if(this.box)this.fitCamera();
       this.renderer.render(this.scene,this.camera);
     });
@@ -847,6 +895,7 @@ export class PrintStudio {
     this.events.abort();
     cancelAnimationFrame(this.raf);
     this.observer?.disconnect();
+    this.light?.dispose();
     this.controls?.dispose();
     for(const mesh of [...this.group.children,...(this.bed?.children??[])]){
       mesh.geometry.dispose();

@@ -30,23 +30,29 @@ export function section(plane,index) {
   const u=rows.map(r=>512*r[1]), v=rows.map(r=>512*r[2]);
   const cross=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
   const length=Math.hypot(...cross);
-  const axis=cross.map(x=>x/length);
+  // X × Z points toward decreasing Y in a coronal grid. Orient the
+  // plane normal in increasing slice order for every native stack.
+  const sign=Math.sign(cross.reduce((sum,x,i)=>sum+x*rows[i][0],0));
+  const axis=cross.map(x=>sign*x/length);
   const cut=origin.reduce((sum,x,i)=>sum+x*axis[i],0);
   return {origin,u,v,axis,cut};
 }
 
-export function sagittal() {
-  return once('sagittal-cuts',async()=>{
+function registeredCuts(name,count,white,planeOrder){
+  return once(name+'-cuts',async()=>{
     const [info,texture]=await Promise.all([
-      readJSON('atlas/sagittal.json'),
-      gzipBytes(name=>'./public/data/atlas/'+name,'sagittal.bin.gz',26*512*512*2)
+      readJSON('atlas/'+name+'.json'),
+      gzipBytes(file=>'./public/data/atlas/'+file,name+'.bin.gz',count*512*512*2)
     ]);
-    // Window the public display signal. The alpha channel is the outline
-    // cut from the same exterior that will be clipped by this exact plane.
-    for(let i=0;i<texture.length;i+=2)texture[i]=Math.min(255,Math.round(texture[i]*255/89));
-    return {key:'sagittal',texture,frames:Array.from({length:26},(_,i)=>section(info.plane,i))};
+    // The two output channels are windowed public display signal and
+    // the mask cut by each acquired plane through the same exterior.
+    for(let i=0;i<texture.length;i+=2)texture[i]=Math.min(255,Math.round(texture[i]*255/white));
+    const ordered=info.plane.map(row=>planeOrder.map(k=>row[k]));
+    return {key:name,texture,frames:Array.from({length:count},(_,i)=>section(ordered,i))};
   });
 }
+export const sagittal=()=>registeredCuts('sagittal',26,89,[0,1,2,3]);
+export const coronal=()=>registeredCuts('coronal',34,82,[1,0,2,3]);
 
 const opened=s=>s.splitType==='mri'?1:s.aperture;
 const stack=(w,h)=>w<h*1.10;

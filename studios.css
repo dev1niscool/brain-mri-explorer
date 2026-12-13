@@ -134,3 +134,38 @@ main .view>.exhibit-related a span{color:#d6e6ff}
 .pair-frame .match-letter{padding:3px;background:#000e;border-radius:3px}
 .pair-frame .match-letter:is(.north,.south){left:50%;transform:translateX(-50%)}
 @media(max-width:799px){#view-slices .native-quick .slice-actions{flex-basis:100%}}
+
+/* Keep the exposed print controls tied to this acquired section. */
+#view-slices .slice-light,.pair-print,.pair-print span,.pair-print a {
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+  font:580 .85rem/1.35 var(--exhibit-sans);
+  text-decoration:none;
+  color:#ffe1ae;
+}
+#view-slices .slice-light {
+  padding:.42rem 1rem;
+  min-height:45px;
+  border-top:1px solid #2c4059;
+  background:linear-gradient(108deg,#86521a29,transparent);
+}
+.slice-light .ui-icon:last-child{margin-left:auto}
+#view-slices .slice-light:not([href]){background:none;color:#a9bdd6}
+.slice-light:not([href]) .ui-icon:last-child{display:none}
+#view-slices .slice-light[href]:hover,.pair-print a:hover{background-color:#f9ba6620;color:#fff0d6}
+.pair-print>span{margin-right:auto}
+.pair-print a {
+  justify-content:center;
+  padding:.4rem .67rem;
+  min-height:42px;
+  border:1px solid #daa86d56;
+  border-radius:10px;
+  background:#79471921;
+}
+#view-slices .slice-light[hidden],.pair-print[hidden]{display:none}
+@media(max-width:380px){
+  .pair-print{gap:.35rem}
+  .pair-print a{padding-inline:.4rem;font-size:.76rem}
+  .pair-print span .ui-icon{display:none}
+}

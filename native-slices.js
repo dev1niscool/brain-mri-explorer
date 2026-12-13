@@ -1,3 +1,8 @@
+import {lightSpecs, lightLink} from './light-geometry.js?v=1';
+import {icon} from './studio-kit.js?v=2';
+
+const PRINT_KEYS = { axial: 't1', sagittal: 'sag', coronal: 'cor' };
+
 const PLANE_NAMES = { axial: 'Axial', coronal: 'Coronal', sagittal: 'Sagittal' };
 
 /** Check only the geometry used by the viewer; labels are always assigned as text. */
@@ -154,7 +159,11 @@ export class NativeViews {
       const info = this.el('p', 'slice-notes muted', 'Loading acquired pixels…'); info.style.padding = '0 18px';
       const strip = this.el('div', 'native-slice-strip'); strip.hidden = true;
       strip.setAttribute('role', 'group'); strip.setAttribute('aria-label', `Jump to ${plane.id} slice`);
-      panel.append(heading, wrap, label, strip, info); this.grid.append(panel);
+      const print = this.el('a', 'slice-light');
+      print.hidden = true;
+      print.innerHTML = icon('star') + '<span></span>' + icon('right');
+      plane.print = print;
+      panel.append(heading, wrap, label, strip, info, print); this.grid.append(panel);
       Object.assign(plane, { panel, button, acquisition, output, canvas, slider, strip, info, source: document.createElement('canvas') });
       this.on(slider, 'input', () => { this.setActive(plane.id); this.setIndex(plane, Number(slider.value)); });
       this.on(canvas, 'click', () => this.setActive(plane.id));
@@ -320,8 +329,27 @@ export class NativeViews {
     if (this.frame || this.disposed || this.suspended) return;
     this.frame = requestAnimationFrame(() => { this.frame = 0; this.render(); });
   }
+  updatePrintLink(plane) {
+    const key = PRINT_KEYS[plane.id];
+    const { first, last } = lightSpecs[key];
+    const slice = plane.index + 1;
+    const link = plane.print;
+    link.hidden = !plane.volume;
+    if (link.hidden) return;
+    const label = link.querySelector('span');
+    if (slice < first || slice > last) {
+      link.removeAttribute('href');
+      link.removeAttribute('aria-label');
+      label.textContent = 'Light prints for slices ' + first + '–' + last;
+    } else {
+      link.href = lightLink({key, slice});
+      link.setAttribute('aria-label', 'Make a light print of ' + plane.name.toLowerCase() + ' slice ' + slice);
+      label.textContent = 'Light print · Slice ' + slice;
+    }
+  }
   render() {
     for (const plane of this.planes) {
+      this.updatePrintLink(plane);
       const canvas = plane.canvas;
       const size = Math.min(1200, Math.max(240, Math.round((canvas.getBoundingClientRect().width || 400) * Math.min(window.devicePixelRatio || 1, 2))));
       if (canvas.width !== size || canvas.height !== size) { canvas.width = size; canvas.height = size; }

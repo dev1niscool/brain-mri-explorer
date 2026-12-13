@@ -199,3 +199,120 @@
  [data-label-jump]{font-size:.8rem}
  .lab-editions button img{object-fit:contain;background:#1a365c}
 }
+
+/* A light print uses its own workbench and the same renderer as the stands. */
+.project-short{display:none}
+#print-studio[data-project-type="light"]>:is(.lab-scene,.lab-config,.lab-caption){display:none}
+#lab-light{
+  grid-column:1/-1;grid-row:2/-1;display:grid;grid-template-columns:minmax(0,1fr) clamp(332px,30vw,438px);
+  --lamp-glow:255 164 86;--backlight:1
+}
+#lab-light[data-light=cool]{--lamp-glow:97 199 255}
+.light-failure{grid-column:1/-1;margin:auto;padding:4rem 1rem}
+.lamp-case{position:relative;min-width:0;display:flex;flex-direction:column;isolation:isolate;
+  background:radial-gradient(ellipse 70% 85% at 50% 45%,#253e5b,#0c192d 74%),#081426}
+.lamp-case::before{content:"";position:absolute;z-index:-1;inset:0;
+  background:radial-gradient(ellipse 45% 75% at 50% 50%,rgb(var(--lamp-glow)/.49),rgb(var(--lamp-glow)/.05) 68%,transparent 98%);
+  opacity:var(--backlight);transition:background .23s}
+.lamp-case::after{content:"";position:absolute;z-index:-1;inset:0;
+  background:radial-gradient(circle,#b3cdff36 .6px,transparent .9px) center/21px 21px;
+  mask-image:radial-gradient(ellipse 76% 60%,transparent 27%,#000 66%,transparent)}
+.light-head,.light-footline,.light-line,.light-files>div:first-child{
+  display:flex;align-items:center;justify-content:space-between;gap:.7rem
+}
+.light-head{padding:calc(.72 * var(--lab-pad)) var(--lab-pad) 0}
+#view-print .light-head h2{font:560 clamp(1.21rem,2vw,1.65rem)/1.2 var(--display);margin:0;letter-spacing:-.045em}
+.light-head .studio-switch{width:fit-content}
+.light-head .studio-switch button{white-space:nowrap;flex:1 0 auto;font-size:.84rem;min-height:37px;padding-inline:1.08rem}
+.light-footline{padding:.5rem var(--lab-pad) var(--lab-pad);color:#b8cbdf;font-size:.81rem}
+.light-footline [data-lamp-caption]{color:#d0e3f8;font:500 .77rem/1.3 var(--mono)}
+.light-footline [data-lamp-tip]{display:inline-flex;align-items:center;gap:.45rem}
+.light-footline .ui-icon{width:15px;height:15px}
+.light-stage{flex:1;position:relative;display:grid;place-items:center;min-height:clamp(346px,48svh,608px);
+  cursor:grab;touch-action:none;outline-offset:-2px}
+.light-stage:active{cursor:grabbing}
+#lab-light .light-stage canvas{width:100%;height:100%;position:absolute;inset:0;display:block}
+#lab-light .light-stage .light-still{height:88%;width:auto;aspect-ratio:251/267;max-width:88%;
+  inset:auto;object-fit:contain;box-shadow:0 0 25px #a8cdef36}
+.flat-preview .light-stage{cursor:default;touch-action:auto}
+.light-note{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:.92rem;
+  color:#dbe9ff;background:#09162be6;padding:.7rem 1rem;border-radius:12px;text-align:center}
+.light-note button,.light-failure a{color:#b5dcff;text-underline-offset:4px;text-decoration:underline}
+.light-settings{display:flex;flex-direction:column;gap:clamp(.98rem,2svh,1.7rem);min-width:0;
+  border-left:1px solid #294264;background:#0d1b30;padding:var(--lab-pad)}
+.light-line label,.light-files strong{font:530 .95rem/1.3 var(--exhibit-sans);color:#ecf2ff}
+.light-line output,.light-files>div:first-child>span{font:500 .8rem/1.4 var(--mono);color:#b4d1f6}
+#view-print #light-series{width:auto;color:#eaf3ff;background:#17324f;border:1px solid #3e5775;
+  border-radius:10px;min-height:40px;padding:.45rem .65rem;cursor:pointer;font:520 .97rem/1.3 var(--exhibit-sans)}
+.light-jog{display:grid;grid-template-columns:38px minmax(0,1fr) 38px;gap:12px;align-items:center;margin-top:.46rem}
+.light-jog button{display:grid;place-items:center;width:38px;height:38px;border:1px solid #314969;
+  border-radius:10px;background:#10253d;color:#cde1f9}
+.light-jog button:disabled{opacity:.4}
+.light-jog button:enabled:hover{background:#28486b}
+.light-jog .ui-icon{width:18px;height:18px}
+#lab-light input[type=range]{display:block;width:100%;height:32px;margin:0;cursor:ew-resize;appearance:none;background:none;--knob:#b1d6ff}
+#view-print #lamp-strength{margin:.26rem 0 .5rem;--knob:rgb(var(--lamp-glow))}
+#lab-light input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:7px;
+  background:linear-gradient(90deg,var(--knob) var(--lamp-fill,50%),#384d6e var(--lamp-fill,50%))}
+#lab-light input[type=range]::-webkit-slider-thumb{appearance:none;width:17px;height:17px;margin-top:-6px;
+  border-radius:50%;background:var(--knob);border:1.5px solid #f5f9ff;box-shadow:0 0 0 4px #b0d6ff1a}
+#lab-light input[type=range]::-moz-range-track{height:5px;background:#384d6e;border-radius:7px}
+#lab-light input[type=range]::-moz-range-progress{height:5px;background:var(--knob);border-radius:7px}
+#lab-light input[type=range]::-moz-range-thumb{height:15px;width:15px;background:var(--knob);border:1.5px solid #f5f9ff;border-radius:50%}
+.lamps .studio-switch button{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;font-size:.84rem}
+.lamps .studio-switch i{width:10px;height:10px;border-radius:50%;background:#ffbf7b;box-shadow:0 0 10px #ffaf5155}
+.lamps .studio-switch [data-warm=cool] i{background:#9ce5ff;box-shadow:0 0 10px #89c9fe55}
+.light-files{margin-top:auto;border-top:1px solid #2a4361;padding-top:1rem}
+.light-files>div:first-child{gap:7px;flex-wrap:wrap}
+.light-files p{font:450 .855rem/1.48 var(--exhibit-sans);color:#adbed8;margin:.55rem 0 .92rem}
+#light-kit{width:100%;min-height:46px}
+.light-links{display:flex;justify-content:space-between;gap:.4rem;margin:.29rem 0 -.4rem}
+.light-links button{font:540 .85rem/1.2 var(--exhibit-sans);color:#bddafb;min-height:39px;display:flex;
+  align-items:center;justify-content:center;gap:.35rem;padding:0}
+.light-links button:disabled,#light-kit:disabled{opacity:.36}
+.light-links button:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.light-links .ui-icon{width:15px;height:15px}
+.light-guide{grid-column:1/-1;border-top:1px solid #2b4262;padding:0 var(--lab-pad);background:#0b192d}
+.light-guide summary{list-style:none;cursor:pointer;color:#cee2fe;font:540 .92rem/1.32 var(--exhibit-sans);padding:.96rem 0}
+.light-guide summary::-webkit-details-marker{display:none}
+.light-guide summary:after{content:"+";float:right;color:#b5d7fb;font:500 1.15rem/1 var(--mono)}
+.light-guide[open] summary:after{content:"−"}
+.light-guide>div{display:grid;grid-template-columns:repeat(3,1fr);gap:1.85rem;padding-bottom:1.75rem}
+.light-guide p{font-size:.87rem;line-height:1.56;margin:.05rem 0;color:#adbed6}
+.light-guide p b{color:#ecf2fa;font-weight:570}
+@media(max-width:785px){
+  #lab-light{display:block}
+  .light-settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.1rem 1.6rem;
+    border:0;border-top:1px solid #2e4868}
+  .light-settings>.light-level{grid-column:1/-1;grid-row:2}
+  .light-files{grid-column:1/-1;margin:0}
+  .light-stage{height:clamp(235px,41svh,464px);min-height:0;flex:none}
+  .light-footline{padding-block:.17rem 1.05rem}
+  .light-guide>div{grid-template-columns:1fr;gap:1rem}
+  .lab-projects{gap:.57rem}
+  .lab-projects button{gap:.39rem;font-size:.89rem}
+}
+@media(max-width:654px){
+  .lab-projects .design-glyph,.project-full{display:none}
+  .project-short{display:block}
+  .lab-projects{justify-content:space-between;padding-inline:clamp(16px,6vw,40px)}
+  .lab-projects button{min-height:48px;font-size:clamp(.76rem,3.55vw,.92rem)}
+  .light-settings{grid-template-columns:minmax(0,1fr);gap:1rem}
+  .light-head .studio-switch button{font-size:.76rem;padding-inline:.7rem;min-height:34px}
+  .light-footline,.light-footline [data-lamp-caption]{font-size:.75rem}
+  .light-line label,.light-files strong{font-size:.89rem}
+  .light-settings .light-line output{font-size:.79rem}
+  .light-files>div:first-child>span{font-size:.76rem}
+  #view-print #light-series{font-size:1rem}
+  .lamps .studio-switch button{min-height:37px}
+  .light-stage{height:clamp(216px,min(79vw,36svh),389px)}
+}
+@media(max-width:359px){
+  .light-head{gap:4px}
+  #view-print .light-head h2{font-size:1.07rem}
+  .light-head .studio-switch button{padding-inline:.56rem}
+  .light-footline{font-size:.7rem}
+  .light-links button{font-size:.77rem}
+  .lamps .studio-switch button{padding-inline:.32rem}
+  .light-files>div:first-child>span{font-size:.66rem}
+}

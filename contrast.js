@@ -1,3 +1,4 @@
+import {lightSpecs,lightLink} from './light-geometry.js?v=1';
 import {nativeScan,contrastNames,sliceSize} from './atlas-scans.js?v=2';
 import {action,call,icon,segment,announce} from './studio-kit.js?v=2';
 
@@ -81,6 +82,10 @@ export class Compare {
         </div>
         <div class="pair-foot">${call('reset','Reset','reset')}${call('save','Save PNG','camera')}</div>
         <div class="pair-notes"></div>
+        <div class="pair-print">
+          <span>${icon('star')} Light print</span>
+          <a></a><a></a>
+        </div>
         <a href="#layers" class="pair-back">${icon('cube')} <span>Open this slice in 3D</span> ${icon('right')}</a>
       </div>
     </div>
@@ -173,6 +178,17 @@ export class Compare {
     q('#pair-light').value=Math.round(this.exposure*100);
     q('.studio-range output').textContent=Math.round(this.exposure*100)+'%';
     for(const btn of this.root.querySelectorAll('[data-set=pattern]'))btn.setAttribute('aria-pressed',btn.dataset.value===this.pattern);
+    const slice=this.z+1;
+    const print=q('.pair-print');
+    const sides=[this.left,this.right];
+    print.hidden=!this.ready||sides.some(id=>slice<lightSpecs[id].first||slice>lightSpecs[id].last);
+    print.querySelectorAll('a').forEach((link,i)=>{
+      if(print.hidden){link.removeAttribute('href');return}
+      const key=sides[i],title=contrastNames[key];
+      link.textContent=title+' ↗';
+      link.href=lightLink({key,slice});
+      link.setAttribute('aria-label','Make a light print of '+title+' slice '+slice);
+    });
     const key=[this.left,this.right].find(k=>k==='t1'||k==='t2');
     q('.pair-back').hidden=!key||this.z<4||this.z>25;
     q('.pair-back').href='#layers?contrast='+key+'&slice='+(this.z+1);
