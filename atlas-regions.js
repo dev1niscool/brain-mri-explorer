@@ -44,11 +44,12 @@ export const regionFromId=id=>structures.find(r=>r.ids.includes(id));
 export const regionFromSlug=slug=>structures.find(r=>r.slug===slug);
 export const modes=[
   ['surface','Surface','Drag the divider to look through the folds. Select a colored structure to explore it.'],
+  ['split','Split','Open the two sides of the cerebrum. Select a half to see its inner surface up close.'],
   ['anatomy','Anatomy','Pick a structure in 3D, then find the same label on a full MRI slice.'],
   ['layers','Slice stack','Move a real MRI slice through the model. Each stop is an acquired plane.'],
   ['signal','Signal','Interior points sample the MRI. Listen as the scan moves from the base to the crown.'],
   ['agreement','Edge map','Where do the five tissue outlines differ? Pick a spot to measure the spread.']
 ];
-export const sceneRoutes=['brain2print','anatomy','layers','signal','agreement'];
+export const sceneRoutes=['brain2print','split','anatomy','layers','signal','agreement'];
 export const sceneFromHash=fragment=>fragment.startsWith('region-')&&regionFromSlug(fragment.slice(7))
   ?'anatomy':modes[sceneRoutes.indexOf(fragment)]?.[0];

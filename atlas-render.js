@@ -104,19 +104,26 @@ export const projection=`uniform vec3 rightAxis,upAxis,eye,center,scale;
 vec3 view(vec3 p) {return vec3(dot(p,rightAxis), dot(p,upAxis), dot(p,eye));}
 vec4 place(vec3 p){return vec4(view(p-center)*scale,1.0);}
 `;
+const rigid=`uniform vec3 shift,turn;
+vec3 rotateZ(vec3 p){
+  return vec3(turn.x*p.x-turn.y*p.y,turn.y*p.x+turn.x*p.y,p.z);
+}`;
+const noTurn=[1,0,0],vertical=[0,0,1];
 const surfaceVS=`#version 300 es
 precision highp float;
 layout(location=0) in vec3 position;
 layout(location=1) in vec3 normal;
 layout(location=2) in float exposure;
 layout(location=3) in float extra;
-uniform vec3 shift;
+${rigid}
+uniform vec3 cutAxis;
 ${projection}
 out vec3 N,world;
-out float ao,field;
+out float ao,field,planePosition;
 void main(){
-  N=view(normal);
-  world=position+shift;
+  N=view(rotateZ(normal));
+  world=rotateZ(position)+shift;
+  planePosition=dot(position,cutAxis);
   gl_Position=place(world);
   ao=exposure;
   field=extra;
@@ -125,13 +132,13 @@ void main(){
 const surfaceFS=`#version 300 es
 precision highp float;
 in vec3 N,world;
-in float ao,field;
+in float ao,field,planePosition;
 uniform vec3 tint;
 uniform float alpha,cut,cutSign,frost,skin,beam,beamWidth;
 uniform int style;
 out vec4 color;
 void main() {
-  if(cutSign*(world.z-cut)>0.0)discard;
+  if(cutSign*(planePosition-cut)>0.0)discard;
   vec3 n=normalize(N);
   float nz=max(n.z,0.0);
   float occ=clamp(ao*1.07,0.0,1.0);
@@ -180,8 +187,19 @@ void main() {
     rgb=hue*(.47+.59*broad)*(.65+.35*occ)+.11*shine+.105*rim;
   }
   if(style==4){color=vec4(field,0.,0.,1.);return;}
+  if(style==6){
+    // Signed departure from the local, edge-smoothed surface.
+    float relief=field*2.-1.;
+    float recess=smoothstep(.045,.51,-relief);
+    float ridge=smoothstep(.06,.62,relief);
+    vec3 base=mix(vec3(.43,.59,.84),vec3(.16,.9,.94),recess);
+    base=mix(base,vec3(1.,.68,.61),ridge);
+    base=mix(base,vec3(1.,.9,.72),smoothstep(.63,1.,relief));
+    rgb=base*(.45+.58*broad)*(.63+.37*occ)+.11*shine+.125*rim;
+    rgb+=recess*vec3(.02,.105,.11);
+  }
   rgb+=highlight*vec3(.28,.45,.58)*(.43+.57*occ);
-  if(cutSign!=0.)rgb+=vec3(.56,.61,.58)*clamp(1.-abs(world.z-cut)/.74,0.,1.);
+  if(cutSign!=0.)rgb+=vec3(.56,.61,.58)*clamp(1.-abs(planePosition-cut)/.74,0.,1.);
   color=vec4(mix(rgb,vec3(.48,.62,.82)*(.25+.48*broad)*(.65+.35*occ),frost),alpha);
 }
 `;
@@ -191,19 +209,20 @@ void main() {
 const layerVS=`#version 300 es
 precision highp float;
 ${projection}
-uniform float height;
+${rigid}
+uniform vec3 origin,axisU,axisV;
 out vec2 uv;
 void main(){
   uv=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));
-  vec3 p=vec3(uv*240.0256-vec2(120.,108.),height);
-  gl_Position=place(p);
+  vec3 p=origin+axisU*uv.x+axisV*uv.y;
+  gl_Position=place(rotateZ(p)+shift);
 }
 `;
 const layerFS=`#version 300 es
 precision highp float;
 precision highp sampler2DArray;
 uniform sampler2DArray scan;
-uniform float index,alpha,emphasis;
+uniform float index,alpha,emphasis,identify;
 in vec2 uv;
 out vec4 color;
 void main(){
@@ -211,6 +230,7 @@ void main(){
   vec3 coord=vec3(uv,index);
   vec2 sampleValue=texture(scan,coord).rg;
   if(sampleValue.y<.46)discard;
+  if(identify>0.){color=vec4(identify,0.,0.,1.);return;}
   float v=pow(clamp(sampleValue.x*1.22,0.,1.),.88);
   vec2 a=vec2(.0036,0.);
   float inside=min(min(texture(scan,coord+vec3(a.xy,0)).g,texture(scan,coord-vec3(a.xy,0)).g),
@@ -390,12 +410,13 @@ export class Renderer {
     uni.rightAxis(cam.u);uni.upAxis(cam.v);uni.eye(cam.w);uni.center(cam.center);uni.scale(cam.scale);
     return uni;
   }
-  surface(mesh,{color=[1,.655,.65],shift=black,alpha=1,cut=0,cutSign=0,style=0,skin=1,frost=0}={}) {
+  surface(mesh,{color=[1,.655,.65],shift=black,turn=noTurn,alpha=1,cut=0,cutSign=0,axis=vertical,style=0,skin=1,frost=0}={}) {
     const gl=this.gl;
     const {vao}=this.upload(mesh);
     gl.bindVertexArray(vao);
     const u=this.use('surface');
     u.beam(this.beam<0?-1e5:this.beam);u.beamWidth(Math.max(1,this.cam.size*1.18));
+    u.turn(turn);u.cutAxis(axis);
     u.tint(color);u.shift(shift);u.alpha(alpha);u.cut(cut);u.cutSign(cutSign);u.style(style);u.skin(skin);u.frost(frost);
     gl.enable(gl.CULL_FACE);gl.enable(gl.DEPTH_TEST);
     if(alpha<1||style===1||style===5)gl.enable(gl.BLEND);else gl.disable(gl.BLEND);
@@ -419,7 +440,8 @@ export class Renderer {
       gl.bindTexture(gl.TEXTURE_2D_ARRAY,this.textures.get(source.key));
       return;
     }
-    if(source.texture.length!==512*512*29*2)throw new Error('Unexpected voxel count');
+    const layers=source.frames?.length||29;
+    if(source.texture.length!==512*512*layers*2)throw new Error('Unexpected voxel count');
     const texture=gl.createTexture();
     const target=gl.TEXTURE_2D_ARRAY;
     gl.bindTexture(target,texture);
@@ -427,16 +449,19 @@ export class Renderer {
     gl.texParameteri(target,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.texParameteri(target,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
     gl.texParameteri(target,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-    gl.texImage3D(target,0,gl.RG8,512,512,29,0,gl.RG,gl.UNSIGNED_BYTE,source.texture);
+    gl.texImage3D(target,0,gl.RG8,512,512,layers,0,gl.RG,gl.UNSIGNED_BYTE,source.texture);
     this.textures.set(source.key,texture);
   }
-  plane(scan,index,height,emphasis=1,alpha=1){
+  plane(scan,index,height,emphasis=1,alpha=1,{frame,shift=black,turn=noTurn,picking=false,sign}={}){
     const gl=this.gl;
     this.programs.layer??=compile(gl,layerVS,layerFS);
     gl.bindVertexArray(null);
     const u=this.use('layer');
     this.bindScan(scan);
-    u.index(index);u.height(height);u.scan(0);u.alpha(alpha);u.emphasis(emphasis);
+    u.origin(frame?.origin||[-120,-108,height]);
+    u.axisU(frame?.u||[240.0256,0,0]);u.axisV(frame?.v||[0,240.0256,0]);
+    u.shift(shift);u.turn(turn);u.identify(picking?(sign<0?1:2)/255:0);
+    u.index(index);u.scan(0);u.alpha(alpha);u.emphasis(emphasis);
     gl.enable(gl.DEPTH_TEST);
     gl.disable(gl.CULL_FACE);
     gl.enable(gl.BLEND);

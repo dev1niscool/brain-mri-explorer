@@ -1,6 +1,8 @@
-import {Renderer,loadMesh,pigment,mix} from './atlas-render.js?v=2';
+import {Renderer,loadMesh,pigment,mix} from './atlas-render.js?v=3';
 import {once,maskedScan,regional,sectionZ} from './atlas-scans.js?v=2';
-import {regionFromId,regionFromSlug} from './atlas-regions.js?v=2';
+import {regionFromId,regionFromSlug} from './atlas-regions.js?v=3';
+
+import {splitDefaults,splitDraw,splitView,sagittal} from './atlas-split.js?v=1';
 
 const asset=name=>'./public/data/atlas/'+name+'.bin.gz';
 const colors=new Map();
@@ -9,7 +11,7 @@ const rgb=color=>{
   return colors.get(color);
 };
 export const defaults=()=>({
-  mode:'surface', source:'surface', reveal:0, region:'brainstem', separate:.48,
+  ...splitDefaults, mode:'surface', source:'surface', reveal:0, region:'brainstem', separate:.48,
   isolate:false, shell:true, key:'t1', slice:15, spread:false,
   palette:0, level:14, drift:.56, cut:Infinity
 });
@@ -30,6 +32,7 @@ const meshes=(name,progress)=>once('mesh-'+name,async()=>{
 export function preset(state) {
   const cameras={
     surface:[27,18,198,[0,0,5]],
+    split:[-90,0,194,[0,0,state.splitType==='mri'?0:14]],
     anatomy:[49,18,204,[0,0,-10]],
     layers:[51,43,201,[0,0,-13]],
     signal:[30,22,196,[0,0,3]],
@@ -61,6 +64,10 @@ export class Exhibit {
     if(state.mode==='surface'&&state.source==='surface'&&state.reveal>0){
       // A failure of the optional cutaway must never take away the surface.
       tasks.push(load('inner').catch(()=>{state.reveal=0}));
+    }
+    if(state.mode==='split'){
+      if(state.splitType==='mri')tasks.push(sagittal().then(data=>this.sources.sagittal=data));
+      else tasks.push(load('hemispheres'));
     }
     if(state.mode==='anatomy'){
       tasks.push(load('inner'),regional().then(records=>{this.records=records}));
@@ -104,7 +111,9 @@ export class Exhibit {
   }
 
   draw(state,camera,{bg=null,pick=false,transition}={}){
-    const r=this.renderer,cam=r.begin(camera,bg);
+    const r=this.renderer;
+    const fit=state.mode==='split'?splitView(state,camera,this.canvas.width,this.canvas.height):camera;
+    const cam=r.begin(fit,bg);
     try {
       if(transition){
         const {prior,t,dir}=transition;
@@ -146,7 +155,9 @@ export class Exhibit {
     }
     if(state.mode==='surface'&&pick)return;
     const {mode,source,level,palette,slice,spread,shell,isolate,key}=state;
-    if(mode==='anatomy'){
+    if(mode==='split'){
+      splitDraw(r,state,this.data,this.sources.sagittal,pick);
+    } else if(mode==='anatomy'){
       if(shell&&!pick&&!isolate&&!regionFromSlug(state.region).outer)
         r.surface(surface,{style:1,alpha:.67});
       const parts=this.pieces(state);
@@ -186,11 +197,12 @@ export class Exhibit {
     }
   }
   pick(state,camera,x,y){
-    if(!['agreement','anatomy'].includes(state.mode)&&!(state.mode==='surface'&&state.source==='surface'&&state.reveal))return;
+    if(!['agreement','anatomy','split'].includes(state.mode)&&!(state.mode==='surface'&&state.source==='surface'&&state.reveal))return;
     this.draw(state,camera,{pick:true});
     const rgba=this.renderer.sample(x,y);
     this.draw(state,camera);
     if(rgba[3]<245)return;
+    if(state.mode==='split')return rgba[0]===1?'left':rgba[0]===2?'right':null;
     return state.mode==='agreement'?rgba[0]/32:regionFromId(rgba[0]);
   }
   anchor(state,cam){

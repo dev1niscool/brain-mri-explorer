@@ -1,4 +1,4 @@
-import {defaults} from './atlas-scene.js?v=2';
+import {defaults} from './atlas-scene.js?v=3';
 
 export const duration=36;
 const beats=[

@@ -1,5 +1,5 @@
 import {action,call,icon,segment} from './studio-kit.js?v=2';
-import {modes,structures,sceneRoutes,regionFromSlug} from './atlas-regions.js?v=2';
+import {modes,structures,sceneRoutes,regionFromSlug} from './atlas-regions.js?v=3';
 
 function range(id,label,min,max){
   return `<div class="studio-range">
@@ -14,8 +14,14 @@ const angleNames=[['default','Oblique'],['left','Left'],['right','Right'],['fron
 
 export function mount(root) {
   const q=x=>root.querySelector(x);
+  q('.scene-strip').style.setProperty('--scenes',modes.length);
   q('.scene-strip').innerHTML=modes.map(([id,label],i)=>
     `<a href="#${sceneRoutes[i]}" data-scene="${id}"><img width="66" height="54" src="./public/data/atlas/${id}.webp" alt=""><span>${label}</span></a>`).join('');
+  q('.atlas-viewport').insertAdjacentHTML('beforeend',`
+    <div class="split-labels" hidden>
+      <button data-set="side" data-value="left" aria-label="Focus left hemisphere"><b>L</b><span>Left</span></button>
+      <button data-set="side" data-value="right" aria-label="Focus right hemisphere"><b>R</b><span>Right</span></button>
+    </div>`);
   q('.atlas-camera').innerHTML=action('copy','Copy link to view')+action('camera','Make a wallpaper')+action('expand','Expand view',undefined,false);
   q('.atlas-zoom').innerHTML=action('plus','Zoom in')+action('minus','Zoom out')+action('reset','Reset view')+action('spin','Auto-rotate',undefined,false);
   q('.atlas-direction').innerHTML=`<canvas width="190" height="190" aria-hidden="true"></canvas>
@@ -31,6 +37,23 @@ export function mount(root) {
       <dl class="atlas-facts"></dl>
       ${call('reveal','Whole surface','brain','shutter-toggle')}
       <div class="atlas-scene-link">${link('#anatomy','Explore inside','cube')}</div>
+    </div>
+    <div data-panel="split" class="atlas-options" hidden>
+      ${segment('splitType','Inside view',[['folds','Folds'],['relief','Relief'],['mri','MRI']])}
+      ${segment('side','Hemisphere',[['both','Both'],['left','Left'],['right','Right']])}
+      <div class="split-slider">
+        ${range('aperture','Open',0,100)}
+        ${range('depth','T1 slice',1,9)}
+      </div>
+      <div class="anatomy-options split-actions">
+        ${call('unfold','Close','swap')}
+        ${call('turn','Outside','spin')}
+      </div>
+      <div class="split-study">
+        <div class="relief-scale" hidden><span>Groove</span><i></i><span>Ridge</span></div>
+        <p class="atlas-blurb"></p>
+      </div>
+      <a class="studio-action studio-highlight" href="#print?model=medial">${icon('cube')} <span>Print the hemispheres</span></a>
     </div>
     <div data-panel="anatomy" class="atlas-options" hidden>
       <label class="atlas-region"><i></i><select aria-label="Choose a structure" id="atlas-region">${structures.map(r=>`<option value="${r.slug}">${r.name}</option>`).join('')}</select></label>
@@ -80,7 +103,7 @@ export function controls(root,state,exhibit){
   q('#interactive-brain').textContent=modes[idx][1];
   q('#scene-summary').textContent=mode==='surface'&&source==='print'?
     'The original single-scan model used for the full-detail STL. Some upper tissue is missing.':modes[idx][2];
-  const cues={anatomy:'Pick a structure',layers:'Move the slice',agreement:'Pick a point',signal:'Try sound'};
+  const cues={split:state.side==='both'?'Tap a side':'Tap to see both',anatomy:'Pick a structure',layers:'Move the slice',agreement:'Pick a point',signal:'Try sound'};
   if(mode==='surface'&&source==='surface')cues.surface='Slide to reveal';
   q('.atlas-cue').innerHTML=icon('drag')+'Drag to rotate <i></i> '+(cues[mode]||'Pinch or scroll to zoom');
   q('#atlas-canvas').setAttribute('aria-label',modes[idx][1]+'. '+modes[idx][2]+' Drag or use the arrow keys to rotate. Use plus and minus to zoom.');
@@ -94,12 +117,28 @@ export function controls(root,state,exhibit){
   q('.atlas-direction option[value="base"]').disabled=mode==='layers';
   q('.atlas-pin').hidden=true;
   q('.scene-strip').style.setProperty('--selection',idx);
-  if(mode==='surface'){
+  if(mode==='split'){
+    const mri=state.splitType==='mri',relief=state.splitType==='relief';
+    const both=state.side==='both';
+    q('#scene-summary').textContent=mri?'Each step moves one T1 slice outward, about 6.5 mm.':
+      'Turn the hemispheres to compare both inner surfaces.';
+    q('#atlas-aperture').closest('.studio-range').hidden=mri||!both;
+    q('#atlas-depth').closest('.studio-range').hidden=!mri;
+    q('.split-slider').hidden=!mri&&!both;
+    q('[data-action="unfold"]').hidden=mri||!both;
+    q('.split-actions').classList.toggle('single',mri||!both);
+    q('.relief-scale').hidden=!relief;
+    q('.split-study p').textContent=mri?'Gray shows the actual MRI slice. Pink shows the model behind it. Gaps between slices limit detail.':
+      relief?'Color shows local shape. Smoothing can soften a ridge or fill a narrow groove.':
+      'The ridges are gyri. The grooves are sulci. Small folds can blend together in this model.';
+    q('[data-panel="split"] a').href=mri?'#print?model=flat':'#print?model=medial';
+    q('[data-panel="split"] a span').textContent=mri?'Print the flat halves':'Print the hemispheres';
+  } else if(mode==='surface'){
     const mesh=exhibit.data[source][0];
     const dims=mesh.max.map((v,i)=>Math.round(v-mesh.min[i]));
     q('.atlas-facts').innerHTML=stat('Triangles',(mesh.indices.length/3).toLocaleString('en-US'))+
       stat('Size',dims.join(' × ')+' mm');
-    q('.atlas-scene-link').innerHTML=source==='print'?link('#print','Open print lab','cube'):link('#anatomy','Explore inside','cube');
+    q('.atlas-scene-link').innerHTML=source==='print'?link('#print?model=b2p','Open print lab','cube'):link('#split','Split the brain','swap');
   } else if(mode==='anatomy'){
     const part=regionFromSlug(region);
     q('#atlas-region').value=region;
@@ -128,7 +167,15 @@ export function updatePosition(root,state){
     root.querySelector('#read-'+id).textContent=value;
     input.setAttribute('aria-valuetext',value);
   };
-  if(state.mode==='anatomy'){
+  if(state.mode==='split'){
+    const both=state.side==='both';
+    const n=Math.round(state.aperture*100);
+    set('aperture',n,n?n+'%':'Together');
+    const slice=both?[13-state.depth,13+state.depth].join(' + '):13+(state.side==='left'?-1:1)*state.depth;
+    set('depth',state.depth,slice+' / 26');
+    root.querySelector('[data-action="unfold"] span').textContent=n>=50?'Close':'Open';
+    root.querySelector('[data-action="turn"]').disabled=state.splitType!=='mri'&&both&&n<100;
+  } else if(state.mode==='anatomy'){
     const pct=Math.round(state.separate*100);
     set('separate',pct,pct?pct+'%':'In place');
   } else if(state.mode==='layers'){

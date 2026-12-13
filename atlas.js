@@ -1,7 +1,8 @@
-import {Exhibit,defaults,preset} from './atlas-scene.js?v=2';
-import {sceneFromHash,regionFromSlug,sceneRoutes,modes} from './atlas-regions.js?v=2';
-import {mount,controls,instrument,updatePosition} from './atlas-controls.js?v=2';
-import {tourScenes,tourFrame,duration} from './atlas-tour.js?v=2';
+import {readSplit,writeSplit,updateSplitLabels} from './atlas-split.js?v=1';
+import {Exhibit,defaults,preset} from './atlas-scene.js?v=3';
+import {sceneFromHash,regionFromSlug,sceneRoutes,modes} from './atlas-regions.js?v=3';
+import {mount,controls,instrument,updatePosition} from './atlas-controls.js?v=3';
+import {tourScenes,tourFrame,duration} from './atlas-tour.js?v=3';
 import {announce,icon} from './studio-kit.js?v=2';
 import {Shutter} from './atlas-reveal.js?v=2';
 import {Score} from './atlas-audio.js?v=2';
@@ -25,6 +26,7 @@ export function sceneFor(fragment){
     return params.has(key)&&Number.isFinite(n)?clamp(n,low,high):base;
   };
   if(route.startsWith('region-')&&regionFromSlug(route.slice(7)))s.region=route.slice(7);
+  if(mode==='split')readSplit(s,params,number);
   if(params.get('model')==='print')s.source='print';
   if(mode==='surface'&&s.source==='surface')s.reveal=number('inside',.43,0,1);
   if(params.get('contrast')==='t2')s.key='t2';
@@ -54,6 +56,7 @@ export function viewLink(s,cam){
       params.set('level',cleanRound(s.level));params.set('palette',s.palette);
     }
   }
+  if(s.mode==='split')writeSplit(s,params);
   if(s.mode==='anatomy'){
     params.set('split',s.separate.toFixed(2));
     if(s.isolate)params.set('solo','1');
@@ -148,6 +151,7 @@ export class Atlas {
     const was=this.state;
     const switching=was&&was.mode!==s.mode;
     this.shutter.motion=null;
+    this.folding=null;
     this.wipe=null;
     this.q('.atlas-warning').hidden=true;
     this.setStatus(!was?'Preparing 3D…':s.mode==='anatomy'?'Preparing structures…':'Preparing view…');
@@ -164,6 +168,13 @@ export class Atlas {
         this.q('.atlas-direction select').value='default';
       }else this.move(this.exhibit.fit(s,{...this.cam}),transition?380:0);
       controls(this.root,s,this.exhibit);
+      if(s.mode==='split'){
+        const entering=was?.mode!=='split';
+        if(entering && !Number.isFinite(angle?.yaw) && s.side==='both' && s.splitType!=='mri' && s.aperture===1 && transitions.matches && this.active){
+          s.aperture=0;
+          this.foldTo(1,switching?280:110);
+        }
+      }
       if(transitions.matches&&switching&&this.active){
         const direction=modes.findIndex(m=>m[0]===s.mode)-modes.findIndex(m=>m[0]===was.mode);
         this.wipe={start:performance.now(),prior:was,dir:Math.sign(direction),t:0};
@@ -227,6 +238,13 @@ export class Atlas {
         this.wipe.t=dt*dt*(3-2*dt);
         if(dt>=1)this.wipe=null;
       }
+      if(this.folding && this.state.mode==='split'){
+        const {start,from,to,ms}=this.folding;
+        const x=clamp((now-start)/ms,0,1);
+        this.state.aperture=lerp(from,to,x*x*(3-2*x));
+        if(x>=1)this.folding=null;
+        updatePosition(this.root,this.state);
+      }
       this.shutter.tick(now);
       if(this.score&&Number.isFinite(this.score.start)){
         const pos=this.score.position;
@@ -238,7 +256,7 @@ export class Atlas {
         }
       }
       this.paint();
-      if(this.motion||this.wipe||this.spinning||this.score||this.tour&&!this.tour.paused)this.request();
+      if(this.motion||this.folding||this.wipe||this.spinning||this.score||this.tour&&!this.tour.paused)this.request();
     });
   }
   paint(){
@@ -263,6 +281,12 @@ export class Atlas {
     const c=this.exhibit.draw(rendering,this.cam,{transition:this.wipe});
     this.shutter.update(c);
     instrument(this.root,c);
+    updateSplitLabels(this.root,this.state,c);
+    if(this.state.mode==='split'){
+      const word=c.w[1]>.02?'Inside':'Outside';
+      const caption=this.q('[data-action="turn"] span');
+      if(caption.textContent!==word)caption.textContent=word;
+    }
     const pin=this.q('.atlas-pin');
     pin.hidden=true;
     if(this.state.mode==='anatomy'&&!this.wipe&&!this.spinning&&!this.motion&&
@@ -281,6 +305,19 @@ export class Atlas {
       },90);
     }
   }
+  foldTo(value,delay=0){
+    this.spin(false);
+    const s=this.state;
+    if(!transitions.matches){
+      s.aperture=value;
+      this.folding=null;
+      updatePosition(this.root,s);
+    }else{
+      this.folding={from:s.aperture,to:value,start:performance.now()+delay,ms:1000};
+    }
+    this.request();
+  }
+
   unpin(){this.q('.atlas-distance').hidden=true}
   spin(on){
     this.spinning=on;this.q('[data-action="spin"]').setAttribute('aria-pressed',on);
@@ -288,6 +325,7 @@ export class Atlas {
   }
   manual(){
     this.spin(false);this.motion=null;this.wipe=null;
+    this.folding=null;
     this.q('.atlas-direction select').value='default';
   }
   zoom(k){
@@ -326,6 +364,11 @@ export class Atlas {
     if(x<0||x>=1||y<0||y>=1)return;
     const item=this.exhibit.pick(this.state,this.cam,x*this.canvas.width,y*this.canvas.height);
     if(item==null)return;
+    if(this.state.mode==='split'){
+      const side=this.state.side==='both'?item:'both';
+      this.load({...this.state,side,aperture:1},{reset:true,transition:false});
+      return;
+    }
     if(this.state.mode==='surface'){
       location.hash='region-'+item.slug;
       return;
@@ -447,6 +490,18 @@ export class Atlas {
       case 'top':this.orient('top');break;
       case 'spin':this.spin(!this.spinning);break;
       case 'expand':this.full(!this.root.hasAttribute('data-wide'));break;
+      case 'unfold':{
+        const direction=this.folding ? 1-this.folding.to : s.aperture<.5?1:0;
+        const rotateBack=Math.abs(this.exhibit.renderer.cam.w[1]+1)>.0001;
+        this.orient('default');
+        this.foldTo(direction,rotateBack?450:0);
+        break;
+      }
+      case 'turn':{
+        this.spin(false);
+        this.orient(this.exhibit.renderer.cam.w[1]>.02?'default':'front');
+        break;
+      }
       case 'reveal':{
         if(s.source!=='surface')return;
         if(!this.exhibit.data.inner){
@@ -463,7 +518,7 @@ export class Atlas {
       }
       case 'camera':{
         this.pauseMedia();
-        const {openPoster}=await import('./atlas-poster.js?v=2');
+        const {openPoster}=await import('./atlas-poster.js?v=3');
         openPoster(this.exhibit,{...s},{...this.cam});
         break;
       }
@@ -507,6 +562,12 @@ export class Atlas {
       if(String(current)===value)return;
       const parsed=typeof current==='number'?Number(value):typeof current==='boolean'?value==='true':value;
       const next={...this.state,[set]:parsed};
+      if(set==='side'||set==='splitType'){
+        this.spin(false);
+        if(set==='side'||next.splitType==='mri')next.aperture=1;
+        this.load(next,{reset:true,transition:false});
+        return;
+      }
       if(set==='source'&&parsed==='surface'&&!this.exhibit.data.inner)next.reveal=.43;
       this.load(next,{reset:set==='spread',transition:set==='spread'});
     });
@@ -519,7 +580,13 @@ export class Atlas {
       if(!key||!this.state)return;
       this.stopPlayback();this.motion=null;
       const val=Number(e.target.value);
-      this.state[key]=key==='separate'?val/100:val-1;
+      if(key==='aperture'){
+        this.spin(false);
+        this.folding=null;
+        // The slider moves along the back-to-inside opening path.
+        this.cam={...preset(this.state),zoom:this.cam.zoom};
+      }
+      this.state[key]=key==='separate'||key==='aperture'?val/100:key==='depth'?val:val-1;
       if(key==='separate')this.cam=this.exhibit.fit(this.state,this.cam);
       updatePosition(this.root,this.state);this.request();
     });

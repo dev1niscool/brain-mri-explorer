@@ -1,13 +1,19 @@
 // Render a clean high-resolution print from the live 3D scene. No screenshot,
 // filenames or page content are imported into the composition.
-import {Exhibit} from './atlas-scene.js?v=2';
-import {regionFromSlug,modes} from './atlas-regions.js?v=2';
+import {Exhibit} from './atlas-scene.js?v=3';
+import {regionFromSlug,modes} from './atlas-regions.js?v=3';
 import {icon,call,segment,announce} from './studio-kit.js?v=2';
 
 const formats={desktop:[3200,1800],phone:[1440,3120],square:[2400,2400]};
 function caption(s){
   switch(s.mode){
     case 'surface':return [s.source==='print'?'Brain2Print':'Surface',s.source==='print'?'AXIAL T1':'FIVE MRI SERIES'];
+    case 'split':{
+      const title=s.side==='both'?'Hemispheres':s.side==='left'?'Left hemisphere':'Right hemisphere';
+      const slices=(s.side==='both'?[13-s.depth,13+s.depth]:[13+(s.side==='left'?-1:1)*s.depth]).join(' + ');
+      return [title,s.splitType==='mri'?'T1   /   SAGITTAL   '+slices:
+        s.splitType==='relief'?'SURFACE RELIEF   /   FIVE MRI SERIES':'CEREBRUM   /   FIVE MRI SERIES'];
+    }
     case 'anatomy':return [regionFromSlug(s.region).name,'T1   /   ESTIMATED ANATOMY'];
     case 'agreement':return ['Edge map','FIVE TISSUE ESTIMATES'];
     case 'signal':return ['Signal',s.key.toUpperCase()+'   /   LIGHT STUDY'];

@@ -1,11 +1,17 @@
 import {icon} from './studio-kit.js?v=2';
-import {structures,modes,sceneRoutes} from './atlas-regions.js?v=2';
+import {structures,modes,sceneRoutes} from './atlas-regions.js?v=3';
 
 const tools=[
   ['contrast','Compare MRI contrasts','Swipe T1, T2, FLAIR or MERGE','swap'],
   ['slices','Slice Studio','Original scans and linked planes','scan'],
   ['volume','Volume Studio','Ray casting, cutaway and vessel detail','globe'],
-  ['print','Print lab','Preview STL files and a fitted stand','cube'],
+  ['print','Print lab','Five Scans STL files and fitted stands','cube'],
+  ['print?model=strata','Add a nameplate','Strata · customize the raised text on a stand','cube'],
+  ['print?model=halo','Display stands','Halo, Trestle, Strata and Pixel bases','cube'],
+  ['print?model=medial','Print the inner folds','Left and right hemisphere STLs','down'],
+  ['print?model=flat','Flat halves','Split the original Five Scans print in two','down'],
+  ['split?view=relief','Ridges and grooves','Surface relief · gyri and sulci on both hemispheres','brain'],
+  ['split?view=mri','Sagittal MRI','Cut through both sides at acquired T1 slices','scan'],
   ['statistics','Statistics','Model dimensions and shape','focus'],
   ['ai-interpretation','AI interpretation','Image annotations and model comparisons','star'],
   ['research-atlas','Regional measurements','T1 and T2 volumes and label overlap','brain'],
@@ -20,7 +26,7 @@ const tools=[
   ['files-credits','Sources and credits','Licenses and protected NIfTI downloads','book'],
   ['atlas-notes','Atlas methods','What each of the 3D views shows','help']
 ];
-const atlas=modes.map(([mode,label,more],i)=>[sceneRoutes[i],label,more,['globe','brain','scan','sound','focus'][i]]);
+const atlas=modes.map(([mode,label,more],i)=>[sceneRoutes[i],label,more,['globe','swap','brain','scan','sound','focus'][i]]);
 const synonyms={
   hippocampus:'memory spatial navigation memories hippocampi',
   brainstem:'brain stem pons midbrain medulla spinal cord',

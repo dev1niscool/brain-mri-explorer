@@ -1,4 +1,4 @@
-import {sceneFromHash} from './atlas-regions.js?v=2';
+import {sceneFromHash} from './atlas-regions.js?v=3';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -46,7 +46,7 @@ async function navigate(view) {
   atlas?.activate(view==='brain2print',sectionRoute()?(atlas?.route||'brain2print'):location.hash.slice(1));
   if(view==='brain2print'&&!atlasPromise) {
     const root=$('#atlas');
-    atlasPromise=import('./atlas.js?v=2').then(({Atlas,fallback})=>{
+    atlasPromise=import('./atlas.js?v=3').then(({Atlas,fallback})=>{
       try {
         atlas=new Atlas(root);
         atlas.activate(activeView==='brain2print',location.hash.slice(1));
@@ -300,7 +300,7 @@ async function boot() {
   }
 }
 boot();
-import('./find.js?v=2').then(({enableSearch})=>enableSearch()).catch(()=>{
+import('./find.js?v=3').then(({enableSearch})=>enableSearch()).catch(()=>{
   document.querySelectorAll('[data-search]').forEach(b=>b.hidden=true);
 });
 

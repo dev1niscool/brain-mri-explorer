@@ -147,7 +147,7 @@
   <link rel="stylesheet" href="./exhibit-views.css?v=exhibit-4">
   <link rel="stylesheet" href="./native-slice-navigation.css?v=1">
   <link rel="stylesheet" href="./brain-volume-chart.css?v=scan-notes-1">
-  <link rel="stylesheet" href="./atlas.css?v=2">
+  <link rel="stylesheet" href="./atlas.css?v=3">
   <link rel="stylesheet" href="./studios.css?v=2">
   <link rel="stylesheet" href="./section-profile.css?v=2">
   <link rel="stylesheet" href="./volume-lab.css?v=2">
@@ -679,12 +679,16 @@
   <details class="atlas-fold" id="atlas-notes">
     <summary><span>How the atlas works</span><span>Images, estimates and artistic choices</span></summary>
     <div class="method-grid">
-      <section><h3>Five views, one surface</h3><p>The outer shell combines five estimates of brain tissue. A local implementation of <a href="https://surfer.nmr.mgh.harvard.edu/fswiki/SynthSeg" rel="noreferrer">SynthSeg-robust 2.0</a> labeled each series separately. Rigid registration brought the labels into the axial T1 frame.</p>
+      <section><h3>One surface from five series</h3><p>The outer shell combines five estimates of brain tissue. A local implementation of <a href="https://surfer.nmr.mgh.harvard.edu/fswiki/SynthSeg" rel="noreferrer">SynthSeg-robust 2.0</a> labeled each series separately. Rigid registration brought the labels into the axial T1 frame.</p>
         <p>A weighted vote combines sagittal T1 (26%), coronal FLAIR (24%), axial T1 (23%), axial T2 (15%) and axial FLAIR (12%). The weights give more influence to distinct viewing directions. Smoothing the result produces a continuous 3D illustration. The original slices are 5 mm thick with gaps, so fine folds remain approximate.</p></section>
       <section><h3>Seventeen regions</h3><p>Each colored part comes from the axial T1 labels alone. Left and right parts can move apart for visibility. Set separation to zero to see their estimated positions. Small disconnected pieces may be absent from the simplified mesh.</p>
         <p>Volumes sum each label’s probabilities across the scan. Select <strong>See on MRI</strong> to check the outlines on acquired images. The slice overlay uses the most likely label at each point, which can differ from the probability total.</p></section>
       <section><h3>Slice stack</h3><p>The plane shows the T1 or T2 image at its acquired height. A cross-section of the outer shell masks the image and retains enclosed fluid spaces. The display brightens midtones. The separated stack pulls five slices apart to show the layers. Their displayed spacing is illustrative.</p>
         <p>The 29 axial levels share a sampling grid. Only 22 intersect this surface. Corresponding levels can still differ slightly due to motion between scans.</p></section>
+      <section><h3>Inside the hemispheres</h3>
+        <p>Folds shows separate estimates of the left and right cerebrum from five aligned label grids. The assigned sides of structures near the midline depend on the segmentation. Enclosed cavities are filled for printing. Fine grooves can disappear in a 5 mm slice or in the gap between slices.</p>
+        <p>Relief colors each surface point by how far it sits above or below a locally smoothed neighborhood. The smoothing follows connected triangles. It cannot identify a named sulcus or measure its anatomical depth.</p>
+        <p>MRI places the original sagittal T1 pixels at their registered positions in the complete exterior. The first pair is one slice to each side of the center plane. Left and right face each other when opened. <a href="#split">Try the paired view →</a></p></section>
       <section><h3>Light and sound</h3><p>Points sample every third row and column inside the cutaway mask. Dots along the outer shell trace its folds. Color, glow and a little scatter are artistic choices.</p>
         <p>Each step plays one section. Mean display brightness sets the high note. The section’s area sets the bass note. The sounds represent MRI image values and geometry. A structural MRI does not record electrical activity.</p></section>
       <section><h3>Reading the edge map</h3><p>At each surface vertex, the map measures the distance to the nearest tissue boundary in each of the five label grids. The color shows the largest of those five distances. Pick a point to read the interpolated value.</p>
