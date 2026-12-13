@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "stands": {
+    "halo": {
+      "riseMm": 11.0,
+      "sizeMm": [
+        119.2,
+        123.2,
+        45.6869
+      ],
+      "triangles": 26906,
+      "volumeMm3": 116392.532,
+      "frontMarkMm": [
+        0,
+        32,
+        6.1
+      ]
+    },
+    "trestle": {
+      "riseMm": 36.0,
+      "sizeMm": [
+        118.9863,
+        111.9863,
+        70.6869
+      ],
+      "triangles": 29332,
+      "volumeMm3": 85530.578,
+      "frontMarkMm": [
+        0.0,
+        -9.0,
+        5.7
+      ]
+    },
+    "strata": {
+      "riseMm": 22.0,
+      "sizeMm": [
+        146.0,
+        168.1726,
+        56.6869
+      ],
+      "triangles": 31244,
+      "volumeMm3": 390114.162,
+      "frontMarkMm": [
+        0.0,
+        31.0,
+        18.0
+      ]
+    },
+    "pixel": {
+      "riseMm": 16.0,
+      "sizeMm": [
+        128.0,
+        120.0,
+        50.6869
+      ],
+      "triangles": 12172,
+      "volumeMm3": 209891.781,
+      "frontMarkMm": [
+        0.0,
+        29.0,
+        7.25
+      ]
+    }
+  },
+  "split": {
+    "cutX": 0.26953125,
+    "left": {
+      "sizeMm": [
+        139.6094,
+        163.8359,
+        70.707
+      ],
+      "triangles": 82748
+    },
+    "right": {
+      "sizeMm": [
+        140.1474,
+        164.147,
+        71.5195
+      ],
+      "triangles": 82430
+    }
+  }
+}

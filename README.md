@@ -57,11 +57,13 @@ Volume Studio uses the native display volumes and a separate T1-derived HD-BET m
 
 ### Print and measurement limits
 
-Print lab starts with **Five scans**. Its preview uses a 10 mm grid. **Fit bed** allows a 5 mm margin per side in the current XY orientation, up to 125%. Check height, supports and clearance in a slicer. STL saves the shape only. Scale each fitted pair together. The stands have plain faces and have been checked digitally. No physical test print has been made.
+Print lab opens with the Five Scans model on Halo. [Download the full collection](public/data/five-scans/collection.zip) or read the [illustrated assembly guide](public/data/five-scans/guide.pdf). Its preview uses a 10 mm grid. **Fit bed** allows a 5 mm margin per side in the current XY orientation, up to 125%. Check height, supports and clearance in a slicer. STL saves the shape only. Scale each fitted pair together. All four Five Scans stands have been checked digitally. Physical fit is untested. Strata accepts optional raised lettering. The site builds the relief in the current tab and leaves the text out of links, filenames and stored settings. The mesh itself contains the visible lettering.
 
 | Model | Geometry and use |
 | --- | --- |
-| Five scans | The default atlas shell, also used for the AR models and cross-section chart. The chart covers 22 of 29 axial levels and includes enclosed cavities. |
+| Five scans | The default atlas shell, also used for the AR models and cross-section chart. The chart covers 22 of 29 axial levels and includes enclosed cavities. Halo, Trestle, Strata and Pixel each cradle the same underside. |
+| [Flat halves](public/data/five-scans/guide.pdf) | One plane splits the complete Five Scans STL into two parts that print flat side down. Join both parts before mounting. |
+| [Medial folds](public/data/five-scans/medial.zip) | Two independently estimated cerebral shells. Their inside faces point up for printing. The brainstem and cerebellum are excluded. Keep these pieces separate. See the [build notes](tools/print/README.md). |
 | Brain2Print | The full 96,828-triangle mesh fits the [Brain2Print stand](public/data/b2p-display-stand.json). The 40,000-triangle compact version is a separate simplification. Both miss some upper cortex and have flagged self-intersections. Read the [print notes](public/data/b2p-print-notes.txt) before slicing. |
 | HD-BET | The earlier T1 tissue envelope has its [own stand](public/data/print-edition.json). Its flat left and right print pieces follow a geometric cut. Their seam does not trace a segmented hemisphere boundary. |
 | Captured head | A smoothed outer surface from sagittal T1 includes scalp and facial soft tissue. Its lower crop is closed for printing. It cannot measure skull shape or intracranial capacity. |

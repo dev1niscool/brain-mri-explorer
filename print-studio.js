@@ -3,31 +3,14 @@ import {OrbitControls} from './vendor/OrbitControls.js';
 import {STLLoader} from './vendor/STLLoader.js';
 import {mergeVertices} from './vendor/BufferGeometryUtils.js';
 import {loadMesh} from './atlas-render.js?v=2';
-import {icon} from './studio-kit.js?v=2';
-import {marginMm, planPrint, scaledSTL, stlCount} from './print-planner.js?v=2';
+import {icon, announce} from './studio-kit.js?v=2';
+import {marginMm, planPrint, stlCount} from './print-planner.js?v=3';
 
-const PARTS = {
-  surface: {name:'five-scans', stats:'surface-mesh-stats'},
-  b2p: {name:'brain2print-full', file:'b2p-print-full.stl', stats:'b2p-brain-mesh-stats'},
-  b2pStand: {name:'brain2print-stand', file:'b2p-display-stand.stl', stats:'b2p-stand-mesh-stats', stand:true},
-  compact: {name:'brain2print-compact', file:'b2p-print-compact.stl'},
-  head: {name:'head', file:'head.stl', stats:'head-mesh-stats'},
-  brain: {name:'hd-bet-brain', file:'brain.stl', stats:'brain-mesh-stats'},
-  stand: {name:'hd-bet-stand', file:'brain-display-stand.stl', stats:'stand-mesh-stats', stand:true},
-  left: {name:'hd-bet-left', file:'brain-left-flat.stl'},
-  right: {name:'hd-bet-right', file:'brain-right-flat.stl'},
-};
-const MODES = {
-  surface: {parts:['surface'], note:'This outer surface combines five MRI series. Neither of the older stands fits the Five scans model.'},
-  b2p: {parts:['b2p'], note:'The full Brain2Print reconstruction misses some tissue near the top. Check for overlapping faces in your slicer.'},
-  'b2p-display': {parts:['b2p','b2pStand'], note:'The footprint shows the assembled pair. Print each part separately at the same scale. Check the brain for overlapping faces in your slicer.'},
-  compact: {parts:['compact'], note:'This lighter Brain2Print edition uses fewer triangles. The stand was designed for the full edition. Check for overlapping faces in your slicer.'},
-  head: {parts:['head'], note:'The model follows the outer scalp and face. The scan ends at a flat, closed base.'},
-  brain: {parts:['brain'], note:'This earlier reconstruction uses HD-BET and local smoothing. Its outline differs from Brain2Print even though both use the same scan.'},
-  display: {parts:['brain','stand'], note:'The footprint shows the assembled HD-BET pair. Print each part separately at the same scale. Its stand follows this brain surface only.'},
-  left: {parts:['left'], note:'A geometric cut through the HD-BET model. Print flat side down and use the same scale for the right piece.'},
-  right: {parts:['right'], note:'A geometric cut through the HD-BET model. Print flat side down and use the same scale for the left piece.'},
-};
+import {once} from './atlas-scans.js?v=2';
+import {MODES,PARTS,faceUp,projectFor,printRoute,printLink} from './print-models.js?v=1';
+import {offerFile,printArchive,pairNotes,fileFor} from './print-files.js?v=1';
+import {PlateEditor} from './plate-editor.js?v=1';
+
 const VIEWS = {perspective:[1,.64,-.74], front:[0,0,-1], side:[1,0,0], top:[0,1,.000001]};
 const triangleText = n => n.toLocaleString('en-US') + ' triangles';
 
@@ -104,7 +87,10 @@ export class PrintStudio {
   constructor(root, version) {
     this.root=root;
     // Use the plain-stand edition even if an older kit is cached.
-    this.version=version+'-lab2';
+    this.version=version+'-display3';
+    this.projects={display:'halo',split:'medial',other:'b2p'};
+    this.pose='together';
+    this.preferences=matchMedia('(prefers-reduced-motion: no-preference)');
     this.events=new AbortController();
     this.parts={};
     this.pending={};
@@ -116,6 +102,7 @@ export class PrintStudio {
     this.all=selector=>Array.from(root.querySelectorAll(selector));
     this.status=this.q('[data-print-status]');
     this.holder=this.q('[data-print-canvas]');
+    this.still=this.q('[data-preview-still]');
     this.guides=this.q('.lab-guides');
     this.model=this.q('#print-model');
     this.scale=this.q('#print-scale');
@@ -130,7 +117,33 @@ export class PrintStudio {
       this.on(button,'click',()=>this.chooseColor(button));
     });
     this.chooseColor(this.q('[data-print-color][aria-pressed="true"]'));
-    this.on(this.model,'change',()=>this.select(this.model.value));
+    this.editor=new PlateEditor(this);
+    this.on(this.q('[data-label-jump]'),'click',async()=>{
+      if(this.mode!=='strata')await this.choose('strata');
+      if(this.mode==='strata' && this.box)this.editor.field.focus();
+    });
+    this.on(this.model,'change',()=>this.choose(this.model.value));
+    for(const button of this.all('[data-project]')){
+      this.on(button,'click',()=>this.choose(this.projects[button.dataset.project]));
+    }
+    for(const button of this.all('[data-design]')){
+      this.on(button,'click',()=>this.choose(button.dataset.design));
+    }
+    for(const button of this.all('[data-print-pose]')){
+      this.on(button,'click',()=>this.setPose(button.dataset.printPose));
+    }
+    this.on(this.q('[data-print-zip]'),'click',()=>this.zip());
+    this.on(this.q('[data-print-share]'),'click',async()=>{
+      const url=new URL(location.pathname,location.origin);
+      url.hash=this.link();
+      try {
+        await navigator.clipboard.writeText(url.href);
+        announce('Design link copied without lettering');
+      } catch {
+        this.record();
+        announce('Copy the design link from the address bar');
+      }
+    });
     this.on(this.q('[data-print-retry]'),'click',()=>this.select(this.mode));
     this.all('[data-print-camera]').forEach(button=>this.on(button,'click',()=>this.frame(button.dataset.printCamera)));
     this.all('[data-print-bed]').forEach(button=>this.on(button,'click',()=>{
@@ -141,13 +154,21 @@ export class PrintStudio {
     this.all('[data-print-size]').forEach(button=>this.on(button,'click',()=>{
       this.scale.value=button.dataset.printSize==='fit'?this.plan.fitPercent:button.dataset.printSize;
       this.updatePlan();
+      this.record();
     }));
     this.on(this.scale,'input',()=>this.updatePlan());
+    this.on(this.scale,'change',()=>this.record());
     this.all('[data-print-export]').forEach(button=>this.on(button,'click',()=>{
       const key=MODES[this.mode].parts[Number(button.dataset.printExport)];
       this.download(key, this.scale.valueAsNumber);
     }));
-    this.on(this.original,'click',()=>this.download('surface',100));
+    this.on(this.original,'click',async()=>{
+      try {
+        await this.loadPart('surface');
+        this.download('surface',100);
+      } catch { announce('Could not open the Five Scans file. Try the collection ZIP.') }
+    });
+    this.original.disabled=false;
     const jump=document.querySelector('[data-print-library]');
     jump.hidden=false;
     this.on(jump,'click',()=>{
@@ -163,7 +184,35 @@ export class PrintStudio {
       // A GPU is optional for sizing and downloading the actual triangles.
       this.previewUnavailable=true;
     }
-    this.ready=this.select(this.model.value);
+    this.ready=this.route(location.hash);
+  }
+
+  route(hash) {
+    const route=printRoute(hash);
+    if(!route)return;
+    if(this.mode && hash==='#print' && this.box) {
+      this.record();
+      return;
+    }
+    this.scale.value=String(route.percent);
+    if(this.mode===route.key && this.box){
+      if(MODES[this.mode].pair)this.setPose(route.side);
+      else this.updatePlan();
+      return;
+    }
+    return this.select(route.key,route.side);
+  }
+
+  link() { return printLink(this.mode,this.scale.valueAsNumber,this.pose) }
+
+  record() {
+    if(this.active && this.mode && location.hash!==this.link()) history.replaceState(history.state,'',this.link());
+  }
+
+  choose(key) {
+    this.ready=this.select(key, this.pose==='right'?'right':'left');
+    this.record();
+    return this.ready;
   }
 
   assetUrl(file) {
@@ -214,8 +263,10 @@ export class PrintStudio {
     this.pending[key]=(async()=>{
       const box=new THREE.Box3();
       let source,count,geometries;
-      if(key==='surface'){
-        source=await loadMesh('./public/data/atlas/surface.bin.gz',this.events.signal);
+      if(key==='surface'||spec.side){
+        const mesh=spec.side?'hemispheres':'surface';
+        const list=await once('mesh-'+mesh,()=>loadMesh('./public/data/atlas/'+mesh+'.bin.gz',this.events.signal));
+        source=spec.side?[faceUp(list[spec.side===1?1:0],spec.side)]:list;
         count=source.reduce((sum,part)=>sum+part.indices.length/3,0);
         geometries=source.map(atlasGeometry);
         for(const geometry of geometries){
@@ -247,7 +298,7 @@ export class PrintStudio {
       }
       const nodes=geometries.map(geometry=>{
         const material=new THREE.MeshStandardMaterial({vertexColors:geometry.hasAttribute('color')});
-        this.paint(material,spec.stand);
+        this.paint(material,spec);
         const mesh=new THREE.Mesh(geometry,material);
         mesh.visible=false;
         mesh.castShadow=true;
@@ -255,7 +306,7 @@ export class PrintStudio {
         this.group.add(mesh);
         return mesh;
       });
-      this.parts[key]={source,count,nodes,box};
+      this.parts[key]={source,count,nodes,box,blank:key==='strata'?source:null};
       this.updateStats(key);
       if(key==='surface')this.original.disabled=false;
       return this.parts[key];
@@ -268,60 +319,107 @@ export class PrintStudio {
     this.color=button.dataset.printColor;
     this.all('[data-print-color]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
     for(const [key,part] of Object.entries(this.parts)){
-      for(const node of part.nodes)this.paint(node.material,PARTS[key].stand);
+      for(const node of part.nodes)this.paint(node.material,PARTS[key]);
     }
     this.draw();
   }
 
-  paint(material,stand) {
-    const copper=this.color==='#df8a55';
-    material.color.set(stand?'#637f9e':this.color);
+  paint(material,spec) {
+    const surface=this.color;
+    const color=spec.stand?(spec.color||'#637f9e'):surface;
+    const copper=color==='#df8a55'||color==='#d78c57';
+    material.color.set(color);
     material.roughness=copper ? .41 : .65;
     material.metalness=copper ? .28 : .025;
   }
 
-  async select(mode) {
+  refreshControls() {
+    const info=MODES[this.mode], project=projectFor(this.mode);
+    this.root.dataset.projectType=project;
+    this.root.dataset.designName=this.mode;
+    this.root.dataset.pose=this.pose;
+    this.q('.lab-model').hidden=project!=='other';
+    this.q('.lab-title').hidden=project==='other';
+    this.q('[data-lab-series]').textContent=info.pair?'Split brain':'Five Scans';
+    this.q('[data-design-title]').textContent=info.stand||info.pair?info.title:'Solo';
+    this.q('.lab-editions').hidden=project!=='display';
+    this.q('.lab-splits').hidden=!info.pair;
+    this.q('.lab-nameplate').hidden=this.mode!=='strata';
+    this.q('[data-label-jump]').hidden=project!=='display'||this.mode==='strata';
+    this.q('.lab-poses').hidden=!info.pair&&!info.stand;
+    this.q('[data-print-zip]').hidden=info.parts.length!==2;
+    this.q('[data-print-export="1"]').hidden=info.parts.length!==2;
+    this.q('#lab-color strong').textContent=info.stand?'Brain color':'Preview color';
+    for(const b of this.all('[data-project]'))b.setAttribute('aria-pressed',String(b.dataset.project===project));
+    for(const b of this.all('[data-design]'))b.setAttribute('aria-pressed',String(b.dataset.design===this.mode));
+    for(const b of this.all('[data-print-pose]')){
+      const pose=b.dataset.printPose;
+      b.hidden=pose==='label'?this.mode!=='strata':['left','right'].includes(pose)!==Boolean(info.pair);
+      b.setAttribute('aria-pressed',String(pose===this.pose));
+    }
+    this.q('[data-print-note]').textContent=this.pose==='lift'
+      ? 'Lifted for inspection. The size and both exports stay at the selected scale.' : info.note;
+    const standOnly=['stand','label'].includes(this.pose);
+    this.q('[data-print-size-label]').textContent=info.pair?(this.pose==='right'?'Right':'Left')+' piece':
+      standOnly?'Stand size':info.parts.length===1?'Model size':'Assembled size';
+  }
+
+  async select(mode,side='left') {
     if(!Object.hasOwn(MODES,mode)||this.disposed)return false;
+    this.stopLift();
     this.mode=mode;
     this.model.value=mode;
+    this.projects[projectFor(mode)]=mode;
     const selection=++this.selection;
     const info=MODES[mode];
     const name=this.model.selectedOptions[0].textContent;
+    this.pose=info.pair?side:'together';
     this.box=null;
     this.guides.style.display='none';
-    this.group.children.forEach(mesh=>mesh.visible=false);
+    this.group.children.forEach(mesh=>{
+      mesh.visible=false;
+      mesh.position.set(0,0,0);
+    });
     if(this.bed)this.bed.visible=false;
+    this.refreshControls();
     this.setReady(false);
-    this.q('[data-print-note]').textContent=info.note;
     this.q('[data-print-triangles]').textContent='';
     this.q('[data-print-fit]').textContent='';
     this.all('[data-print-dimensions] dd').forEach(dd=>dd.textContent='—');
-    this.q('[data-print-export="1"]').hidden=info.parts.length===1;
-    this.q('[data-print-size-label]').textContent=info.parts.length===1?'Model size':'Assembled size';
     this.q('[data-print-retry]').hidden=true;
+    this.still.hidden=true;
     this.status.hidden=false;
     this.status.textContent='Loading '+name+'…';
     this.draw();
     try {
-      const parts=await Promise.all(info.parts.map(key=>this.loadPart(key)));
-      if(this.disposed||selection!==this.selection)return false;
-      this.box=new THREE.Box3();
-      for(const part of parts){
-        this.box.union(part.box);
-        part.nodes.forEach(node=>node.visible=true);
+      if(mode==='strata')this.editor.load();
+      const tasks=info.parts.map(key=>this.loadPart(key));
+      if(info.stand){
+        tasks.push(this.catalog??=fetch(this.assetUrl('five-scans/manifest.json'),{signal:this.events.signal})
+          .then(res=>{if(!res.ok)throw new Error('Stand index unavailable');return res.json()})
+          .catch(error=>{this.catalog=null;throw error}));
       }
-      this.size=this.box.getSize(new THREE.Vector3()).toArray();
-      this.center=this.box.getCenter(new THREE.Vector3());
-      this.q('[data-print-triangles]').textContent=triangleText(parts.reduce((sum,part)=>sum+part.count,0));
+      const parts=await Promise.all(tasks);
+      if(this.disposed||selection!==this.selection)return false;
+      this.rise=0;
+      if(info.stand){
+        const data=parts.pop().stands[mode];
+        const source=parts[1].blank||parts[1].source;
+        if(stlCount(source)!==data.triangles || !(data.riseMm>0 && data.riseMm<50))throw new Error('Stand mismatch');
+        this.rise=data.riseMm-parts[0].box.min.z;
+      }
+      if(mode==='strata')this.editor.apply();
       this.holder.setAttribute('aria-label',name+'. Drag to turn and scroll to zoom. Arrow keys turn, plus and minus zoom, Home resets.');
       this.status.hidden=true;
       this.setReady(true);
-      this.updatePlan();
+      this.place();
       if(this.previewUnavailable)this.showFallback();
       else this.frame('perspective');
       return true;
     } catch {
       if(this.disposed||selection!==this.selection)return false;
+      this.box=null;
+      this.setReady(false);
       this.status.textContent='This model could not load. Retry or choose another model.';
       this.status.hidden=false;
       this.q('[data-print-retry]').hidden=false;
@@ -329,20 +427,112 @@ export class PrintStudio {
     }
   }
 
+  place() {
+    const info=MODES[this.mode];
+    this.box=new THREE.Box3();
+    const solo=['label','stand'].includes(this.pose);
+    this.lift=this.pose==='lift'?52:0;
+    this.required=0;
+    info.parts.forEach((key,index)=>{
+      const part=this.parts[key];
+      const dims=part.box.getSize(new THREE.Vector3());
+      this.required=Math.max(this.required,dims.x,dims.y);
+      const show=info.pair ? index===(this.pose==='right'?1:0) : !solo||index===1;
+      const dz=index===0?this.rise:0;
+      for(const node of part.nodes) {
+        node.visible=show;
+        node.position.z=dz+(index===0?this.lift:0);
+      }
+      // Assembly dimensions always use the actual seated position.
+      if(show)this.box.union(part.box.clone().translate(new THREE.Vector3(0,0,dz)));
+    });
+    this.size=this.box.getSize(new THREE.Vector3()).toArray();
+    this.center=this.box.getCenter(new THREE.Vector3());
+    this.updatePlan();
+  }
+
+  stopLift() {
+    cancelAnimationFrame(this.lifting);
+    this.lifting=null;
+  }
+
+  setPose(pose) {
+    if (!this.box || this.disposed) return;
+    const prior=this.pose, from=this.lift;
+    this.stopLift();
+    this.pose=pose;
+    this.refreshControls();
+    this.place();
+    this.record();
+    if (this.previewUnavailable) { this.showFallback(); return; }
+    const canLift=['lift','together'].includes(prior) && ['lift','together'].includes(pose);
+    if(!canLift || this.view!=='perspective')this.frame('perspective');
+    if(this.preferences.matches && from!==this.lift && canLift) {
+      const start=performance.now(), target=this.lift;
+      const animate=time=>{
+        const q=Math.min(1,Math.max(0,(time-start)/560));
+        this.lift=THREE.MathUtils.lerp(from,target,q*q*(3-2*q));
+        for(const node of this.parts.surface.nodes)node.position.z=this.rise+this.lift;
+        this.renderer.shadowMap.needsUpdate=true;
+        this.draw();
+        if(q<1)this.lifting=requestAnimationFrame(animate);
+      };
+      animate(start);
+    }
+  }
+
+  updateStand(source,raised) {
+    const part=this.parts.strata;
+    const node=part.nodes[0];
+    const geometry=new STLLoader().parse(source);
+    if(raised){
+      // A preview-only bronzed finish makes the actual raised facets readable.
+      const n=geometry.getAttribute('position').count;
+      const tint=new Float32Array(n*3).fill(1);
+      for(let i=(n-3*raised)*3;i<tint.length;i+=3){
+        tint[i]=.41;tint[i+1]=.20;tint[i+2]=.096;
+      }
+      geometry.setAttribute('color',new THREE.BufferAttribute(tint,3));
+    }
+    node.geometry.dispose();
+    node.geometry=geometry;
+    node.material.vertexColors=Boolean(raised);
+    node.material.needsUpdate=true;
+    part.source=source;
+    part.count=stlCount(source);
+    // The panel and its relief live within the original bounding box.
+    if(this.renderer)this.renderer.shadowMap.needsUpdate=true;
+    this.draw();
+  }
+
   setReady(ready) {
-    this.all('[data-print-export],[data-print-size],#print-scale').forEach(control=>control.disabled=!ready);
+    this.all('[data-print-export],[data-print-size],#print-scale,[data-print-zip],[data-print-pose],#stand-label').forEach(control=>control.disabled=!ready);
     const noPreview=!ready||this.previewUnavailable;
     this.all('[data-print-camera],[data-print-color]').forEach(button=>button.disabled=noPreview);
+    this.all('[data-print-pose]').forEach(b=>{
+      if(!['left','right'].includes(b.dataset.printPose))b.disabled=noPreview;
+    });
     if(this.controls)this.controls.enabled=!noPreview&&this.active;
+    if(this.mode==='strata')this.editor.status();
   }
 
   updatePlan() {
     if(!this.box)return;
     const percent=this.scale.valueAsNumber;
+    const info=MODES[this.mode];
     const plan=planPrint(this.size,percent,this.bedSize);
+    if(info.parts.length>1){
+      // Pieces are centered and printed on separate beds. Use the largest
+      // footprint for fit even while examining the smaller piece.
+      const both=planPrint([this.required,this.required,0],percent,this.bedSize);
+      plan.edge=both.edge;
+      plan.fitPercent=both.fitPercent;
+    }
     this.plan=plan;
     const {dimensions,edge,fitPercent}=plan;
-    const kit=MODES[this.mode].parts.length>1;
+    const kit=info.parts.length>1;
+    const count=info.parts.reduce((sum,key)=>sum+this.parts[key].count,0);
+    this.q('[data-print-triangles]').textContent=triangleText(count)+(kit?' total':'');
     this.q('[data-print-scale]').textContent=percent+'%';
     this.scale.style.setProperty('--fill',(percent-30)/95*100+'%');
     this.scale.setAttribute('aria-valuetext',percent+' percent');
@@ -357,11 +547,19 @@ export class PrintStudio {
     fit.dataset.state=edge<0?'outside':edge<marginMm?'tight':'inside';
     const distance=Math.abs(edge)<.1&&edge!==0?'<0.1':Math.abs(edge).toFixed(1);
     fit.textContent=edge<0?'Overhangs bed by '+distance+' mm':(edge<marginMm?'Tight fit':'Fits bed')+' · '+distance+' mm to nearest edge';
-    const primary=this.q('[data-print-export="0"]');
-    primary.lastElementChild.textContent=kit?'Brain STL':'Download STL · '+percent+'%';
+    this.q('[data-bed-note]').textContent=kit
+      ? 'Fit uses the larger footprint. Check supports and height in your slicer.'
+      : 'Check height, supports and margins in your slicer.';
+    const first=this.q('[data-print-export="0"]'), second=this.q('[data-print-export="1"]');
+    first.lastElementChild.textContent=info.pair?'Left STL':kit?'Brain STL':'Download STL · '+percent+'%';
+    second.lastElementChild.textContent=info.pair?'Right STL':this.mode==='strata' && this.editor.patch?'Labeled STL':'Stand STL';
+    const zip=this.q('[data-print-zip]');
+    zip.lastElementChild.textContent=(info.pair?'Both halves':'Display kit')+' · '+percent+'% ZIP';
+    second.disabled=zip.disabled=false;
     this.q('[data-print-export-note]').textContent=kit
-      ? 'Both export at '+percent+'%. Import at 100% in mm.'
+      ? 'Print separately. Both files include the '+percent+'% scale.'
       : 'Import in millimeters at 100%.';
+    if(this.mode==='strata')this.editor.status();
     if(!this.bed||this.previewUnavailable)return;
     const factor=percent/100;
     this.renderer.shadowMap.enabled=kit;
@@ -376,19 +574,26 @@ export class PrintStudio {
   }
 
   download(key,percent) {
-    if(!this.parts[key])return;
+    if(!this.parts[key] || (key==='strata' && this.editor.error))return;
     try {
-      const data=scaledSTL(this.parts[key].source,percent);
-      const url=URL.createObjectURL(new Blob([data],{type:'model/stl'}));
-      const link=document.createElement('a');
-      link.download=PARTS[key].name+'-'+percent+'pct.stl';
-      link.href=url;
-      document.body.append(link);
-      link.click();
-      link.remove();
-      setTimeout(()=>URL.revokeObjectURL(url),30000);
+      const [name,data]=fileFor(PARTS[key].name,this.parts[key].source,percent);
+      offerFile(new Blob([data],{type:'model/stl'}),name);
     } catch {
       this.q('[data-print-export-note]').textContent='Could not prepare this file. Retry or use an original file below.';
+    }
+  }
+
+  zip() {
+    const info=MODES[this.mode], percent=this.scale.valueAsNumber;
+    if(!this.box || info.parts.length!==2 || (this.mode==='strata' && this.editor.error))return;
+    try {
+      const files=info.parts.map(k=>fileFor(PARTS[k].name,this.parts[k].source,percent));
+      const title=info.title||this.model.selectedOptions[0].textContent;
+      files.push(['Print-notes.txt',pairNotes({...info,title},percent,this.mode==='strata' && Boolean(this.editor.patch))]);
+      const file=(info.project?'five-scans-':'')+this.mode+'-'+percent+'pct.zip';
+      offerFile(printArchive(files),file);
+    } catch {
+      this.q('[data-print-export-note]').textContent='Could not pack the ZIP. Try the individual STLs.';
     }
   }
 
@@ -397,6 +602,7 @@ export class PrintStudio {
     this.renderer.setPixelRatio(Math.min(devicePixelRatio,2));
     this.renderer.outputColorSpace=THREE.SRGBColorSpace;
     this.renderer.shadowMap.autoUpdate=false;
+    this.renderer.shadowMap.type=THREE.PCFShadowMap;
     this.renderer.toneMapping=THREE.ACESFilmicToneMapping;
     this.holder.append(this.renderer.domElement);
     this.scene=new THREE.Scene();
@@ -416,6 +622,7 @@ export class PrintStudio {
     const key=new THREE.DirectionalLight(0xffefdf,2.45);
     key.position.set(220,360,60);
     key.castShadow=true;
+    key.shadow.mapSize.set(1024,1024);
     Object.assign(key.shadow,{intensity:.83,normalBias:.24,radius:5});
     Object.assign(key.shadow.camera,{left:-185,right:185,top:225,bottom:-145,far:800});
     key.shadow.camera.updateProjectionMatrix();
@@ -432,6 +639,13 @@ export class PrintStudio {
     this.bed=bed;
     this.uniforms=uniforms;
     this.scene.add(this.group,bed);
+    const contact=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.ShadowMaterial({
+      color:0x02050e,opacity:.52,transparent:true,depthWrite:false
+    }));
+    contact.receiveShadow=true;
+    contact.rotation.x=-Math.PI/2;
+    contact.position.y=.02;
+    this.bed.add(contact);
     this.observer=new ResizeObserver(()=>this.resize());
     this.observer.observe(this.holder);
     this.on(this.holder,'keydown',event=>this.keyboard(event));
@@ -442,6 +656,7 @@ export class PrintStudio {
     });
     this.on(this.renderer.domElement,'webglcontextrestored',()=>{
       this.previewUnavailable=false;
+      this.still.hidden=true;
       if(!this.box)return;
       this.status.hidden=true;
       this.setReady(true);
@@ -456,7 +671,12 @@ export class PrintStudio {
     this.guides.style.display='none';
     this.q('.lab-grid-key').style.visibility='hidden';
     this.status.hidden=false;
-    this.status.textContent='3D preview unavailable. You can still size and download the model.';
+    const info=MODES[this.mode];
+    const image=info.stand?'kit-'+info.stand:info.pair==='flat'?'flat':info.pair?'medial-'+this.pose:null;
+    this.still.hidden=!image;
+    if(image)this.still.src=this.assetUrl('five-scans/'+image+'.webp');
+    this.status.textContent=image?'Still preview. Sizing and downloads work without 3D.':
+      '3D preview unavailable. You can still size and download the model.';
     this.setReady(Boolean(this.box));
   }
 
@@ -492,7 +712,13 @@ export class PrintStudio {
     this.highlightCamera(view);
     this.camera.zoom=1;
     this.controls.target.set(0,0,0);
-    this.camera.position.set(...VIEWS[view]).normalize().multiplyScalar(720);
+    let direction=VIEWS[view];
+    if(view==='perspective'){
+      if(this.pose==='label') direction=[.045,1,-.76];
+      else if(MODES[this.mode].stand) direction=[.72,.45,-1];
+      else if(MODES[this.mode].pair) direction=[this.pose==='left'?1:-1,2.6,-.22];
+    }
+    this.camera.position.set(...direction).normalize().multiplyScalar(720);
     this.controls.update();
     this.settingView=false;
     this.draw();
@@ -526,13 +752,26 @@ export class PrintStudio {
     const d=camera.position.clone().normalize();
     const right=new THREE.Vector3(d.z,0,-d.x).normalize();
     const up=d.clone().cross(right);
+    if(this.pose==='label' && (!this.view||this.view==='perspective')){
+      const point=new THREE.Vector3(-this.center.x,16-this.box.min.z,this.center.y-62).multiplyScalar(this.group.scale.x);
+      const span=Math.max(129,48*this.aspect)*this.group.scale.x/2;
+      camera.left=point.dot(right)-span;
+      camera.right=point.dot(right)+span;
+      camera.top=point.dot(up)+span/this.aspect;
+      camera.bottom=point.dot(up)-span/this.aspect;
+      camera.updateProjectionMatrix();
+      this.guides.style.display='none';
+      this.q('.lab-grid-key').style.visibility='hidden';
+      this.bed.visible=false;
+      return;
+    }
     let low=Infinity, high=-Infinity, halfWidth=0;
     for(const mesh of this.group.children){
       if(!mesh.visible)continue;
       const points=mesh.geometry.attributes.position.array;
       for(let i=0;i<points.length;i+=3){
         const x=points[i]-this.center.x;
-        const y=points[i+2]-this.box.min.z;
+        const y=points[i+2]+mesh.position.z-this.box.min.z;
         const z=this.center.y-points[i+1];
         const height=x*up.x+y*up.y+z*up.z;
         high=Math.max(high,height);
@@ -551,7 +790,7 @@ export class PrintStudio {
     const width=Math.max(2*halfWidth*reference,bedWidth);
     const height=Math.max(high*reference,bedTop)-Math.min(low*reference,bedBottom);
     const center=(Math.max(high*factor,bedTop)+Math.min(low*factor,bedBottom))/2;
-    const measure=this.view&&this.view!=='perspective'&&camera.zoom===1;
+    const measure=this.view&&this.view!=='perspective'&&camera.zoom===1&&!this.lift;
     const halfSpan=measure
       ? .5*this.fieldHeight*Math.max(height/Math.max(1,this.fieldHeight-72),width/Math.max(1,this.fieldWidth-72))
       : .54*Math.max(height,width/this.aspect);
@@ -604,6 +843,7 @@ export class PrintStudio {
   destroy() {
     this.disposed=true;
     this.selection++;
+    this.stopLift();
     this.events.abort();
     cancelAnimationFrame(this.raf);
     this.observer?.disconnect();

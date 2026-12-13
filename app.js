@@ -64,8 +64,9 @@ async function navigate(view) {
 
   printStudio?.setActive(view==='print');
   if(view==='print') {
+    printStudio?.route(location.hash);
     if(!printStudioPromise) {
-      printStudioPromise=import('./print-studio.js?v=exhibit-2').then(({PrintStudio})=>{
+      printStudioPromise=import('./print-studio.js?v=workshop-1').then(({PrintStudio})=>{
         printStudio=new PrintStudio($('#print-studio'),ASSET_VERSION);
         printStudio.setActive(activeView==='print');
       }).catch(error=>{
