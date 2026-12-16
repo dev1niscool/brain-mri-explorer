@@ -1,4 +1,4 @@
-import {layers} from './face-model.js?v=1';
+import {layers} from './face-model.js?v=fit-2';
 import {icon} from './studio-kit.js?v=2';
 
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));

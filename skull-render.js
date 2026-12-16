@@ -1,6 +1,6 @@
 import {Renderer, compile, projection} from './atlas-render.js?v=4';
 import {sectionZ} from './atlas-scans.js?v=2';
-import {AxialSections, footprint, frameFor, lensCircle, origin, side, windowedSlice} from './skull-geometry.js?v=jaw-1';
+import {AxialSections, footprint, frameFor, lensCircle, origin, side, windowedSlice} from './skull-geometry.js?v=fit-2';
 
 const shellVS = `#version 300 es
 precision highp float;
@@ -9,20 +9,28 @@ layout(location=0) in vec3 position;
 layout(location=1) in vec3 normal;
 layout(location=2) in float exposure;
 layout(location=3) in float dentalCode;
-uniform float opening;
+layout(location=4) in vec3 shift;
+layout(location=5) in vec3 priorNormal;
+uniform float opening, earlier;
 flat out float family;
 out vec3 N;
-out float ao, altitude;
+out float ao, altitude, support;
 void main(){
   vec3 p=position, n=normal;
   family=0.;
+  support=0.;
+  if(earlier>0.) {
+    p+=shift*earlier;
+    n=normalize(mix(n,priorNormal,earlier));
+  }
   if(opening>=0.) {
     float code=floor(dentalCode*255.+.5);
-    family=mod(code,8.);
+    if (code>=16.) support=(code-135.)/119.;
+    else family=mod(code,8.);
     if(code>=8.) {
       // An illustrative first phase of opening. Pivot between the two
       // modeled condyles. Neither joint translation nor bite is measured.
-      vec2 pivot=vec2(10.,-53.);
+      vec2 pivot=vec2(9.4,-53.75);
       float c=cos(opening),s=sin(opening);
       mat2 turn=mat2(c,-s,s,c);
       p.yz=pivot+turn*(p.yz-pivot);
@@ -38,9 +46,9 @@ void main(){
 const shellFS = `#version 300 es
 precision highp float;
 in vec3 N;
-in float ao, altitude;
+in float ao, altitude, support;
 flat in float family;
-uniform float groups;
+uniform float groups, showSupport;
 uniform float cut, light, glass;
 uniform vec3 lens;
 out vec4 color;
@@ -75,6 +83,13 @@ void main() {
     return;
   }
   vec3 bone=vec3(.231,.211,.224) + soft*vec3(.682,.63,.53) + fill*vec3(.056,.102,.15);
+  if(showSupport>.5) {
+    // The map follows the bone through rotation. Preserve the modeling light
+    // so the changing colors never hide the relief of the surface.
+    vec3 pigment=support>0. ? vec3(.22,.97,.84) : vec3(1.,.58,.26);
+    vec3 paint=pigment*(.41+.72*soft+.09*fill);
+    bone=mix(bone,paint,smoothstep(.06,.9,abs(support)));
+  }
   if(family>.5) {
     vec3 tone=family<1.5 ? vec3(.49,.94,.87) :
       family<2.5 ? vec3(1.,.69,.43) :
@@ -141,6 +156,23 @@ export class SkullRenderer extends Renderer {
     this.programs.plane = compile(this.gl,planeVS,planeFS);
   }
 
+  // Keep the comparison on the GPU. Renderer.release also owns these buffers.
+  jawArray(jaw) {
+    const gl = this.gl;
+    const item = this.upload(jaw);
+    gl.bindVertexArray(item.vao);
+    if (item.comparison) return;
+    for (const [location,data] of [[4,jaw.shift],[5,jaw.priorNormal]]) {
+      const buffer=gl.createBuffer();
+      item.buffers.push(buffer);
+      gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+      gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(location);
+      gl.vertexAttribPointer(location,3,gl.FLOAT,false,0,0);
+    }
+    item.comparison=true;
+  }
+
   // Each texture holds a single slice. Do not duplicate whole MRI volumes on the GPU.
   texture(unit, next, size = 512) {
     const gl = this.gl;
@@ -163,6 +195,8 @@ export class SkullRenderer extends Renderer {
     if (state.fromCenter) {
       frame.center = frame.center.map((v,i) => v + (state.fromCenter[i]-v)*(1-state.progress));
     }
+    if (state.fromSpan) frame.span += (state.fromSpan-frame.span)*(1-state.progress);
+    const lower = mode === 'jaw' && state.detail && state.detail !== 'full';
     const cam = this.begin(frame);
     const lens = mode === 'reveal' && state.view === 'window';
     const glass = mode === 'reveal' && state.view === 'glass';
@@ -178,7 +212,9 @@ export class SkullRenderer extends Renderer {
     u.glass(glass ? state.opacity/100 : -1);
     u.light(light*Math.PI/180);
     u.opening(-1);
+    u.earlier(0);
     u.groups(0);
+    u.showSupport(0);
     if (glass) {
       // Keep only the nearest surface. Summing translucent back walls would
       // make the result depend on triangle order and the number of creases.
@@ -187,12 +223,15 @@ export class SkullRenderer extends Renderer {
       gl.colorMask(true,true,true,true);
       gl.enable(gl.BLEND);
     }
-    gl.drawElements(gl.TRIANGLES,shell.indices.length,gl.UNSIGNED_INT,0);
+    if (!lower) gl.drawElements(gl.TRIANGLES,shell.indices.length,gl.UNSIGNED_INT,0);
     if (mode === 'jaw') {
-      gl.bindVertexArray(this.upload(jaw).vao);
-      u.opening(state.hinge*Math.PI/180);
-      u.groups(state.color ? 1 : 0);
-      gl.drawElements(gl.TRIANGLES,jaw.indices.length,gl.UNSIGNED_INT,0);
+      this.jawArray(jaw);
+      u.earlier(state.detail === 'lower' ? (state.earlier ?? Number(state.fit==='earlier')) : 0);
+      u.opening(lower ? 0 : state.hinge*Math.PI/180);
+      u.groups(!lower && state.color ? 1 : 0);
+      u.showSupport(state.detail === 'map' ? 1 : 0);
+      const count = lower ? (state.crowns ? jaw.lowerCount : jaw.boneCount) : jaw.indices.length;
+      gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,0);
     } else if (mode !== 'bone' && !lens && !glass) {
       this.sections ??= new AxialSections(shell);
       gl.bindVertexArray(null);

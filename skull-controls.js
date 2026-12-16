@@ -1,7 +1,11 @@
 import {action, call, icon, segment} from './studio-kit.js?v=2';
-import {poses, poseName} from './skull-geometry.js?v=jaw-1';
+import {poses, poseName} from './skull-geometry.js?v=fit-2';
 
-export const art = key => './public/data/skull/'+key+'.webp';
+export function art(key,state) {
+  if (state?.mode !== 'jaw') return './public/data/skull/'+key+'.webp';
+  const kind = state.detail === 'lower' && state.fit === 'earlier' ? 'prior' : state.detail;
+  return './public/data/jaw/'+kind+'-'+key+'.webp';
+}
 const labels = {
   oblique:'Oblique', front:'Front', left:'Left', right:'Right',
   back:'Back', crown:'Crown', base:'Base'
@@ -51,13 +55,26 @@ export function mount(root) {
       </div>
     </div>
     <div data-panel="jaw" hidden>
+      ${segment('detail','Jaw view',[['full','Full skull'],['lower','Jaw only'],['map','MRI map']])}
       ${range('hinge','Jaw opening',0,14)}
       ${call('movejaw','Open jaw','play','skull-highlight')}
       ${call('families','Tooth groups','eye')}
       <div class="jaw-key" hidden>
         <span>Incisors</span><span>Canines</span><span>Premolars</span><span>Molars</span>
       </div>
-      <p>The lower jaw pivots around two modeled joints. The motion and 32 reference crowns are illustrations. <a class="profile-link" href="./public/data/face/CREDITS.md">Credits</a></p>
+      <div class="jaw-history" hidden>
+        ${segment('fit','Lower jaw comparison',[['earlier','Earlier fit'],['current','Revised fit']])}
+      </div>
+      <div class="jaw-legend" role="group" aria-label="Share of the jaw model’s surface area" hidden>
+        <div><i></i>Near a traced edge <span>62%</span></div>
+        <div><i></i>Interpolated <span>29%</span></div>
+        <div><i></i>Beyond the scans <span>9%</span></div>
+      </div>
+      ${call('lowerTeeth','Show teeth','eye')}
+      <p data-jaw="full">MRI outlines guide the lower jaw. The hinge and 32 <a class="profile-link" href="./public/data/face/CREDITS.md">reference crowns</a> are illustrative.</p>
+      <p data-jaw="lower" hidden>Switch fits at the same scale. The lower chin extends past the scans. The tooth ridge and small openings are modeled.</p>
+      <p data-jaw="map" hidden>The percentages describe the jaw’s surface area. Amber marks the underside of the chin, where the scan ends.</p>
+      ${call('jawTrace','Compare with MRI','scan','jaw-inspect')}
       <nav class="jaw-links" aria-label="Related jaw views">
         <a href="#face?layer=teeth&amp;crowns=1">${icon('focus')} Inspect teeth</a>
         <a href="#print?model=skull">${icon('cube')} Print kit</a>
@@ -109,7 +126,11 @@ export function nameButton(b, text, glyph) {
 }
 
 export function describe(state) {
-  if (state.mode === 'jaw') return 'Modeled jaw and teeth · '+state.hinge+'° hinge';
+  if (state.mode === 'jaw') {
+    if (state.detail === 'map') return 'Jaw MRI map. Teal near traces, ivory interpolated, amber beyond the scans.';
+    if (state.detail === 'lower') return (state.fit==='earlier'?'Earlier':'Revised')+' lower jaw with'+(state.crowns?'':'out')+' illustrative teeth';
+    return 'MRI-guided jaw and teeth · '+state.hinge+'° hinge';
+  }
   if (state.mode === 'reveal' && state.view === 'window') return 'Window · Five Scans brain';
   if (state.mode === 'reveal' && state.view === 'glass') return `Glass · ${state.opacity}% opacity`;
   if (state.mode === 'reveal') return `Cutaway · ${state.open}% depth`;
@@ -121,11 +142,20 @@ export function reflect(ui) {
   const {state:s, root, q, guide, spinning, sweep, fallback} = ui;
   const button = k => q('[data-action="'+k+'"]');
   root.dataset.mode = s.mode;
-  q('.skull-badge').textContent = s.mode === 'jaw' ? 'Modeled jaw' : 'MRI estimate';
+  q('.skull-badge').textContent = s.mode === 'jaw' ? (s.detail === 'map' ? 'MRI map' : s.detail==='lower' ? (s.fit==='earlier'?'Earlier fit':'Revised fit') : 'Jaw model') : 'MRI estimate';
   root.toggleAttribute('data-fallback',fallback);
   for (const panel of root.querySelectorAll('[data-panel]')) panel.hidden = s.mode !== panel.dataset.panel;
   for (const b of root.querySelectorAll('[data-set]')) b.setAttribute('aria-pressed',s[b.dataset.set] === b.dataset.value);
-  for (const b of root.querySelectorAll('[data-pose]')) b.setAttribute('aria-pressed',!spinning && b.dataset.pose === poseName(s));
+  const activePose = poseName(s);
+  const isolated = s.mode === 'jaw' && s.detail !== 'full';
+  for (const b of root.querySelectorAll('[data-pose]')) {
+    const key=b.dataset.pose, img=b.querySelector('img');
+    b.setAttribute('aria-pressed',!spinning && key === activePose);
+    const src=art(key,s);
+    if (img.getAttribute('src') !== src) img.src=src;
+    const label=isolated && key === 'crown' ? 'Top' : labels[key];
+    if (b.lastElementChild.textContent !== label) b.lastElementChild.textContent=label;
+  }
   for (const input of root.querySelectorAll('[data-range]')) {
     const key = input.dataset.range;
     const v = s[key];
@@ -161,7 +191,14 @@ export function reflect(ui) {
   nameButton(button('spin'),spinning ? 'Pause rotation' : 'Auto-rotate',spinning ? 'pause' : 'spin');
   nameButton(button('movejaw'),sweep ? 'Pause jaw' : s.hinge >= 14 ? 'Close jaw' : 'Open jaw',sweep ? 'pause' : 'play');
   button('families').setAttribute('aria-pressed',s.color);
-  q('.jaw-key').hidden = !s.color;
+  q('.jaw-key').hidden = isolated || !s.color;
+  q('.skull-hinge').hidden = button('movejaw').hidden = button('families').hidden = isolated || fallback;
+  q('.jaw-history').hidden = s.detail !== 'lower';
+  q('.jaw-legend').hidden = s.detail !== 'map';
+  button('lowerTeeth').hidden = !isolated || fallback;
+  button('lowerTeeth').setAttribute('aria-pressed',s.crowns);
+  nameButton(button('lowerTeeth'),s.crowns ? 'Hide teeth' : 'Show teeth','eye');
+  for (const tip of root.querySelectorAll('[data-jaw]')) tip.hidden = tip.dataset.jaw !== s.detail;
   nameButton(button('sweep'),sweep ? 'Pause cutaway' : 'Play cutaway',sweep ? 'pause' : 'play');
   nameButton(button('guide'),guide >= 0 ? 'Close landmarks' : 'Explore landmarks',guide >= 0 ? 'close' : 'pin');
   button('guide').setAttribute('aria-expanded',guide >= 0);

@@ -2,7 +2,7 @@ THE CUTAWAY SKULL
 Print and assembly guide
 
 This educational display combines an MRI-estimated skull, a reinforced
-shell, a modeled jaw and illustrative teeth. Not for medical or dental use.
+shell, an MRI-guided jaw and illustrative teeth. Not for medical or dental use.
 The miniature brain is scaled to fit the display cavity. It does not show
 the anatomical relationship between the brain and the skull.
 
@@ -11,7 +11,8 @@ Fit depends on your printer, material and support removal.
 
 1  PARTS
 
-Use the same scale for every part, including the test pieces and the stand.
+Use the jaw and stand from the same kit. Match the scale of every part,
+including the test pieces.
 
   skull.stl    1    Upper shell with the upper teeth
   jaw.stl      1    Separate jaw with the lower teeth

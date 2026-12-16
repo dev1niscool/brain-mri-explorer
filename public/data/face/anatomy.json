@@ -396,8 +396,8 @@
   "Mandible (lower jaw)",
   "It holds the lower teeth and moves at the jaw joints for chewing and speech.",
   "MRI-guided",
-  "MRI guides the upright branches, while the chin, lower border and much of the tooth ridge are modeled.",
-  "#contrast?left=t1&right=t2&slice=3"
+  "The joint surfaces, upright branches and lower angles follow locally aligned MRI outlines. The underside of the chin falls outside the scans. Its shape and the tooth ridge are estimated.",
+  "#skull?mode=jaw&detail=map"
  ],
  "tooth_11": [
   "Upper right central incisor (11)",

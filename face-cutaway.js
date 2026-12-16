@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {Turntable} from './turntable.js?v=1';
-import {fitsLayer} from './face-model.js?v=1';
+import {fitsLayer} from './face-model.js?v=fit-2';
 import {appendSection} from './face-section.js?v=1';
 
 const modes={skin:0,motion:1,bone:3};
@@ -177,7 +177,9 @@ export class Section3D{
     for(const [i,[x,y]] of corners.entries())attr.setXYZ(i,...f.ras(x,y));
     attr.needsUpdate=true;
     const {left,right,top,bottom}=f.labels;
-    this.anchors=[[17,255.5],[494,255.5],[255.5,17],[255.5,494]]
+    // Leave the lower front teeth and the chin clear in coronal sections.
+    const below=this.id==='mandible' && this.key==='cor' ? 91 : 255.5;
+    this.anchors=[[17,255.5],[494,255.5],[255.5,17],[below,494]]
       .map(([u,v],i)=>{
         this.marks[i].textContent=[left,right,top,bottom][i];
         return vector(f.ras(u,v));

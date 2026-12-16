@@ -7,7 +7,7 @@ export const layers=[
   ['skin','Skin','The portrait','The outer contour follows the head. The skin, brows and lashes are sculpted.'],
   ['motion','Expression','Muscles of expression','Thin sheets and bands lift the brows, close the eyes and shape the mouth.'],
   ['deep','Deep','Below the surface','The broad temporal fans meet the jaw. Turn to the back to find the neck muscles.'],
-  ['bone','Skull','Skull and jaw','The estimated cranium meets a modeled jaw and a complete set of illustrative teeth.'],
+  ['bone','Skull','Skull and jaw','Follow the jaw from the two rounded joints to the chin. The teeth are illustrations.'],
   ['brain','Brain','Five Scans','The pink surface combines five MRI series in the same space as the skull.'],
   ['eyes','Eyes','Inside the orbits','Four straight muscles, two obliques and an eyelid lifter surround each eye.'],
   ['teeth','Teeth','The dental arches','Select a crown to see its name, position and role. The teeth use the two-digit FDI system.']
@@ -30,7 +30,7 @@ export function fitsLayer(m,layer){
 }
 export const naturalLayer={expression:1,cartilage:1,core:2,support:2,chewing:2,
   skull:3,brain:4,orbit:5,dental:6,jaw:6,skin:0};
-const file=key=>'./public/data/face/'+key+'.mesh.gz';
+const file=key=>'./public/data/face/'+key+'.mesh.gz'+(['movement','dentition'].includes(key)?'?v=fit-2':'');
 export const qLayer=x=>Number.isInteger(x)?x:Math.min(4,Math.ceil(x));
 const center=new THREE.Vector3();
 

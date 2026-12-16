@@ -1,12 +1,12 @@
 import {icon,announce} from './studio-kit.js?v=2';
-import {Assembly} from './skull-assembly.js?v=1';
-import {kitPath,kitLink,plates,archive,personalize,printSizes,catalog,required,standIds} from './skull-parts.js?v=1';
+import {Assembly} from './skull-assembly.js?v=fit-2';
+import {kitPath,kitLink,plates,archive,personalize,printSizes,catalog,required,standIds} from './skull-parts.js?v=fit-2';
 import {planPrint,scaledSTL} from './print-planner.js?v=3';
 import {offerFile} from './print-files.js?v=1';
 import {unpack} from './atlas-render.js?v=3';
 import {reduced,ease} from './turntable.js?v=1';
 
-const fallback=`<a href="${kitPath}skull-kit.zip" download="skull-kit.zip">Blank kit at 100% ↓</a>`;
+const fallback=`<a href="${kitPath}skull-kit.zip?v=fit-2" download="skull-kit.zip">Blank kit at 100% ↓</a>`;
 const bs=(key,label,sym)=>`<button type="button" data-sk="${key}" aria-label="${label}" title="${label}">${icon(sym)}</button>`;
 const fmt=v=>v.toFixed(1);
 const dims=size=>size.map(fmt).join(' × ')+' mm';
@@ -48,7 +48,7 @@ function form(){
   </div>
   <div class="sk-build">
     <div class="sk-choose">
-      <div class="sk-label"><h3>Display stand</h3><a href="${kitPath}skull-guide.pdf" target="_blank" rel="noopener">Guide PDF ↗</a></div>
+      <div class="sk-label"><h3>Display stand</h3><a href="${kitPath}skull-guide.pdf?v=fit-2" target="_blank" rel="noopener">Guide PDF ↗</a></div>
       <div class="sk-stands">
         <button type="button" data-support="gallery"><span>Gallery</span><small>Raised lettering</small></button>
         <button type="button" data-support="y"><span>Open Y</span><small>Open frame</small></button>
@@ -88,8 +88,8 @@ function form(){
   </div>
   <div class="sk-facts">
     <p><b>Lift the lid.</b> Two loose pins align the rim. A removable Five Scans miniature sits on four rests. The insert is already reduced to 75% to fit the reinforced shell.</p>
-    <p><b>Print the test block first.</b> Try both pins before printing the shell. The jaw and shell use separate seats. Inspect all supports and fine edges in a slicer. Fit has been tested digitally only.</p>
-    <p><b>Display model.</b> The shell is an <a href="#skull">MRI estimate</a> with a modeled jaw and illustrative teeth. Dental crowns adapted from University of Dundee, School of Dentistry models (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer">CC BY 4.0</a>). <a href="./public/data/face/CREDITS.md">Credits</a>.</p>
+    <p><b>Print the test block first.</b> Try both pins before printing the shell. Use a jaw and stand from the same kit at the same scale. The shell sits on separate supports. Inspect all supports and fine edges in a slicer. Fit has been tested digitally only.</p>
+    <p><b>Display model.</b> The shell is an <a href="#skull">MRI estimate</a> with an <a href="#skull?mode=jaw&amp;detail=map">MRI-guided jaw</a> and illustrative teeth. Dental crowns adapted from University of Dundee, School of Dentistry models (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer">CC BY 4.0</a>). <a href="./public/data/face/CREDITS.md">Credits</a>.</p>
   </div>`;
 }
 
@@ -367,7 +367,7 @@ export class SkullKit{
         this.still.dataset.view=key;
         this.still.alt=part?catalog[part][0]+' in print orientation':
           'Skull on the '+catalog[stand][0]+' stand, '+['assembled','lid raised','parts separated'][step];
-        this.still.src=kitPath+'stills/'+key+'.webp';
+        this.still.src=kitPath+'stills/'+key+'.webp?v=fit-2';
       }
     }
     this.bar.value=String(Math.round(lift*100));
@@ -515,4 +515,4 @@ export class SkullKit{
 }
 // [metres of filament, hours] from single-part CuraEngine trials with the
 // profile listed in the guide. Blank bases, no printer startup or cooldown.
-const checks={"cap":{"85":[48.79,13.04],"100":[74.26,19.3]},"fit":{"85":[0.48,0.15],"100":[0.68,0.22]},"gallery":{"85":[37,10.01],"100":[55.66,14.58]},"insert":{"85":[57.03,17],"100":[86.66,24.77]},"jaw":{"85":[10.1,3.61],"100":[14.8,5.06]},"key":{"85":[0.07,0.07],"100":[0.1,0.09]},"skull":{"85":[105.33,30.47],"100":[158.1,43.88]},"y":{"85":[14.07,4.47],"100":[20.85,6.38]}};
+const checks={"cap":{"85":[48.79,13.04],"100":[74.26,19.3]},"fit":{"85":[0.48,0.15],"100":[0.68,0.22]},"gallery":{"85":[36.97,10.01],"100":[55.62,14.57]},"insert":{"85":[57.03,17],"100":[86.66,24.77]},"jaw":{"85":[10.15,3.54],"100":[14.95,4.96]},"key":{"85":[0.07,0.07],"100":[0.1,0.09]},"skull":{"85":[105.33,30.47],"100":[158.1,43.88]},"y":{"85":[14.04,4.47],"100":[20.81,6.37]}};

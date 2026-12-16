@@ -1,5 +1,5 @@
 import {icon} from './studio-kit.js?v=2';
-import {layers} from './face-model.js?v=1';
+import {layers} from './face-model.js?v=fit-2';
 
 export const extra={
   skull:['Cranium','The vault surrounds the brain and forms the upper walls of the eye sockets.','MRI-guided','A fitted bone template follows broad MRI boundaries. Fine channels can disappear or be filled in.'],
@@ -10,7 +10,7 @@ const categories=[
   ['core','Neck and mouth'],['support','Spine and ligament'],['jaw','Jaw'],['dental','Teeth'],
   ['skull','Skull'],['brain','Brain']
 ];
-const thumb=(id)=>`<img src="./public/data/face/${id}.webp" width="40" height="46" alt="" draggable="false">`;
+const thumb=(id)=>`<img src="./public/data/face/${id}.webp?v=fit-2" width="40" height="46" alt="" draggable="false">`;
 const button=(action,title,key,more='')=>`<button type="button" data-f="${action}" title="${title}" aria-label="${title}" ${more}>${icon(key)}</button>`;
 export function build(root){
   const stage=root.querySelector('.face-stage');
@@ -127,7 +127,7 @@ export function details(view,layer){
         ${actions('isolate',solo?'Show context':'Isolate','focus',solo)}
         ${actions('locate','Locate on MRI','scan')}
       </div>
-      ${compare?`<a class="face-sub" href="${compare}">Compare T1 and T2 ${icon('arrow')}</a>`:''}`;
+      ${compare?`<a class="face-sub" href="${compare}">${id==='mandible'?'See the jaw MRI map':'Compare T1 and T2'} ${icon('arrow')}</a>`:''}`;
   }
   const special=[
     actions('blink','Blink','eye'),

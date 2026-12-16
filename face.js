@@ -1,7 +1,7 @@
 import {Turntable,ease,reduced} from './turntable.js?v=1';
-import {LayerWindow} from './face-window.js?v=1';
-import {Head,layers,nameOf,naturalLayer} from './face-model.js?v=1';
-import {build,fillIndex,details,extra} from './face-panel.js?v=1';
+import {LayerWindow} from './face-window.js?v=fit-2';
+import {Head,layers,nameOf,naturalLayer} from './face-model.js?v=fit-2';
+import {build,fillIndex,details,extra} from './face-panel.js?v=fit-2';
 import {readJSON} from './atlas-scans.js?v=3';
 import {icon,announce} from './studio-kit.js?v=2';
 
@@ -86,7 +86,7 @@ export class FaceStudio {
     try{
       this.head=new Head({scene:{add(){}}});
       await this.head.loadInner();
-      this.glossary={...await readJSON('face/anatomy.json'),...extra};
+      this.glossary={...await readJSON('face/anatomy.json?v=fit-2'),...extra};
       this.loadCuts();
     }catch{
       document.querySelector('#face-inspector').textContent='Unable to load the anatomy pack. Open Slice Studio to view the MRI.';
@@ -102,7 +102,7 @@ export class FaceStudio {
       this.$('.face-tools').hidden=false;
       this.status.querySelector('span').textContent='Fitting the inner layers…';
       this.stage.request();
-      const [,book]=await Promise.all([this.head.loadInner(),readJSON('face/anatomy.json')]);
+      const [,book]=await Promise.all([this.head.loadInner(),readJSON('face/anatomy.json?v=fit-2')]);
       this.glossary={...book,...extra};
       fillIndex(this);
       this.ready=true;
@@ -125,7 +125,7 @@ export class FaceStudio {
   }
   loadCuts(){
     const el=document.querySelector('#face-inspector');
-    this.innerPromise=import('./face-inspector.js?v=1').then(({SectionView})=>{
+    this.innerPromise=import('./face-inspector.js?v=fit-2').then(({SectionView})=>{
       this.inspector=new SectionView(el,this);
       return this.inspector;
     }).catch(()=>{

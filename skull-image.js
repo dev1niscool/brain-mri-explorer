@@ -1,7 +1,7 @@
 // Render a clean still from the live framebuffer. Use only controls and
 // landmark names defined by the viewer. No URL, page title or metadata.
-import {lensCircle, angleLabel, poseName} from './skull-geometry.js?v=jaw-1';
-import {describe, landmarks} from './skull-controls.js?v=jaw-1';
+import {lensCircle, angleLabel, poseName} from './skull-geometry.js?v=fit-2';
+import {describe, landmarks} from './skull-controls.js?v=fit-2';
 import {sectionZ} from './atlas-scans.js?v=2';
 
 export const anchor = (s,idx) => {
@@ -45,7 +45,7 @@ export function snapshot(source, s, guide, cam) {
     g.stroke();
     g.restore();
   }
-  const title = guide>=0 ? landmarks[guide].name : 'Skull';
+  const title = guide>=0 ? landmarks[guide].name : s.mode==='jaw' && s.detail!=='full' ? 'Lower jaw' : 'Skull';
   const subtitle = s.mode === 'bone' ? angleLabel(s) : describe(s);
   g.fillStyle = '#edf5ff';
   g.font = '600 '+Math.round(1.28*unit)+'px system-ui';
@@ -54,7 +54,10 @@ export function snapshot(source, s, guide, cam) {
   g.font = '500 '+unit+'px system-ui';
   if (s.mode === 'jaw') {
     g.font = '500 '+Math.max(10,Math.round(.79*unit))+'px system-ui';
-    g.fillText('Illustrated jaw and crowns · University of Dundee · CC BY 4.0 · Adapted',w/2,h+unit*3.66,w*.94);
+    const caption = s.detail==='map' ? 'Teal · Near traces     Ivory · Interpolated     Amber · Beyond scans' :
+      s.detail==='lower' ? (s.fit==='earlier'?'Earlier fit':'Revised fit')+' · Lower chin estimated' : 'MRI-guided jaw · Illustrative hinge';
+    const credit = s.detail==='full'||s.crowns ? '   /   Crowns adapted from University of Dundee · CC BY 4.0' : '';
+    g.fillText(caption+credit,w/2,h+unit*3.66,w*.94);
   } else g.fillText('MRI estimate · '+subtitle,w/2,h+unit*3.66,w);
   return out;
 }

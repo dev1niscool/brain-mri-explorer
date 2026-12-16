@@ -10,7 +10,7 @@ import {once} from './atlas-scans.js?v=2';
 import {MODES,PARTS,faceUp,projectFor,printRoute,printLink} from './print-models.js?v=1';
 import {offerFile,printArchive,pairNotes,fileFor} from './print-files.js?v=1';
 import {PlateEditor} from './plate-editor.js?v=1';
-import {kitState,kitLink} from './skull-parts.js?v=1';
+import {kitState,kitLink} from './skull-parts.js?v=fit-2';
 import {lightLink,lightState} from './light-geometry.js?v=1';
 
 const VIEWS = {perspective:[1,.64,-.74], front:[0,0,-1], side:[1,0,0], top:[0,1,.000001]};
@@ -238,9 +238,9 @@ export class PrintStudio {
     for(const b of this.all('[data-project]'))b.setAttribute('aria-pressed',String(b.dataset.project==='skull'));
     const panel=this.q('#lab-skull');
     panel.hidden=false;
-    document.querySelector('#view-print .lab-links a').href='./public/data/skull-print/skull-guide.pdf';
+    document.querySelector('#view-print .lab-links a').href='./public/data/skull-print/skull-guide.pdf?v=fit-2';
     try{
-      const {SkullKit}=await import('./skull-kit.js?v=1');
+      const {SkullKit}=await import('./skull-kit.js?v=fit-2');
       if(this.disposed||token!==this.selection)return;
       this.kit??=new SkullKit(this);
       await this.kit.show(state);
@@ -248,7 +248,7 @@ export class PrintStudio {
       if(token!==this.selection)return;
       console.error('Kit unavailable',error);
       this.kit?.dispose();this.kit=null;
-      panel.innerHTML='<p class="light-failure">The preview could not start. <a href="./public/data/skull-print/skull-kit.zip" download>Download the full kit and guide ↓</a></p>';
+      panel.innerHTML='<p class="light-failure">The preview could not start. <a href="./public/data/skull-print/skull-kit.zip?v=fit-2" download>Download the full kit and guide ↓</a></p>';
     }
   }
 

@@ -1,12 +1,13 @@
 import {readSource} from './volume-data.js?v=exhibit-2';
 import {nativeScan,readJSON,once} from './atlas-scans.js?v=3';
 import {frame,slicePixels,scanVertices,meshSection,appendSection} from './face-section.js?v=1';
+import {jawFrame} from './jaw-frame.js?v=fit-2';
 import {icon,announce} from './studio-kit.js?v=2';
 import {reduced} from './turntable.js?v=1';
 
 const options={t2:'Axial T2',t1:'Axial T1',cor:'Coronal FLAIR',sag:'Sagittal T1'};
 const cuts={
-  globe:['t2',12],lens:['t2',12],optic_nerve:['t1',11],masseter:['t1',2],
+  mandible:['t1',7],globe:['t2',12],lens:['t2',12],optic_nerve:['t1',11],masseter:['t1',2],
   medial_pterygoid:['t1',2],lateral_pterygoid:['t1',6],temporalis:['t1',12],
   sternocleidomastoid:['t1',1],splenius_capitis:['t1',1],skull:['t1',17],
   brain:['t1',17],tongue:['t1',1],upper_trapezius:['t1',1],
@@ -15,7 +16,7 @@ const cuts={
   tooth_31:['sag',13],tooth_41:['sag',14],tooth_37:['cor',25],tooth_47:['cor',25]
 };
 const shortcuts=[
-  ['globe','Eyes'],['optic_nerve','Optic nerves'],['masseter','Jaw'],
+  ['globe','Eyes'],['optic_nerve','Optic nerves'],['mandible','Jaw'],
   ['temporalis','Temples'],['splenius_capitis','Neck']
 ];
 const access=key=>key==='cor'||key==='sag'?
@@ -26,7 +27,26 @@ const packed=m=>({id:m.name,type:m.userData.type,axis:m.userData.axis,center:m.u
 
 // Find sampled center planes actually crossed by each mesh. A small structure
 // can fall between adjacent slice centers or past the edge of the series.
-function spans(key,objects){
+function spans(key,objects,jaw=false){
+  if(jaw){
+    const {vertices:v}=objects[0];
+    const ranges=[];
+    for(let j=0;j<frame(key,0).count;j++){
+      const [a,b,c,d]=jawFrame(key,j).rows[2];
+      let above=false,below=false;
+      for(let i=0;i<v.length;i+=3){
+        const z=a*v[i]+b*v[i+1]+c*v[i+2]+d;
+        if(z>j)above=true;
+        if(z<j)below=true;
+        if(above&&below)break;
+      }
+      if(above&&below){
+        if(ranges.at(-1)?.[1]===j-1)ranges.at(-1)[1]=j;
+        else ranges.push([j,j]);
+      }
+    }
+    return ranges;
+  }
   const f=frame(key,0),[a,b,c,d]=f.rows[2];
   const ranges=[];
   for(const {vertices} of objects){
@@ -196,7 +216,7 @@ export class SectionView {
       const b=this.$('[data-display="space"]');
       b.disabled=true;
       try{
-        const {Section3D}=await import('./face-cutaway.js?v=1');
+        const {Section3D}=await import('./face-cutaway.js?v=fit-2');
         this.space??=new Section3D(this);
       }catch{
         announce('3D section unavailable. Showing the original slice.');
@@ -230,7 +250,8 @@ export class SectionView {
     this.shapes=this.studio.head.group(id,side).map(m=>{
       const mesh=packed(m);return {vertices:scanVertices(mesh),indices:mesh.indices,type:mesh.type};
     });
-    this.ranges=Object.fromEntries(Object.keys(options).map(k=>[k,spans(k,this.shapes)]));
+    this.imageFrame=id==='mandible'?jawFrame:frame;
+    this.ranges=Object.fromEntries(Object.keys(options).map(k=>[k,spans(k,this.shapes,id==='mandible')]));
     this.preferred=pref;
     const key=[pref[0],'t1','t2','cor','sag'].find(k=>this.ranges[k].length);
     this.$('[data-home]').disabled=!key;
@@ -275,7 +296,7 @@ export class SectionView {
   }
   async paint(){
     const run=++this.generation;
-    const key=this.key,f=frame(key,this.z);
+    const key=this.key,f=this.imageFrame(key,this.z);
     const note=this.$('.fc-state');
     note.classList.remove('fc-edge');
     note.textContent='Loading slice…';
@@ -342,7 +363,7 @@ export class SectionView {
     if(this.space&&this.spatial){
       this.$('.fc-space').style.visibility='';
       this.$('.fc-space').setAttribute('aria-label',this.canvas.getAttribute('aria-label')+' through the 3D model. Drag or use arrows to rotate. Use Home to reset.');
-      this.space.update(frame(this.key,this.z));
+      this.space.update(this.imageFrame(this.key,this.z));
     }
   }
 }

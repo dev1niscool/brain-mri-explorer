@@ -1,11 +1,11 @@
 import {loadMesh} from './atlas-render.js?v=4';
 import {nativeScan, once} from './atlas-scans.js?v=2';
 import {announce} from './studio-kit.js?v=2';
-import {SkullRenderer} from './skull-render.js?v=jaw-1';
-import {clamp, poses, poseName, startPose, readState, linkHash, lensCircle, nearestSlice, angleLabel, wrap} from './skull-geometry.js?v=jaw-1';
-import {art, landmarks, mount, nameButton, reflect} from './skull-controls.js?v=jaw-1';
+import {SkullRenderer} from './skull-render.js?v=fit-2';
+import {clamp, poses, poseName, frameFor, startPose, readState, linkHash, lensCircle, nearestSlice, angleLabel, wrap} from './skull-geometry.js?v=fit-2';
+import {art, landmarks, mount, nameButton, reflect} from './skull-controls.js?v=fit-2';
 import {crownChart} from './skull-profile.js?v=1';
-import {anchor, snapshot} from './skull-image.js?v=jaw-1';
+import {anchor, snapshot} from './skull-image.js?v=fit-2';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 async function model(path) {
@@ -30,6 +30,7 @@ export class SkullStudio {
     this.image = this.q('.skull-poster');
     this.state = readState('#skull');
     this.guide = -1;
+    this.traceHost = document.getElementById('jaw-study');
     this.generation = 0;
     this.touches = new Map();
     this.spinning = this.fallback = this.active = false;
@@ -42,6 +43,7 @@ export class SkullStudio {
     this.active = active;
     if (!active) {
       ++this.generation;
+      this.traceStudy?.suspend();
       this.pause();
       this.guide = -1;
       this.touches.clear();
@@ -78,7 +80,12 @@ export class SkullStudio {
         next.pitch = landmarks[pin].pitch;
       }
     }
-    this.load(next,false,pin);
+    const loaded=this.load(next,false,pin);
+    if (next.mode === 'jaw' && params.has('section')) {
+      loaded.then(()=>{
+        if (this.active && location.hash===hash) this.showStudy(true,params);
+      });
+    }
   }
 
   status(message, retry = false) {
@@ -89,9 +96,13 @@ export class SkullStudio {
     this.root.setAttribute('aria-busy',Boolean(message && !retry && !this.fallback));
   }
 
-  poster(pose) {
-    this.image.src = art(pose);
-    this.image.alt = 'Estimated skull from the MRI, '+pose+' view';
+  poster(pose, state = this.state) {
+    this.image.src = art(pose,state);
+    const subject = state.mode !== 'jaw' ? 'Estimated skull' :
+      state.detail === 'full' ? 'Skull with modeled jaw and teeth' :
+      state.detail === 'map' ? 'Jaw showing MRI coverage' :
+      state.fit === 'earlier' ? 'Earlier jaw model' : 'Revised jaw model';
+    this.image.alt = subject+', '+(pose==='crown'?'top':pose)+' view';
     this.image.hidden = false;
   }
 
@@ -106,8 +117,10 @@ export class SkullStudio {
     delete this.root.dataset.frame;
     this.expand(false);
     this.canvas.hidden = true;
-    this.q('.skull-panel').hidden = this.q('.skull-bar').hidden = this.q('.skull-baseline').hidden = true;
-    this.state = readState('#skull?pose='+pose);
+    this.q('.skull-panel').hidden = false;
+    this.q('.skull-bar').hidden = this.q('.skull-baseline').hidden = true;
+    const target = this.retry?.mode === 'jaw' ? this.retry : readState('#skull');
+    this.state = {...target,hinge:0,color:false,crowns:false,zoom:1,yaw:poses[pose][0],pitch:poses[pose][1]};
     this.poster(pose);
     reflect(this);
     this.status(reason,true);
@@ -117,16 +130,19 @@ export class SkullStudio {
     this.pause();
     const generation = ++this.generation;
     const {mode,contrast} = next;
+    this.traceHost.hidden = mode !== 'jaw';
+    if (mode === 'jaw') this.showStudy();
+    else this.traceStudy?.suspend();
     if (pin >= 0) next.pivot = pin;
     this.retry = next;
     this.retryGuide = pin;
     this.fallback = false;
     this.canvas.hidden = false;
-    if (!this.ready) this.poster(poseName(next) || 'oblique');
+    if (!this.ready) this.poster(poseName(next) || 'oblique',next);
     this.status(mode === 'mri' ? 'Loading '+contrast.toUpperCase()+' slices…' :
-      mode === 'jaw' ? 'Aligning both arches…' : mode === 'reveal' ? 'Aligning the brain…' : 'Preparing the skull…');
+      mode === 'jaw' ? (next.detail === 'full' ? 'Aligning both arches…' : 'Loading the jaw…') : mode === 'reveal' ? 'Aligning the brain…' : 'Preparing the skull…');
     const task = mode === 'mri' ? nativeScan(contrast) :
-      mode === 'jaw' ? once('jaw-model',async () => (await import('./skull-jaw.js?v=1')).jawModel()) :
+      mode === 'jaw' ? once('jaw-model',async () => (await import('./skull-jaw.js?v=fit-2')).jawModel()) :
       mode === 'reveal' ? model('atlas/surface') : null;
     let shell, extra;
     try {
@@ -148,7 +164,7 @@ export class SkullStudio {
     try {
       this.renderer ??= new SkullRenderer(this.canvas,shell);
     } catch {
-      this.stills('Live 3D is unavailable. Choose a Blender view below.',poseName(next));
+      this.stills('Live 3D is unavailable. Choose a still view.',poseName(next));
       return;
     }
     const previous = this.state;
@@ -165,6 +181,26 @@ export class SkullStudio {
       this.tween(first ? {...next,yaw:next.yaw-14,zoom:next.zoom*.94} : previous,mode === 'reveal' && previous.mode !== 'reveal');
     }
     this.sync(animate);
+  }
+
+  async showStudy(scroll = false, params = null) {
+    const host = this.traceHost;
+    if (host.hidden) return;
+    try {
+      const {JawStudy}=await import('./jaw-study.js?v=fit-2');
+      if (!this.active || host.hidden) return;
+      this.traceStudy ??= new JawStudy(host);
+      if (params) this.traceStudy.applyLink(params);
+      this.traceStudy.resume(scroll);
+      if (scroll) {
+        this.pause();
+        reflect(this);
+        host.focus({preventScroll:true});
+        host.scrollIntoView({block:'start',behavior:reduced.matches || params ? 'instant':'smooth'});
+      }
+    } catch {
+      host.textContent='Jaw comparison unavailable. Reload to try again.';
+    }
   }
 
   sync(updateURL = true) {
@@ -200,7 +236,8 @@ export class SkullStudio {
 
   tween(start, opening = false) {
     if (reduced.matches) return;
-    this.motion = {start, opening, fromCenter:this.renderer?.cam?.center, time:performance.now(), duration:opening ? 1000 : 610};
+    const fromSpan = frameFor(start,this.canvas.width||1,this.canvas.height||1).span;
+    this.motion = {start, opening, fromSpan, fromCenter:this.renderer?.cam?.center, time:performance.now(), duration:opening ? 1000 : 610};
   }
 
   // Keep the destination stable for links while easing the camera by the shortest arc.
@@ -210,7 +247,8 @@ export class SkullStudio {
     const {start, time, duration, opening} = this.motion;
     const t = smooth(clamp((now-time)/duration,0,1));
     if (t === 1) { this.motion = null; return s; }
-    return {...s, fromCenter:this.motion.fromCenter, progress:t,
+    return {...s, fromCenter:this.motion.fromCenter, fromSpan:this.motion.fromSpan, progress:t,
+      earlier: Number(start.detail==='lower' && start.fit==='earlier')*(1-t)+Number(s.detail==='lower' && s.fit==='earlier')*t,
       yaw:start.yaw+wrap(s.yaw-start.yaw)*t,
       pitch:start.pitch+(s.pitch-start.pitch)*t,
       zoom:start.zoom+(s.zoom-start.zoom)*t,
@@ -253,7 +291,7 @@ export class SkullStudio {
       const target = s.pivot >= 0 && view.zoom > 1 ? anchor(s,s.pivot) : null;
       cam = this.renderer.draw(display, s.mode === 'reveal' ? this.extra : null, s.mode === 'mri' ? this.extra : null, target, s.mode === 'jaw' ? this.extra : null);
     } catch {
-      this.stills('Live 3D was interrupted. Choose a Blender view below.',poseName(s));
+      this.stills('Live 3D was interrupted. Choose a still view.',poseName(s));
       return;
     }
     this.image.hidden = true;
@@ -296,7 +334,10 @@ export class SkullStudio {
     this.guide = -1;
     this.tween(this.state);
     this.state = {...this.state,yaw,pitch,zoom:1,pivot:-1};
-    if (this.fallback) this.poster(key);
+    if (this.fallback) {
+      this.retry = this.state;
+      this.poster(key);
+    }
     this.sync();
   }
 
@@ -337,9 +378,9 @@ export class SkullStudio {
   reset() {
     this.pause();
     this.guide = -1;
-    const [yaw,pitch] = startPose(this.state.mode);
+    const [yaw,pitch] = startPose(this.state.mode,this.state.detail);
     this.tween(this.state);
-    this.state = {...this.state,yaw,pitch,zoom:1,pivot:-1,light:-36,x:0,y:-8,hinge:0,color:false};
+    this.state = {...this.state,yaw,pitch,zoom:1,pivot:-1,light:-36,x:0,y:-8,hinge:0,color:false,fit:'current'};
     this.sync();
   }
 
@@ -378,10 +419,45 @@ export class SkullStudio {
     const s = this.state;
     if (action === 'retry') return this.load(this.retry,false,this.retryGuide);
     if (pose) return this.pose(pose);
+    if (action === 'jawTrace') return this.showStudy(true);
+    if (this.fallback && ['mode','detail','fit'].includes(set)) {
+      const next={...s,[set]:value};
+      if (set === 'mode') next.detail='full';
+      if (set !== 'fit') next.fit='current';
+      this.state = this.retry = next;
+      this.retryGuide = -1;
+      this.traceHost.hidden = next.mode !== 'jaw';
+      if (next.mode === 'jaw') this.showStudy();
+      else this.traceStudy?.suspend();
+      this.poster(poseName(next) || 'oblique');
+      this.sync();
+      return;
+    }
     if (!this.ready) return;
     if (set === 'mode') {
-      const [yaw,pitch] = startPose(value);
-      return this.load({...s,mode:value,yaw,pitch,zoom:1,pivot:-1});
+      const detail = value === 'jaw' && s.mode === 'jaw' ? s.detail : 'full';
+      const [yaw,pitch] = startPose(value,detail);
+      return this.load({...s,mode:value,detail,fit:'current',yaw,pitch,zoom:1,pivot:-1});
+    }
+    if (set === 'fit' && s.mode === 'jaw') {
+      if (value === s.fit) return;
+      const start = {...s};
+      this.pause();
+      this.tween(start);
+      this.state = {...s,fit:value};
+      this.sync();
+      return;
+    }
+    if (set === 'detail' && s.mode === 'jaw') {
+      if (s.detail === value) return;
+      this.pause();
+      if (s.detail === 'full' || value === 'full') {
+        this.tween(s);
+        const [yaw,pitch] = startPose('jaw',value);
+        this.state = {...s,detail:value,fit:'current',yaw,pitch,zoom:1};
+      } else this.state = {...s,detail:value,fit:'current'};
+      this.sync();
+      return;
     }
     if (set === 'view') {
       this.pause();
@@ -410,6 +486,7 @@ export class SkullStudio {
       case 'flat':
         if (poseName(s) === 'crown' && s.zoom === 1) return this.reset();
         return this.pose('crown');
+      case 'lowerTeeth': s.crowns = !s.crowns; break;
       case 'families': s.color = !s.color; break;
       case 'movejaw': {
         const playing = this.sweep;

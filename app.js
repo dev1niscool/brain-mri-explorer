@@ -65,7 +65,7 @@ async function navigate(view) {
   skull?.activate(view==='skull',location.hash);
   if(view==='skull'&&!skullPromise) {
     const root=$('#skull-studio');
-    skullPromise=import('./skull.js?v=jaw-1').then(({SkullStudio})=>{
+    skullPromise=import('./skull.js?v=fit-2').then(({SkullStudio})=>{
       skull=new SkullStudio(root);
       skull.activate(activeView==='skull',location.hash);
     }).catch(()=>{
@@ -79,7 +79,7 @@ async function navigate(view) {
   face?.activate(view==='face',location.hash);
   if(view==='face'&&!facePromise) {
     const root=$('#face-studio');
-    facePromise=import('./face.js?v=1').then(({FaceStudio})=>{
+    facePromise=import('./face.js?v=fit-2').then(({FaceStudio})=>{
       face=new FaceStudio(root);
       face.activate(activeView==='face',location.hash);
     }).catch(error=>{
@@ -94,7 +94,7 @@ async function navigate(view) {
   if(view==='print') {
     printStudio?.route(location.hash);
     if(!printStudioPromise) {
-      printStudioPromise=import('./print-studio.js?v=cutaway-1').then(({PrintStudio})=>{
+      printStudioPromise=import('./print-studio.js?v=fit-2').then(({PrintStudio})=>{
         printStudio=new PrintStudio($('#print-studio'),ASSET_VERSION);
         printStudio.setActive(activeView==='print');
       }).catch(error=>{
@@ -332,7 +332,7 @@ async function boot() {
   }
 }
 boot();
-import('./find.js?v=head-1').then(({enableSearch})=>enableSearch()).catch(()=>{
+import('./find.js?v=fit-2').then(({enableSearch})=>enableSearch()).catch(()=>{
   document.querySelectorAll('[data-search]').forEach(b=>b.hidden=true);
 });
 

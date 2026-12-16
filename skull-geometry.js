@@ -117,7 +117,7 @@ export const poses = {
   back:[-90,1], crown:[-90,90], base:[90,-90]
 };
 
-export const startPose = mode => mode === 'mri' ? [41,37] : mode === 'reveal' ? [34,27] : mode === 'jaw' ? [55,5] : poses.oblique;
+export const startPose = (mode, detail='full') => mode === 'mri' ? [41,37] : mode === 'reveal' ? [34,27] : mode === 'jaw' ? (detail === 'full' ? [55,5] : [48,18]) : poses.oblique;
 export const poseName = s => Object.keys(poses).find(k =>
   Math.abs(wrap(s.yaw-poses[k][0])) < .05 && Math.abs(s.pitch-poses[k][1]) < .05);
 
@@ -135,9 +135,12 @@ export function readState(hash) {
     return raw?.trim() && Number.isFinite(n) ? clamp(n,min,max) : fallback;
   };
   const mode = ['reveal','mri','jaw'].includes(q.get('mode')) ? q.get('mode') : 'bone';
+  const detail = mode === 'jaw' && ['lower','map'].includes(q.get('detail')) ? q.get('detail') : 'full';
   const pose = q.get('pose');
-  const [yaw,pitch] = Object.hasOwn(poses,pose) ? poses[pose] : startPose(mode);
+  const [yaw,pitch] = Object.hasOwn(poses,pose) ? poses[pose] : startPose(mode,detail);
   return {
+    detail, fit:detail === 'lower' && q.get('fit') === 'earlier' ? 'earlier' : 'current',
+    crowns:detail !== 'full' && q.get('crowns') === '1',
     view:mode === 'reveal' && ['window','glass'].includes(q.get('view')) ? q.get('view') : 'cut',
     hinge:Math.round(number('hinge',0,0,14)), color:q.get('color') === '1',
     opacity:Math.round(number('opacity',46,0,100)),
@@ -155,8 +158,14 @@ export function linkHash(state) {
   const {mode, yaw, pitch, zoom, light, open, slice, contrast, outline} = state;
   if (mode !== 'bone') q.set('mode',mode);
   if (mode === 'jaw') {
-    if (state.hinge) q.set('hinge',state.hinge);
-    if (state.color) q.set('color','1');
+    if (state.detail && state.detail !== 'full') {
+      q.set('detail',state.detail);
+      if (state.detail === 'lower' && state.fit === 'earlier') q.set('fit','earlier');
+      if (state.crowns) q.set('crowns','1');
+    } else {
+      if (state.hinge) q.set('hinge',state.hinge);
+      if (state.color) q.set('color','1');
+    }
   }
   if (mode === 'reveal' && state.view === 'window') {
     q.set('view','window');
@@ -172,7 +181,7 @@ export function linkHash(state) {
   }
   if (light !== -36) q.set('light',light);
   const k = poseName(state);
-  const [a,b] = startPose(mode);
+  const [a,b] = startPose(mode,state.detail);
   if (k && (yaw !== a || pitch !== b)) q.set('pose',k);
   else if (yaw !== a || pitch !== b) {
     q.set('yaw',+wrap(yaw).toFixed(2));
@@ -182,7 +191,7 @@ export function linkHash(state) {
   return '#skull' + (q.size ? '?' + q : '');
 }
 
-export function frameFor({yaw,pitch,zoom,mode,slice,hinge=0}, width, height, target) {
+export function frameFor({yaw,pitch,zoom,mode,slice,hinge=0,detail='full'}, width, height, target) {
   const top = Math.abs(Math.sin(pitch*Math.PI/180));
   // The full square field of view fades in near the top. Give its corners
   // enough space when turned diagonally.
@@ -191,6 +200,11 @@ export function frameFor({yaw,pitch,zoom,mode,slice,hinge=0}, width, height, tar
   const ratio = Math.min(width, height*1.14) / Math.min(width,height);
   const full = clamp((pitch-66)/20,0,1);
   const z = (slice-.5)*axialSpacing-96;
+  if (mode === 'jaw' && detail !== 'full') {
+    // Fit the lower arch and its tall rami, preserving the mm scale in every view.
+    const span = Math.max(151, 133+47*top);
+    return {yaw,pitch,zoom,center:[1,46,-92],span:span*ratio,full:0};
+  }
   if (mode === 'jaw') {
     return {yaw,pitch,zoom,center:[1,7,-30-hinge*.62],
       span:(259+hinge*1.16+11*top)*ratio,full:0};

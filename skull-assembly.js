@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {Turntable,ease} from './turntable.js?v=1';
-import {printSizes,standIds} from './skull-parts.js?v=1';
+import {printSizes,standIds} from './skull-parts.js?v=fit-2';
 
 const colors={cap:0xeee3c8,skull:0xeadbc0,jaw:0xe1cfaf,key:0xf9ab62,
   fit:0x6fafb5,insert:0xea8f94,gallery:0xc68052,y:0x5ac4c5};

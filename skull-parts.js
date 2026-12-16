@@ -17,7 +17,7 @@ export const catalog={
   y:['Open Y','Flat base down. Check the contact cups in layer preview.']
 };
 const ids=Object.keys(catalog);
-export const printSizes={"cap":[149.6385,174.599,62.2179],"skull":[150.359,191.2966,115.1151],"jaw":[115.4921,96.699,93.3281],"key":[6,6,10.8],"fit":[26,14,7.88],"insert":[106.6699,125.1445,105.1348],"gallery":[148,168.8,110.8893],"y":[148,162,99.6878]};
+export const printSizes={"cap":[149.6385,174.599,62.2179],"skull":[150.359,191.2966,115.1151],"jaw":[118.7527,97.565,93.7656],"key":[6,6,10.8],"fit":[26,14,7.88],"insert":[106.6699,125.1445,105.1348],"gallery":[148,168.8,110.8893],"y":[148,162,99.6878]};
 export const required=['skull','cap','jaw','insert','key','fit'];
 export function kitState(hash){
   const [address,params]=hash.split('?');
@@ -42,7 +42,7 @@ export function kitLink({stand,scale,lift,part}){
 }
 
 export async function plates(){
-  const groups=await Promise.all(['base','stands','insert'].map(k=>loadGroup(kitPath+k+'.mesh.gz')));
+  const groups=await Promise.all(['base','stands','insert'].map(k=>loadGroup(kitPath+k+'.mesh.gz'+(k==='insert'?'':'?v=fit-2'))));
   const parts=Object.fromEntries(groups.flat().map(part=>[part.id,part]));
   for(const id of ids){
     const part=parts[id];
@@ -104,7 +104,7 @@ async function fetchFile(path){
 
 export async function archive(parts,requested,percent){
   const [guide,notes,credits]=await Promise.all([
-    fetchFile(kitPath+'skull-guide.pdf'), fetchFile(kitPath+'skull-guide.txt'), fetchFile('./public/data/face/CREDITS.md')
+    fetchFile(kitPath+'skull-guide.pdf?v=fit-2'), fetchFile(kitPath+'skull-guide.txt?v=fit-2'), fetchFile('./public/data/face/CREDITS.md')
   ]);
   const files=requested.map(k=>{
     if(!ids.includes(k)||!parts[k])throw Error('Choose the parts to include');
@@ -114,7 +114,7 @@ export async function archive(parts,requested,percent){
     'Parts included at '+percent+'% scale',requested.map(k=>k+'.stl').join(', '),'',
     'Import at 100% in millimeters. Keep every part at the same scale.',
     'Print two copies of key.stl. Use fit.stl to test both pins before printing the shell.',
-    'One stand supports the jaw and shell separately. See the included assembly guide.',
+    'Print a matching jaw and stand from the same kit. See the included assembly guide.',
     'Dental crowns adapted from University of Dundee, School of Dentistry, CC BY 4.0.',
     'All source links and changes are listed in CREDITS.txt.',''
   ].join('\r\n');
