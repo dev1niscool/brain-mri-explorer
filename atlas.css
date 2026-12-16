@@ -429,7 +429,7 @@ html[data-atlas-wide]{overflow:hidden}
 @media(max-width:640px){
   :root{--header-h:103px}
   .site-header{grid-template-rows:50px 52px}
-  .site-header .tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:0;padding-inline:4px}
+  .site-header .tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;padding-inline:4px}
   .site-header .tabs .tab{height:52px;min-height:0;padding:0;line-height:1}
   .site-header .tabs .tab:is(.active,[aria-current=page])::after{inset-inline:9px}
   .site-header .nav-wide{display:none}

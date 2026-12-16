@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#070f20">
-  <meta name="description" content="Rotate a reconstructed brain, separate its structures, and compare MRI slices. Turn scan brightness into light and sound.">
+  <meta name="description" content="Rotate a brain and its estimated skull in 3D, compare MRI slices, and turn scan brightness into light and sound.">
   <meta name="application-name" content="insideDevin">
   <meta name="apple-mobile-web-app-title" content="insideDevin">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="insideDevin">
   <meta property="og:site_name" content="insideDevin">
-  <meta property="og:description" content="Rotate a reconstructed brain, separate its structures, and compare MRI slices. Turn scan brightness into light and sound.">
+  <meta property="og:description" content="Rotate a brain and its estimated skull in 3D, compare MRI slices, and turn scan brightness into light and sound.">
   <meta property="og:url" content="https://dev1niscool.github.io/brain-mri-explorer/">
   <meta property="og:locale" content="en_US">
   <meta property="og:image" content="https://dev1niscool.github.io/brain-mri-explorer/public/images/atlas-cover.png">
@@ -22,7 +22,7 @@
   <meta property="og:image:alt" content="The pink reconstructed surface opens to reveal color-coded inner structures.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="insideDevin">
-  <meta name="twitter:description" content="Rotate a reconstructed brain, separate its structures, and compare MRI slices. Turn scan brightness into light and sound.">
+  <meta name="twitter:description" content="Rotate a brain and its estimated skull in 3D, compare MRI slices, and turn scan brightness into light and sound.">
   <meta name="twitter:image" content="https://dev1niscool.github.io/brain-mri-explorer/public/images/atlas-cover.png">
   <meta name="twitter:image:alt" content="The pink reconstructed surface opens to reveal color-coded inner structures.">
   <title>insideDevin</title>
@@ -147,13 +147,14 @@
   <link rel="stylesheet" href="./exhibit-views.css?v=exhibit-4">
   <link rel="stylesheet" href="./native-slice-navigation.css?v=1">
   <link rel="stylesheet" href="./brain-volume-chart.css?v=scan-notes-1">
-  <link rel="stylesheet" href="./atlas.css?v=3">
+  <link rel="stylesheet" href="./atlas.css?v=skull-1">
   <link rel="stylesheet" href="./studios.css?v=3">
   <link rel="stylesheet" href="./section-profile.css?v=2">
   <link rel="stylesheet" href="./volume-lab.css?v=2">
   <link rel="stylesheet" href="./print-lab.css?v=3">
   <link rel="stylesheet" href="./print-collection.css?v=1">
   <link rel="stylesheet" href="./review-exhibit.css?v=2">
+  <link rel="stylesheet" href="./skull.css?v=1">
 </head>
 <body>
   <div id="film" role="dialog" aria-modal="true" aria-label="Opening film">
@@ -191,6 +192,7 @@
       <a class="tab active" href="#brain2print" data-view="brain2print" aria-current="page" aria-label="3D atlas"><span class="nav-wide">3D atlas</span><span class="nav-compact" aria-hidden="true"><svg class="ui-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg>Atlas</span></a>
       <a class="tab" href="#slices" data-view="slices" aria-label="Slice Studio"><span class="nav-wide">Slice Studio</span><span class="nav-compact" aria-hidden="true"><svg class="ui-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8V4h5m8 0h5v4m0 8v4h-5m-8 0H3v-4M2 12h20M7 9q1-3 5-3t5 3M7 15q1 3 5 3t5-3"/></svg>Slices</span></a>
       <a class="tab" href="#volume" data-view="volume" aria-label="Volume Studio"><span class="nav-wide">Volume Studio</span><span class="nav-compact" aria-hidden="true"><svg class="ui-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 11-18 0 9 9 0 1118 0zM3 12h18M12 3q8 9 0 18-8-9 0-18"/></svg>Volume</span></a>
+      <a class="tab" href="#skull" data-view="skull" aria-label="Skull"><span class="nav-wide">Skull</span><span class="nav-compact" aria-hidden="true"><svg class="ui-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 11C3.5 5.9 6.9 3 12 3s8.5 2.9 8.5 8.1v2.1q0 2-2.2 2.7L17 16.4V20a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-3.6L5.7 16q-2.2-.7-2.2-2.7ZM7 12a1.9 1.9 0 1 1 3.8 0A1.9 1.9 0 1 1 7 12zm6.2 0a1.9 1.9 0 1 1 3.8 0 1.9 1.9 0 1 1-3.8 0zM11 16.5l1-1.3 1 1.3M10.4 19v1.8m3.2-1.8v1.8"/></svg>Skull</span></a>
       <a class="tab" href="#print" data-view="print" aria-label="Print lab"><span class="nav-wide">Print lab</span><span class="nav-compact" aria-hidden="true"><svg class="ui-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v13m-5-5 5 5 5-5M4 17v3h16v-3"/></svg>Print</span></a>
       <a class="tab" href="#statistics" data-view="statistics" aria-label="Statistics"><span class="nav-wide">Statistics</span><span class="nav-compact" aria-hidden="true"><svg class="ui-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10v4M7 6v12M11 3v18M15 8v8M19 6v12M23 11v2"/></svg>Stats</span></a>
       <a class="tab" href="#ai-interpretation" data-view="ai-interpretation" aria-label="AI interpretation"><span class="nav-wide">AI interpretation</span><span class="nav-compact" aria-hidden="true"><svg class="ui-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2q0 10 10 10-10 0-10 10 0-10-10-10Q12 12 12 2z"/></svg>AI</span></a>
@@ -353,7 +355,134 @@
           </div>
         </div>
       </details>
-      <nav class="exhibit-related" aria-label="Related volume views"><a href="#slices">Inspect the source slices <span aria-hidden="true">→</span></a><a href="#statistics">See model measurements <span aria-hidden="true">→</span></a></nav>
+      <nav class="exhibit-related" aria-label="Related volume views"><a href="#slices">Inspect the source slices <span aria-hidden="true">→</span></a><a href="#skull">Explore the skull <span aria-hidden="true">→</span></a><a href="#statistics">See model measurements <span aria-hidden="true">→</span></a></nav>
+    </section>
+
+    <section id="view-skull" class="view" hidden aria-labelledby="skull-title">
+      <div id="skull-studio" data-mode="bone" aria-busy="true">
+        <div class="skull-title">
+          <h1 id="skull-title">Skull</h1>
+          <span class="skull-badge">MRI estimate</span>
+        </div>
+        <div class="skull-panel" hidden></div>
+        <div class="skull-field">
+          <div class="skull-dial" aria-hidden="true"><i></i></div>
+          <div class="skull-stage">
+            <img class="skull-poster" loading="lazy" decoding="async" src="./public/data/skull/oblique.webp" alt="Blender rendering of the estimated skull, cropped above the lower jaw" hidden>
+            <canvas id="skull-canvas" role="img" tabindex="0" aria-label="Interactive skull model"
+              aria-describedby="skull-gestures"></canvas>
+            <div class="skull-orientation" aria-hidden="true" hidden><span>A</span><span>P</span><span>L</span><span>R</span></div>
+          </div>
+          <div class="skull-bar" hidden></div>
+          <div class="skull-notice" role="status"><span>Preparing the skull…</span><button class="studio-action" type="button" data-action="retry" hidden>Try again</button></div>
+          <div class="skull-baseline" hidden>
+            <span class="skull-scale" aria-hidden="true"><i></i>20 mm</span>
+            <span class="skull-cue"></span>
+          </div>
+          <span id="skull-gestures" class="sr-only">Drag to rotate or use the arrow keys. Pinch or use plus and minus to zoom. Press Home to reset.</span>
+        </div>
+        <div class="skull-views" role="group" aria-label="Skull camera angles"></div>
+      </div>
+      <section class="skull-profile" id="skull-profile" aria-labelledby="skull-profile-title" tabindex="-1">
+        <div class="skull-profile-copy">
+          <h2 id="skull-profile-title">Across the crown</h2>
+          <p>The two sides reach nearly the same height at the top. The left side curves farther out near the back, and the right side curves farther out near the forehead.</p>
+          <div class="studio-switch" role="group" aria-label="Position of the cross-section">
+            <button type="button" data-station="front" aria-pressed="false">Front</button>
+            <button type="button" data-station="middle" aria-pressed="false">Middle</button>
+            <button type="button" data-station="back" aria-pressed="true">Back</button>
+          </div>
+          <p class="profile-result" role="status">Measuring the model…</p>
+          <a class="profile-link" href="#skull?mode=mri&amp;contrast=t1&amp;slice=21&amp;pose=crown">Open the axial T1 slice <span aria-hidden="true">↑</span></a>
+        </div>
+        <figure class="skull-graph">
+          <div class="profile-charts">
+            <svg viewBox="-111 -111 222 222" aria-hidden="true" class="profile-key">
+              <image data-crown x="-111" y="-111" width="222" height="222"/>
+              <g fill="none" stroke-linecap="round">
+                <path data-profile-mid stroke="#081427" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="3 4"/>
+                <path data-profile-span stroke="#102338" stroke-width="5"/>
+                <path data-profile-span stroke="#ffd698" stroke-width="2.8"/>
+              </g>
+              <g fill="#bad0e8" font-size="13" font-weight="600" text-anchor="middle">
+                <text x="0" y="-98">A</text><text x="0" y="108">P</text>
+                <text x="-101" y="4">L</text><text x="101" y="4">R</text>
+              </g>
+            </svg>
+            <svg viewBox="-91 -89 182 103" role="img" aria-labelledby="skull-profile-desc" class="profile-section">
+              <title id="skull-profile-desc">Crown section from behind. Anatomical left is on the left.</title>
+              <defs>
+                <linearGradient id="vault-glow" x1="0" y1="0" x2="0" y2="1">
+                  <stop stop-color="#ffdea5" stop-opacity=".17"/>
+                  <stop offset="1" stop-color="#ffdea5" stop-opacity="0"/>
+                </linearGradient>
+                <clipPath id="native-crop"><rect x="-91" y="-89" width="182" height="89" rx="5"/></clipPath>
+              </defs>
+              <g data-native-plane clip-path="url(#native-crop)">
+                <image data-native-image preserveAspectRatio="none"/>
+                <path data-native-trace fill="none" stroke="#ffcf83" stroke-width=".82" stroke-linejoin="round"/>
+              </g>
+              <g data-model-plane>
+                <path d="M-87 -10H87 M-87 -30H87 M-87 -50H87 M-87 -70H87" stroke="#426180" opacity=".55" stroke-width=".24"/>
+                <path d="M0 -83V4" stroke="#a8c8eb" opacity=".65" stroke-width=".36" stroke-dasharray="1 1.7"/>
+                <path data-arch fill="url(#vault-glow)" stroke="#ffda9f" stroke-width=".95" stroke-linejoin="round"/>
+                <path data-arch transform="scale(-1 1)" data-reflection fill="none" stroke="#8ddcff" stroke-width=".67" stroke-dasharray="1.6 1.55"/>
+                <g data-reach stroke="#f0f7ff" stroke-width=".55" fill="#f3f8ff">
+                  <line y1="-30" y2="-30"/>
+                  <circle cy="-30" r="1.68" stroke="#0c192a"/>
+                  <circle cy="-30" r="1.68" stroke="#0c192a"/>
+                  <circle cx="0" cy="-30" r="1.25" stroke="#112339"/>
+                </g>
+                <g data-dimensions fill="#f4f8ff" font-size="6.1" font-weight="540" text-anchor="middle">
+                  <text y="-34.5"></text><text y="-34.5"></text>
+                </g>
+              </g>
+              <g fill="#afc6df" font-size="5.5" text-anchor="middle">
+                <text x="-77" y="9">Left</text><text x="77" y="9">Right</text>
+                <text data-station-name y="9"></text>
+              </g>
+            </svg>
+          </div>
+          <figcaption>
+            <div class="profile-layer" role="group" aria-label="Crown view">
+              <button type="button" data-chart-mode="shape" aria-pressed="true">Shape</button>
+              <button type="button" data-chart-mode="scan" aria-pressed="false">MRI</button>
+            </div>
+            <label data-model-plane><input type="checkbox" checked data-reflect> Mirror outline</label>
+            <label data-native-plane><input type="checkbox" checked data-line> Model outline</label>
+            <small data-scan-message role="status"></small>
+          </figcaption>
+        </figure>
+        <p class="profile-note">Looking from behind, the gold curve traces the model. The blue dashes mirror it across the estimated midline. The white line measures out from that midline at a fixed height. Values are rounded to the nearest millimeter and depend on alignment and smoothing.</p>
+      </section>
+      <section class="skull-files" aria-labelledby="skull-files-title">
+        <div>
+          <h2 id="skull-files-title">AR &amp; 3D files</h2>
+          <p>Place the skull on a table with Quick Look on iPhone or iPad. Open the GLB in Blender. Scale is approximate.</p>
+        </div>
+        <div class="room-actions">
+          <a id="skull-launch" rel="ar" aria-label="View the skull in AR" class="studio-action studio-highlight" href="./public/models/skull.usdz#allowsContentScaling=0" hidden><img src="./public/images/box.svg" width="22" height="22" alt=""></a>
+          <a download="skull.usdz" href="./public/models/skull.usdz" class="room-file" aria-label="Download the skull as USDZ for Quick Look">USDZ <span aria-hidden="true">↓</span></a>
+          <a download="skull.glb" href="./public/models/skull.glb" class="room-file" aria-label="Download the skull as GLB for Blender">GLB <span aria-hidden="true">↓</span></a>
+        </div>
+      </section>
+      <details class="skull-about">
+        <summary>Which openings are real?</summary>
+        <div>
+          <p><strong>Underneath.</strong> The large central opening is the <a href="#skull?focus=opening">foramen magnum</a>. The brainstem continues into the spinal cord here. Smaller openings in the skull base carry nerves and blood vessels. The MRI cannot confirm each small hole on the model.</p>
+          <p><strong>From the side.</strong> The <a href="#skull?focus=arch">cheek arch</a> bridges a space for a chewing muscle. Farther back, the <a href="#skull?focus=ear">ear canal</a> leads inward. The <a href="#skull?focus=eye">eye sockets</a> and <a href="#skull?focus=nasal">nasal opening</a> are also natural spaces. The fine walls around them are hard to separate from air on MRI.</p>
+          <p><strong>Gaps in the estimate.</strong> A thin wall can disappear between slices. Smoothing and the fitted template bridge some gaps and can also hide real small channels. The lower edge is a crop. Check the gold contour against <a href="#skull?mode=mri&amp;pose=crown&amp;slice=13">the MRI</a> before interpreting a gap.</p>
+        </div>
+      </details>
+      <details class="skull-about">
+        <summary>How the skull was estimated</summary>
+        <div>
+          <p><strong>From signal to surface.</strong> Two T1 scans and one T2 scan were aligned to the 3D atlas. <a href="https://pubmed.ncbi.nlm.nih.gov/32534963/" target="_blank" rel="noopener noreferrer">SimNIBS CHARM</a> fits an anatomical template to those images and estimates which tissue is present. The model combines bone labels and template estimates from two fits. Smoothing reduces the steps between 5 mm slices. Blender rendered the still views.</p>
+          <p><strong>Where to be cautious.</strong> Dense bone and air can both look dark on these scans. The eye sockets, thin facial bones and skull base depend especially on the template. The lower face is cropped. Small openings and edges may be processing artifacts. This model is for exploration and cannot establish bone thickness, damage or a diagnosis.</p>
+          <p><strong>Check the fit.</strong> In MRI mode the gold line shows where the model crosses the slice. Choose <b>Top view</b> for the full image. Left is on the left, with the front (A) at the top and the back (P) at the bottom. A landmark ring marks the nearest slice to a 3D point. The pink brain comes from Five Scans. A small adjustment to the inner skull reduces overlap. Gaps or intersections can remain.</p>
+        </div>
+      </details>
+      <nav class="exhibit-related" aria-label="Related skull views"><a href="#volume">Explore the head volume <span aria-hidden="true">→</span></a><a href="#split">Separate the hemispheres <span aria-hidden="true">→</span></a></nav>
     </section>
 
     <section id="view-print" class="view" hidden aria-label="3D print lab">
@@ -1032,7 +1161,7 @@
     </form>
   </dialog>
   <div id="toast" role="status" class="toast" hidden></div>
-  <script type="module" src="./app.js?v=workshop-1" onerror="document.documentElement.dataset.frame='fallback';document.querySelector('.atlas-notice span').textContent='The site scripts could not load. Reload to try again.'"></script>
+  <script type="module" src="./app.js?v=skull-1" onerror="document.documentElement.dataset.frame='fallback';document.querySelector('.atlas-notice span').textContent='The site scripts could not load. Reload to try again.'"></script>
   <script type="module" src="./nifti-downloads.js?v=protected-nifti-1"></script>
 </body>
 </html>

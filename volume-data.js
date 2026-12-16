@@ -78,7 +78,7 @@ function maskGeometry(manifest) {
 }
 
 export async function readSource(asset, linked, key, signal) {
-  const id = key === 'sag' ? 't1-sagittal' : sourceIds.get(key);
+  const id = key === 'sag' ? 't1-sagittal' : key === 'cor' ? 'flair-coronal' : sourceIds.get(key);
   const entry = linked.series.find(s => s.id === id);
   const file = `display-${id}.nii.gz`;
   if (entry?.file !== file || entry.dtype !== 'uint8' || !validDims(entry.dims)) throw new Error('The native display MRI description is invalid.');

@@ -1,4 +1,4 @@
-"""Create portable, full-scale models from the public atlas surface.
+"""Create portable, full-scale models from the atlas or skull display surface.
 
 All geometry is read back from the display payload. The only texture is a
 one-dimensional material ramp indexed by the shell's baked occlusion.
@@ -15,14 +15,14 @@ import numpy as np
 from PIL import Image
 
 
-def surface(path):
+def surface(path, skull=False):
     buf = gzip.decompress(path.read_bytes())
     marker, parts, _, n, count, fields = struct.unpack_from('<6I', buf)
-    assert marker == 0x3149524D and parts == 1 and fields == 1
+    assert marker == 0x3149524D and parts == 1 and fields == (0 if skull else 1)
     q = np.frombuffer(buf, '<i2', 3*n, 24).reshape(3, n)
     vertices = np.cumsum(q, axis=1).T / 128.0
     ambient = np.frombuffer(buf, 'u1', n, 24+6*n)
-    offset = 24 + 8*n
+    offset = 24 + (7+fields)*n
     indices = np.empty(count*3, dtype='<u4')
     point = 0
     for i in range(indices.size):
@@ -41,7 +41,7 @@ def surface(path):
     faces = indices.reshape(-1, 3)
     # The camera looks along -Z. Rotate the anatomical axes as a rigid body
     # so that superior points up and the initial view is left-oblique.
-    a = np.deg2rad(27)
+    a = np.deg2rad(47 if skull else 27)
     rot = np.array([[-np.sin(a), -np.cos(a), 0], [0, 0, 1],
                     [-np.cos(a), np.sin(a), 0]])
     assert np.isclose(np.linalg.det(rot), 1)
@@ -64,15 +64,17 @@ def surface(path):
     return xyz, normals.astype('<f4'), faces, ambient
 
 
-def colors():
+def colors(finish):
     # sRGB from warm, shaded folds to softly lit pink.
     t = np.clip(np.arange(256)/245, 0, 1)[:, None]**.82
     lo, hi = np.array([161, 62, 91]), np.array([255, 172, 177])
+    if finish == 'Ivory':
+        lo, hi = np.array([91, 74, 70]), np.array([238, 221, 199])
     return np.round(lo+t*(hi-lo)).astype('u1')
 
 
-def glb(dest, xyz, normals, faces, ambient):
-    rgb = colors()[ambient] / 255
+def glb(dest, xyz, normals, faces, ambient, finish='Rose'):
+    rgb = colors(finish)[ambient] / 255
     linear = np.where(rgb <= .04045, rgb/12.92, ((rgb+.055)/1.055)**2.4)
     rgba = np.full((len(xyz), 4), 255, dtype='u1')
     rgba[:, :3] = np.round(linear*255)
@@ -93,7 +95,7 @@ def glb(dest, xyz, normals, faces, ambient):
         'meshes': [{'primitives': [{
             'attributes': {'POSITION': 0, 'NORMAL': 1, 'COLOR_0': 2},
             'indices': 3, 'material': 0}]}],
-        'materials': [{'name': 'Rose', 'pbrMetallicRoughness': {
+        'materials': [{'name': finish, 'pbrMetallicRoughness': {
             'metallicFactor': 0, 'roughnessFactor': .62}}],
         'accessors': [
             dict(bufferView=0, componentType=5126, type='VEC3', count=n,
@@ -115,11 +117,12 @@ def glb(dest, xyz, normals, faces, ambient):
         out.write(data)
 
 
-def usdz(dest, tmp, xyz, normals, faces, ambient):
+def usdz(dest, tmp, xyz, normals, faces, ambient, finish='Rose'):
     from pxr import Gf, Sdf, Usd, UsdGeom, UsdShade, Vt
 
-    layer, ramp = tmp/'model.usdc', tmp/'rose.png'
-    Image.fromarray(np.tile(colors()[None, :, :], (8, 1, 1))).save(ramp)
+    layer, ramp = tmp/'model.usdc', tmp/(finish.lower()+'.png')
+    material_path = '/Surface/'+finish
+    Image.fromarray(np.tile(colors(finish)[None, :, :], (8, 1, 1))).save(ramp)
     stage = Usd.Stage.CreateNew(str(layer))
     UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.y)
     UsdGeom.SetStageMetersPerUnit(stage, 1)
@@ -134,25 +137,26 @@ def usdz(dest, tmp, xyz, normals, faces, ambient):
     mesh.SetNormalsInterpolation('vertex')
     mesh.CreateExtentAttr([Gf.Vec3f(*v.tolist()) for v in [xyz.min(0), xyz.max(0)]])
     # Constant fallback pigment for display-only readers.
-    mesh.CreateDisplayColorPrimvar('constant').Set([Gf.Vec3f(.96, .38, .40)])
+    fallback = (.87, .74, .57) if finish == 'Ivory' else (.96, .38, .40)
+    mesh.CreateDisplayColorPrimvar('constant').Set([Gf.Vec3f(*fallback)])
     names = Sdf.ValueTypeNames
     coords = UsdGeom.PrimvarsAPI(mesh).CreatePrimvar('st', names.TexCoord2fArray, 'vertex')
     uv = np.full((len(xyz), 2), .5, dtype='f4')
     uv[:, 0] = (ambient.astype('f4')+.5)/256
     coords.Set(Vt.Vec2fArray.FromNumpy(uv))
-    material = UsdShade.Material.Define(stage, '/Surface/Rose')
-    surface = UsdShade.Shader.Define(stage, '/Surface/Rose/Finish')
+    material = UsdShade.Material.Define(stage, material_path)
+    surface = UsdShade.Shader.Define(stage, material_path+'/Finish')
     surface.CreateIdAttr('UsdPreviewSurface')
     surface.CreateInput('roughness', names.Float).Set(.62)
     surface.CreateInput('metallic', names.Float).Set(0)
     terminal = surface.CreateOutput('surface', names.Token)
     material.CreateSurfaceOutput().ConnectToSource(terminal)
-    st = UsdShade.Shader.Define(stage, '/Surface/Rose/Coordinates')
+    st = UsdShade.Shader.Define(stage, material_path+'/Coordinates')
     st.CreateIdAttr('UsdPrimvarReader_float2')
     st.CreateInput('varname', names.String).Set('st')
-    image = UsdShade.Shader.Define(stage, '/Surface/Rose/Color')
+    image = UsdShade.Shader.Define(stage, material_path+'/Color')
     image.CreateIdAttr('UsdUVTexture')
-    image.CreateInput('file', names.Asset).Set(Sdf.AssetPath('rose.png'))
+    image.CreateInput('file', names.Asset).Set(Sdf.AssetPath(ramp.name))
     image.CreateInput('sourceColorSpace', names.Token).Set('sRGB')
     image.CreateInput('wrapS', names.Token).Set('clamp')
     image.CreateInput('wrapT', names.Token).Set('clamp')
@@ -178,10 +182,10 @@ def usdz(dest, tmp, xyz, normals, faces, ambient):
     dest.write_bytes(raw)
 
 
-def validate(path, xyz, normals, faces, ambient):
+def validate(path, xyz, normals, faces, ambient, finish='Rose'):
     from pxr import Usd, UsdGeom, UsdValidation
     with zipfile.ZipFile(path) as package, path.open('rb') as src:
-        assert package.namelist() == ['model.usdc', 'rose.png']
+        assert package.namelist() == ['model.usdc', finish.lower()+'.png']
         for entry in package.infolist():
             src.seek(entry.header_offset+26)
             name, padding = struct.unpack('<HH', src.read(4))
@@ -202,16 +206,18 @@ def validate(path, xyz, normals, faces, ambient):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument('source', type=Path, help='surface.bin.gz')
+    cli.add_argument('source', type=Path, help='surface.bin.gz or skull.bin.gz')
+    cli.add_argument('--skull', action='store_true', help='Use the skull layout, finish and orientation')
     cli.add_argument('destination', type=Path)
     args = cli.parse_args()
     dest = args.destination
     dest.mkdir(parents=True, exist_ok=True)
-    model = surface(args.source)
-    glb(dest/'surface.glb', *model)
+    name, finish = ('skull', 'Ivory') if args.skull else ('surface', 'Rose')
+    model = surface(args.source, args.skull)
+    glb(dest/(name+'.glb'), *model, finish=finish)
     with TemporaryDirectory() as work:
-        usdz(dest/'surface.usdz', Path(work).resolve(), *model)
-    validate(dest/'surface.usdz', *model)
+        usdz(dest/(name+'.usdz'), Path(work).resolve(), *model, finish=finish)
+    validate(dest/(name+'.usdz'), *model, finish=finish)
 
 
 if __name__ == '__main__':

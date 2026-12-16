@@ -3,7 +3,7 @@ import {sceneFromHash} from './atlas-regions.js?v=3';
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const ASSET_VERSION = 'mri-display-2';
-const VIEW_IDS = ['brain2print','slices','volume','print','statistics','ai-interpretation'];
+const VIEW_IDS = ['brain2print','slices','volume','skull','print','statistics','ai-interpretation'];
 const aiSections = new Map([
   ...['atlas','ranks','shape','diffusion','evidence'].map(page=>['research-'+page,'#research-heading']),
   ['tissue-estimates', '#ai-measure-heading'],
@@ -14,7 +14,7 @@ const aiSections = new Map([
 ]);
 const resolveView = view => VIEW_IDS.includes(view) ? view : 'brain2print';
 let activeView='brain2print', manifest, manifestError;
-let atlas, atlasPromise;
+let atlas, atlasPromise, skull, skullPromise;
 const folds=new Set(['atlas-notes','workshop','legacy-cut','model-files','files-credits']);
 const fragmentKey=()=>location.hash.slice(1).split('?')[0];
 const sectionRoute=()=>folds.has(fragmentKey())||fragmentKey()==='room';
@@ -59,6 +59,20 @@ async function navigate(view) {
       root.setAttribute('aria-busy','false');
       root.querySelector('.atlas-notice span').textContent='The 3D atlas is unavailable. Reload to try again or open Slice Studio.';
       document.documentElement.dataset.frame='fallback';
+    });
+  }
+
+  skull?.activate(view==='skull',location.hash);
+  if(view==='skull'&&!skullPromise) {
+    const root=$('#skull-studio');
+    skullPromise=import('./skull.js?v=1').then(({SkullStudio})=>{
+      skull=new SkullStudio(root);
+      skull.activate(activeView==='skull',location.hash);
+    }).catch(()=>{
+      root.setAttribute('aria-busy','false');
+      root.querySelector('.skull-notice span').textContent='The skull viewer could not start. Reload to try again.';
+      document.getElementById('skull-profile').dataset.unavailable='true';
+      skullPromise=null;
     });
   }
 
@@ -235,7 +249,9 @@ function readRoute(moveFocus=false) {
   const target=aiSections.get(fragment);
   const view=target?'ai-interpretation':['contrast','linked-volume'].includes(fragment)?'slices':resolveView(fragment);
   navigate(view);
-  if(sectionRoute()){
+  if(view==='skull' && new URLSearchParams(location.hash.split('?')[1]).has('profile')) {
+    jumpToSection('#skull-profile');
+  } else if(sectionRoute()){
     atlas?.full(false);
     const destination=document.getElementById(fragment);
     if(folds.has(fragment))destination.open=true;
@@ -300,7 +316,7 @@ async function boot() {
   }
 }
 boot();
-import('./find.js?v=3').then(({enableSearch})=>enableSearch()).catch(()=>{
+import('./find.js?v=skull-1').then(({enableSearch})=>enableSearch()).catch(()=>{
   document.querySelectorAll('[data-search]').forEach(b=>b.hidden=true);
 });
 
@@ -310,6 +326,7 @@ const launch=$('#room-launch');
 const phone=$('#room-phone'),code=$('#room-code');
 if(launch.relList?.supports?.('ar')){
   launch.hidden=false;
+  $('#skull-launch').hidden=false;
   const picture=$('.room-picture > img');
   const quick=document.createElement('a');
   quick.href=launch.href;

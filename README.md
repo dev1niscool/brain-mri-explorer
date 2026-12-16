@@ -1,6 +1,6 @@
 # insideDevin
 
-Explore the same MRI as acquired slices, a volume, a printable surface and a set of estimated anatomical regions. **For education and visualization only.** The public images and meshes include facial anatomy that may be recognizable even after identifying metadata is removed.
+Explore the same MRI as acquired slices, a volume, a printable brain, an estimated skull and a set of anatomical regions. **For education and visualization only.** The public images and meshes include facial anatomy that may be recognizable even after identifying metadata is removed.
 
 ## Run locally
 
@@ -19,6 +19,7 @@ Open [the viewer](http://127.0.0.1:8765/) in a recent browser with WebGL 2. Serv
 | 3D atlas | `#brain2print` | Drag the divider across the pink surface, select a colored structure, then choose **See on MRI** to inspect the label on a full slice. |
 | Slice Studio | `#slices` | Browse native slices independently, compare two axial contrasts at `#contrast`, or follow linked crosshairs at `#linked-volume`. |
 | Volume Studio | `#volume` | Rotate the T2 volume, sweep a cut through it or use depth coloring to locate bright signal along a viewing ray. |
+| Skull | `#skull` | Rotate the skull, select a landmark and jump to its nearest MRI slice. Open a movable window onto the pink brain at `#skull?mode=reveal&view=window`. |
 | Print lab | `#print` | Choose a stand, add lettering to Strata at `#print?model=strata`, or export a pair of hemispheres. All STLs use millimeters. |
 | Statistics | `#statistics` | Scrub the area chart, follow the matching outline and open the same level in the atlas or Slice Studio. |
 | AI interpretation | `#ai-interpretation` | Compare annotations with the images, inspect regional estimates and see how results vary by model and sequence. |
@@ -48,6 +49,18 @@ The default 155,822-triangle surface combines five tissue masks from a local imp
 - **Edge map** (`#agreement`) shows the largest of five distances from each surface vertex to the nearest boundary in each tissue mask. Shared errors may produce small distances.
 
 The [atlas build notes](tools/atlas/README.md) document registration, weighting, mesh checks, the section mask and portable exports.
+
+### Skull
+
+The [Skull viewer](https://dev1niscool.github.io/brain-mri-explorer/#skull) uses [SimNIBS CHARM](https://pubmed.ncbi.nlm.nih.gov/32534963/) to estimate the cranium and upper face from aligned T1 and T2 images. Dense bone and air can both look dark. Thin walls, small openings and the skull base depend heavily on the fitted template. The lower face is cropped. This display cannot establish bone thickness or injury.
+
+- **Bone** has seven viewpoints, movable lighting and a landmark guide. Zoom toward any marked point and keep it centered while switching to its MRI slice. Use the arrow keys to rotate, plus and minus to zoom, and Home to reset the view. Blender Cycles rendered the angle previews. They remain available if live 3D fails.
+- **Reveal** exposes the Five Scans surface with a cut from the crown down, a movable circular window or [a glass shell](https://dev1niscool.github.io/brain-mri-explorer/#skull?mode=reveal&view=glass). Drag the window or use Shift and the arrow keys. The inner skull was adjusted to reduce overlap with the separate brain estimate. Small gaps or intersections are possible.
+- **MRI** traces the model on the acquired axial T1 or T2 image. Top view shows the entire frame with anatomical left on the left. A landmark ring marks a 3D point projected onto the nearest image. The gold outline comes from the mesh, so it cannot independently verify the anatomy.
+- **[Across the crown](https://dev1niscool.github.io/brain-mri-explorer/#skull?profile=back)** compares three sections to their mirror images. Switch to MRI to see the closest acquired coronal FLAIR slice, with an optional line marking the fitted skull.
+- **AR & 3D files** include the same cropped display mesh as USDZ for Quick Look and GLB for Blender. On compatible Apple devices, use **View in AR**. The cut, light and labels stay in the web viewer. Physical placement and scale are approximate.
+
+The [skull build notes](tools/skull/README.md) cover segmentation, geometry checks and rendering.
 
 ### Slice and volume displays
 
