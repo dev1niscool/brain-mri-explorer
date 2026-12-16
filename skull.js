@@ -187,7 +187,7 @@ export class SkullStudio {
     const host = this.traceHost;
     if (host.hidden) return;
     try {
-      const {JawStudy}=await import('./jaw-study.js?v=fit-2');
+      const {JawStudy}=await import('./jaw-study.js?v=fit-3');
       if (!this.active || host.hidden) return;
       this.traceStudy ??= new JawStudy(host);
       if (params) this.traceStudy.applyLink(params);

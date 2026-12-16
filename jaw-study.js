@@ -113,10 +113,11 @@ function markup(){
   <div class="skull-files js-files">
     <div>
       <h3>Lower jaw files</h3>
-      <p>The revised jaw without teeth, at the model’s scale. In Blender, move the <b>Earlier fit</b> shape key from 0 to 1 to compare the two surfaces. AR scale is approximate.</p>
+      <p>Print the four views at 100% and check the 50 mm line with a ruler. In Blender, move the <b>Earlier fit</b> shape key from 0 to 1 to compare. The files omit teeth. AR scale is approximate.</p>
     </div>
     <div class="room-actions">
       <a class="studio-action studio-highlight" rel="ar" aria-label="View lower jaw in AR" href="./public/models/jaw.usdz#allowsContentScaling=0" hidden><img src="./public/images/box.svg" width="22" height="22" alt=""></a>
+      <a class="room-file" href="./public/models/jaw-scale.pdf" target="_blank" rel="noopener" aria-label="Open the 1:1 PDF of the lower jaw in a new tab">1:1 PDF <span aria-hidden="true">↗</span></a>
       <a class="room-file" download="jaw.usdz" href="./public/models/jaw.usdz" aria-label="Download the revised jaw for Quick Look">USDZ <span aria-hidden="true">↓</span></a>
       <a class="room-file" download="jaw.glb" href="./public/models/jaw.glb" aria-label="Download both fits in a GLB for Blender">GLB <span aria-hidden="true">↓</span></a>
       <a class="room-file" href="#print?model=skull&amp;part=jaw">Print with teeth ${icon('arrow')}</a>

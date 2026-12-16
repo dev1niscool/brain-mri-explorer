@@ -65,7 +65,7 @@ async function navigate(view) {
   skull?.activate(view==='skull',location.hash);
   if(view==='skull'&&!skullPromise) {
     const root=$('#skull-studio');
-    skullPromise=import('./skull.js?v=fit-2').then(({SkullStudio})=>{
+    skullPromise=import('./skull.js?v=fit-3').then(({SkullStudio})=>{
       skull=new SkullStudio(root);
       skull.activate(activeView==='skull',location.hash);
     }).catch(()=>{
