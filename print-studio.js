@@ -10,6 +10,7 @@ import {once} from './atlas-scans.js?v=2';
 import {MODES,PARTS,faceUp,projectFor,printRoute,printLink} from './print-models.js?v=1';
 import {offerFile,printArchive,pairNotes,fileFor} from './print-files.js?v=1';
 import {PlateEditor} from './plate-editor.js?v=1';
+import {kitState,kitLink} from './skull-parts.js?v=1';
 import {lightLink,lightState} from './light-geometry.js?v=1';
 
 const VIEWS = {perspective:[1,.64,-.74], front:[0,0,-1], side:[1,0,0], top:[0,1,.000001]};
@@ -89,7 +90,7 @@ export class PrintStudio {
     this.root=root;
     // Use the plain-stand edition even if an older kit is cached.
     this.version=version+'-display3';
-    this.projects={display:'halo',split:'medial',light:'light',other:'b2p'};
+    this.projects={display:'halo',split:'medial',skull:'skull',light:'light',other:'b2p'};
     this.pose='together';
     this.preferences=matchMedia('(prefers-reduced-motion: no-preference)');
     this.events=new AbortController();
@@ -189,6 +190,9 @@ export class PrintStudio {
   }
 
   route(hash) {
+    const kit=kitState(hash);
+    if(kit)return this.showKit(kit);
+    if(hash==='#print'&&this.kitActive){this.record();return}
     const image=lightState(hash);
     if(image){
       if(this.lightActive&&this.lightState.key===image.key&&this.lightState.slice===image.slice)return;
@@ -211,14 +215,53 @@ export class PrintStudio {
   }
 
   link() {
+    if(this.kitActive)return kitLink(this.design);
     return this.lightActive?lightLink(this.lightState):printLink(this.mode,this.scale.valueAsNumber,this.pose);
   }
 
   record() {
-    if(this.active && (this.mode||this.lightActive) && location.hash!==this.link()) history.replaceState(history.state,'',this.link());
+    if(this.active && (this.mode||this.lightActive||this.kitActive) && location.hash!==this.link()) history.replaceState(history.state,'',this.link());
+  }
+
+  async showKit(state){
+    const token=++this.selection;
+    if(this.lightActive){
+      this.light?.leave();this.lightActive=false;
+      this.q('#lab-light').hidden=true;
+    }
+    this.stopLift();
+    if(this.controls)this.controls.enabled=false;
+    this.box=null;
+    this.kitActive=true;this.design=state;
+    this.root.dataset.projectType='skull';
+    this.root.dataset.designName='skull';
+    for(const b of this.all('[data-project]'))b.setAttribute('aria-pressed',String(b.dataset.project==='skull'));
+    const panel=this.q('#lab-skull');
+    panel.hidden=false;
+    document.querySelector('#view-print .lab-links a').href='./public/data/skull-print/skull-guide.pdf';
+    try{
+      const {SkullKit}=await import('./skull-kit.js?v=1');
+      if(this.disposed||token!==this.selection)return;
+      this.kit??=new SkullKit(this);
+      await this.kit.show(state);
+    }catch(error){
+      if(token!==this.selection)return;
+      console.error('Kit unavailable',error);
+      this.kit?.dispose();this.kit=null;
+      panel.innerHTML='<p class="light-failure">The preview could not start. <a href="./public/data/skull-print/skull-kit.zip" download>Download the full kit and guide ↓</a></p>';
+    }
+  }
+
+  leaveKit(){
+    if(!this.kitActive)return;
+    this.kitActive=false;
+    this.kit?.leave();
+    this.q('#lab-skull').hidden=true;
+    document.querySelector('#view-print .lab-links a').href='./public/data/five-scans/guide.pdf';
   }
 
   async showLight(state) {
+    this.leaveKit();
     const token=++this.selection;
     this.stopLift();
     this.box=null;
@@ -241,6 +284,10 @@ export class PrintStudio {
   }
 
   choose(key) {
+    if(key==='skull'){
+      this.ready=this.showKit(this.design||kitState('#print?model=skull'));
+      this.record();return this.ready;
+    }
     if(key==='light'){
       this.ready=this.showLight(this.lightState||{key:'t2',slice:16});
       this.record();
@@ -402,6 +449,7 @@ export class PrintStudio {
 
   async select(mode,side='left') {
     if(!Object.hasOwn(MODES,mode)||this.disposed)return false;
+    this.leaveKit();
     if(this.lightActive){
       this.light?.leave();this.lightActive=false;
       this.q('#lab-light').hidden=true;
@@ -728,12 +776,14 @@ export class PrintStudio {
 
   setActive(active) {
     this.active=Boolean(active);
+    if(this.kitActive){this.kit?.setActive(this.active);return}
     if(this.lightActive){this.light?.setActive(this.active);return}
     if(this.controls)this.controls.enabled=this.active&&Boolean(this.box)&&!this.previewUnavailable;
     if(this.active)this.resize();
   }
 
   resize() {
+    if(this.kitActive){this.kit?.assembly?.stage.request();return}
     if(this.lightActive){this.light?.resize();return}
     if(!this.renderer||this.disposed||this.previewUnavailable)return;
     const {width,height}=this.holder.getBoundingClientRect();
@@ -879,10 +929,10 @@ export class PrintStudio {
   }
 
   draw() {
-    if(this.lightActive||!this.active||this.disposed||this.previewUnavailable||!this.aspect||this.raf)return;
+    if(this.kitActive||this.lightActive||!this.active||this.disposed||this.previewUnavailable||!this.aspect||this.raf)return;
     this.raf=requestAnimationFrame(()=>{
       this.raf=null;
-      if(this.lightActive||!this.active||this.disposed||this.previewUnavailable)return;
+      if(this.kitActive||this.lightActive||!this.active||this.disposed||this.previewUnavailable)return;
       if(this.box)this.fitCamera();
       this.renderer.render(this.scene,this.camera);
     });
@@ -895,6 +945,7 @@ export class PrintStudio {
     this.events.abort();
     cancelAnimationFrame(this.raf);
     this.observer?.disconnect();
+    this.kit?.dispose();
     this.light?.dispose();
     this.controls?.dispose();
     for(const mesh of [...this.group.children,...(this.bed?.children??[])]){

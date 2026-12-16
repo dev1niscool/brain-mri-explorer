@@ -1,5 +1,5 @@
 import {action, call, icon, segment} from './studio-kit.js?v=2';
-import {poses, poseName} from './skull-geometry.js?v=1';
+import {poses, poseName} from './skull-geometry.js?v=jaw-1';
 
 export const art = key => './public/data/skull/'+key+'.webp';
 const labels = {
@@ -37,10 +37,10 @@ function range(id, label, low, high) {
 export function mount(root) {
   const q = selector => root.querySelector(selector);
   q('.skull-panel').innerHTML = `
-    ${segment('mode','What to show', [['bone','Bone'],['reveal','Reveal'],['mri','MRI']])}
+    ${segment('mode','What to show', [['bone','Bone'],['jaw','Jaw'],['reveal','Reveal'],['mri','MRI']])}
     <div data-panel="bone">
       ${range('light','Light angle',-140,140)}
-      <p class="skull-intro">The lower face is cropped. Thin bones and small openings are approximate.<br><a href="#skull?profile=back">Compare the crown <span aria-hidden="true">↓</span></a></p>
+      <p class="skull-intro">This view ends above the lower jaw. Thin bone and small openings are estimates.<br><a href="#skull?profile=back">Compare the crown <span aria-hidden="true">↓</span></a></p>
       ${call('guide','Explore landmarks','pin','skull-highlight')}
       <div class="skull-guide" hidden>
         <div class="skull-steps">
@@ -49,6 +49,19 @@ export function mount(root) {
         <div aria-live="polite"><h2></h2><p></p></div>
         ${call('locate','See on MRI','scan')}
       </div>
+    </div>
+    <div data-panel="jaw" hidden>
+      ${range('hinge','Jaw opening',0,14)}
+      ${call('movejaw','Open jaw','play','skull-highlight')}
+      ${call('families','Tooth groups','eye')}
+      <div class="jaw-key" hidden>
+        <span>Incisors</span><span>Canines</span><span>Premolars</span><span>Molars</span>
+      </div>
+      <p>The lower jaw pivots around two modeled joints. The motion and 32 reference crowns are illustrations. <a class="profile-link" href="./public/data/face/CREDITS.md">Credits</a></p>
+      <nav class="jaw-links" aria-label="Related jaw views">
+        <a href="#face?layer=teeth&amp;crowns=1">${icon('focus')} Inspect teeth</a>
+        <a href="#print?model=skull">${icon('cube')} Print kit</a>
+      </nav>
     </div>
     <div data-panel="reveal" hidden>
       ${segment('view','How to reveal the brain',[['cut','Cutaway'],['window','Window'],['glass','Glass']])}
@@ -96,6 +109,7 @@ export function nameButton(b, text, glyph) {
 }
 
 export function describe(state) {
+  if (state.mode === 'jaw') return 'Modeled jaw and teeth · '+state.hinge+'° hinge';
   if (state.mode === 'reveal' && state.view === 'window') return 'Window · Five Scans brain';
   if (state.mode === 'reveal' && state.view === 'glass') return `Glass · ${state.opacity}% opacity`;
   if (state.mode === 'reveal') return `Cutaway · ${state.open}% depth`;
@@ -107,6 +121,7 @@ export function reflect(ui) {
   const {state:s, root, q, guide, spinning, sweep, fallback} = ui;
   const button = k => q('[data-action="'+k+'"]');
   root.dataset.mode = s.mode;
+  q('.skull-badge').textContent = s.mode === 'jaw' ? 'Modeled jaw' : 'MRI estimate';
   root.toggleAttribute('data-fallback',fallback);
   for (const panel of root.querySelectorAll('[data-panel]')) panel.hidden = s.mode !== panel.dataset.panel;
   for (const b of root.querySelectorAll('[data-set]')) b.setAttribute('aria-pressed',s[b.dataset.set] === b.dataset.value);
@@ -114,7 +129,7 @@ export function reflect(ui) {
   for (const input of root.querySelectorAll('[data-range]')) {
     const key = input.dataset.range;
     const v = s[key];
-    const text = key === 'slice' ? v+' / 29' : key === 'open' || key === 'opacity' ? v+'%' : key === 'radius' ? (2*v)+'%' :
+    const text = key === 'hinge' ? v+'°' : key === 'slice' ? v+' / 29' : key === 'open' || key === 'opacity' ? v+'%' : key === 'radius' ? (2*v)+'%' :
       v === 0 ? 'Center' : Math.abs(v)+'° '+(v<0?'left':'right');
     input.value = v;
     input.parentElement.querySelector('output').textContent = text;
@@ -144,6 +159,9 @@ export function reflect(ui) {
   button('flat').setAttribute('aria-pressed',poseName(s) === 'crown');
   button('spin').setAttribute('aria-pressed',spinning);
   nameButton(button('spin'),spinning ? 'Pause rotation' : 'Auto-rotate',spinning ? 'pause' : 'spin');
+  nameButton(button('movejaw'),sweep ? 'Pause jaw' : s.hinge >= 14 ? 'Close jaw' : 'Open jaw',sweep ? 'pause' : 'play');
+  button('families').setAttribute('aria-pressed',s.color);
+  q('.jaw-key').hidden = !s.color;
   nameButton(button('sweep'),sweep ? 'Pause cutaway' : 'Play cutaway',sweep ? 'pause' : 'play');
   nameButton(button('guide'),guide >= 0 ? 'Close landmarks' : 'Explore landmarks',guide >= 0 ? 'close' : 'pin');
   button('guide').setAttribute('aria-expanded',guide >= 0);

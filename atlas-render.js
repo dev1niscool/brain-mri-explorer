@@ -9,7 +9,7 @@ const vec3=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t));
 export const pigment=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);
 const black=[0,0,0];
 
-function vertexNormals(points,idx) {
+export function vertexNormals(points,idx) {
   const v=new Float32Array(points.length);
   for(let i=0;i<idx.length;i+=3) {
     const a=idx[i]*3,b=idx[i+1]*3,c=idx[i+2]*3;

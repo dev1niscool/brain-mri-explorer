@@ -3,7 +3,7 @@ import {sceneFromHash} from './atlas-regions.js?v=3';
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const ASSET_VERSION = 'mri-display-2';
-const VIEW_IDS = ['brain2print','slices','volume','skull','print','statistics','ai-interpretation'];
+const VIEW_IDS = ['brain2print','slices','volume','skull','face','print','statistics','ai-interpretation'];
 const aiSections = new Map([
   ...['atlas','ranks','shape','diffusion','evidence'].map(page=>['research-'+page,'#research-heading']),
   ['tissue-estimates', '#ai-measure-heading'],
@@ -14,7 +14,7 @@ const aiSections = new Map([
 ]);
 const resolveView = view => VIEW_IDS.includes(view) ? view : 'brain2print';
 let activeView='brain2print', manifest, manifestError;
-let atlas, atlasPromise, skull, skullPromise;
+let atlas, atlasPromise, skull, skullPromise, face, facePromise;
 const folds=new Set(['atlas-notes','workshop','legacy-cut','model-files','files-credits']);
 const fragmentKey=()=>location.hash.slice(1).split('?')[0];
 const sectionRoute=()=>folds.has(fragmentKey())||fragmentKey()==='room';
@@ -65,7 +65,7 @@ async function navigate(view) {
   skull?.activate(view==='skull',location.hash);
   if(view==='skull'&&!skullPromise) {
     const root=$('#skull-studio');
-    skullPromise=import('./skull.js?v=1').then(({SkullStudio})=>{
+    skullPromise=import('./skull.js?v=jaw-1').then(({SkullStudio})=>{
       skull=new SkullStudio(root);
       skull.activate(activeView==='skull',location.hash);
     }).catch(()=>{
@@ -76,11 +76,25 @@ async function navigate(view) {
     });
   }
 
+  face?.activate(view==='face',location.hash);
+  if(view==='face'&&!facePromise) {
+    const root=$('#face-studio');
+    facePromise=import('./face.js?v=1').then(({FaceStudio})=>{
+      face=new FaceStudio(root);
+      face.activate(activeView==='face',location.hash);
+    }).catch(error=>{
+      console.error('Face viewer unavailable',error);
+      root.setAttribute('aria-busy','false');
+      root.querySelector('.face-status').hidden=false;
+      root.querySelector('.face-status span').textContent='The layer viewer could not start. Reload to try again.';
+      facePromise=null;
+    });
+  }
   printStudio?.setActive(view==='print');
   if(view==='print') {
     printStudio?.route(location.hash);
     if(!printStudioPromise) {
-      printStudioPromise=import('./print-studio.js?v=workshop-1').then(({PrintStudio})=>{
+      printStudioPromise=import('./print-studio.js?v=cutaway-1').then(({PrintStudio})=>{
         printStudio=new PrintStudio($('#print-studio'),ASSET_VERSION);
         printStudio.setActive(activeView==='print');
       }).catch(error=>{
@@ -251,6 +265,8 @@ function readRoute(moveFocus=false) {
   navigate(view);
   if(view==='skull' && new URLSearchParams(location.hash.split('?')[1]).has('profile')) {
     jumpToSection('#skull-profile');
+  } else if(view==='face' && ['flat','skin','motion','bone'].includes(new URLSearchParams(location.hash.split('?')[1]).get('section'))){
+    jumpToSection('#face-fit-title');
   } else if(sectionRoute()){
     atlas?.full(false);
     const destination=document.getElementById(fragment);
@@ -316,7 +332,7 @@ async function boot() {
   }
 }
 boot();
-import('./find.js?v=skull-1').then(({enableSearch})=>enableSearch()).catch(()=>{
+import('./find.js?v=head-1').then(({enableSearch})=>enableSearch()).catch(()=>{
   document.querySelectorAll('[data-search]').forEach(b=>b.hidden=true);
 });
 

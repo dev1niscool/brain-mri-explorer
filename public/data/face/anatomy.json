@@ -1,0 +1,606 @@
+{
+ "atlas": [
+  "Atlas (C1)",
+  "The first neck vertebra supports the skull and lets the head nod.",
+  "Illustrated",
+  "The model uses visible arches and estimated joint surfaces. A gap remains above C1 at the skull crop.",
+  "#contrast?left=t1&right=t2&slice=4"
+ ],
+ "axis": [
+  "Axis (C2)",
+  "Its upward projection, the dens, forms a pivot for turning the head.",
+  "Illustrated",
+  "The dens and vertebral body guide the model, with estimated joint surfaces and a forked rear tip.",
+  "#contrast?left=t1&right=t2&slice=3"
+ ],
+ "upper_spinal_cord": [
+  "Upper spinal cord",
+  "It carries signals between the brain and body and helps coordinate reflexes.",
+  "MRI-guided",
+  "Six axial slices guide the cord outline, with an estimated lower segment and flat display cuts.",
+  "#contrast?left=t1&right=t2&slice=3"
+ ],
+ "eyelid_levator": [
+  "Levator palpebrae superioris",
+  "It lifts the upper eyelid to open the eye.",
+  "Illustrated",
+  "The model separates the eyelid lifter from a shared muscle band above the eye."
+ ],
+ "globe": [
+  "Eyeball (globe)",
+  "It focuses light onto the retina, where light becomes nerve signals.",
+  "MRI-guided",
+  "Bright fluid on T2 guides eye size and position, while the outer wall and surface details are modeled.",
+  "#contrast?left=t1&right=t2&slice=12"
+ ],
+ "inferior_oblique": [
+  "Inferior oblique",
+  "It rolls the top of the eye outward and helps lift the eye when looking toward the nose.",
+  "Illustrated",
+  "The fitted globe and socket landmarks guide the illustrated curve beneath the eye."
+ ],
+ "inferior_rectus": [
+  "Inferior rectus",
+  "It lowers the eye, especially when looking away from the nose.",
+  "MRI-guided",
+  "A faint band below the eye on sagittal MRI guides its path, with estimated margins and attachments."
+ ],
+ "lateral_rectus": [
+  "Lateral rectus",
+  "It turns the eye outward, away from the nose.",
+  "MRI-guided",
+  "A band along the outer socket wall guides the muscle, with a modeled attachment to the eye.",
+  "#contrast?left=t1&right=t2&slice=11"
+ ],
+ "lens": [
+  "Lens",
+  "It changes shape to focus light from near or distant objects onto the retina.",
+  "MRI-guided",
+  "Two T2 slices guide the lens position and tilt, with an estimated curved profile.",
+  "#contrast?left=t1&right=t2&slice=12"
+ ],
+ "medial_rectus": [
+  "Medial rectus",
+  "It turns the eye inward, toward the nose.",
+  "MRI-guided",
+  "A band on the nasal side of the socket guides its course, with estimated depth and attachments.",
+  "#contrast?left=t1&right=t2&slice=11"
+ ],
+ "optic_nerve": [
+  "Optic nerve and sheath",
+  "The nerve carries visual signals from the retina toward the brain.",
+  "MRI-guided",
+  "The model follows a band behind the eye and shows the nerve and sheath only within the socket.",
+  "#contrast?left=t1&right=t2&slice=11"
+ ],
+ "superior_oblique": [
+  "Superior oblique",
+  "It rolls the top of the eye inward and helps lower the eye when looking toward the nose.",
+  "Illustrated",
+  "The illustrated tendon bends at the expected pulley position in the upper inner corner of the socket."
+ ],
+ "superior_rectus": [
+  "Superior rectus",
+  "It raises the eye, especially when looking away from the nose.",
+  "Illustrated",
+  "The model separates this muscle from the eyelid lifter within a shared band above the eye."
+ ],
+ "epicranial_aponeurosis": [
+  "Epicranial aponeurosis (galea)",
+  "This broad tendon links the frontalis and occipitalis muscles so they can move the scalp.",
+  "Illustrated",
+  "The sheet follows the fitted scalp and skull contours, with estimated thickness and edges."
+ ],
+ "auricularis_anterior": [
+  "Auricularis anterior",
+  "It can draw the outer ear forward.",
+  "Illustrated",
+  "The small band in front of the ear is modeled from the visible ear margin and temple."
+ ],
+ "auricularis_posterior": [
+  "Auricularis posterior",
+  "It can draw the outer ear backward.",
+  "Illustrated",
+  "The model places this short band between the skull behind the ear and the visible ear margin."
+ ],
+ "auricularis_superior": [
+  "Auricularis superior",
+  "It can lift the outer ear slightly.",
+  "Illustrated",
+  "The fan above the ear follows the fitted scalp and ear contours, with estimated attachments."
+ ],
+ "buccinator": [
+  "Buccinator",
+  "It presses the cheek against the teeth to keep food on the chewing surfaces.",
+  "Illustrated",
+  "The cheek contour guides a deep muscle sheet with estimated thickness and borders."
+ ],
+ "corrugator_supercilii": [
+  "Corrugator supercilii",
+  "It draws the eyebrows inward and down, forming vertical creases between them.",
+  "Illustrated",
+  "The model places a narrow band beneath the brow using the eye socket and forehead as guides."
+ ],
+ "depressor_anguli_oris": [
+  "Depressor anguli oris",
+  "It pulls the corner of the mouth downward.",
+  "Illustrated",
+  "The triangular muscle follows the estimated lower jaw and the fitted mouth corner."
+ ],
+ "depressor_labii_inferioris": [
+  "Depressor labii inferioris",
+  "It draws the lower lip down and slightly outward.",
+  "Illustrated",
+  "The model spans the lower lip and estimated front of the jaw, with inferred edges."
+ ],
+ "depressor_septi": [
+  "Depressor septi nasi",
+  "It draws the lower nasal septum downward and can lower the nose tip.",
+  "Illustrated",
+  "The short band beneath the nose uses the fitted upper lip and modeled septum as landmarks."
+ ],
+ "depressor_supercilii": [
+  "Depressor supercilii",
+  "It helps lower the inner end of the eyebrow.",
+  "Illustrated",
+  "A separate slip is illustrated near the inner eye corner, where the muscle edges blend."
+ ],
+ "frontalis": [
+  "Frontalis",
+  "It raises the eyebrows and forms horizontal forehead creases.",
+  "Illustrated",
+  "The forehead muscle follows the fitted scalp curvature, with modeled thickness and attachment lines."
+ ],
+ "levator_anguli_oris": [
+  "Levator anguli oris",
+  "It lifts the corner of the mouth.",
+  "Illustrated",
+  "The muscle runs from the upper jaw toward the mouth corner at an estimated depth in the cheek."
+ ],
+ "levator_labii_alaeque": [
+  "Levator labii superioris alaeque nasi",
+  "It lifts the upper lip and widens the nostril.",
+  "Illustrated",
+  "The model follows the side of the nose toward the upper lip, with estimated attachment points."
+ ],
+ "levator_labii_superioris": [
+  "Levator labii superioris",
+  "It lifts the upper lip and helps expose the upper teeth.",
+  "Illustrated",
+  "The lower eye socket and lip contours guide this band, with estimated borders in the cheek."
+ ],
+ "mentalis": [
+  "Mentalis",
+  "It lifts and pushes the lower lip forward, wrinkling the chin.",
+  "Illustrated",
+  "Its shape follows the modeled chin beneath the lower lip, where scan coverage is limited."
+ ],
+ "nasalis_alar": [
+  "Nasalis, alar part",
+  "It pulls the nostril outward to widen the opening.",
+  "Illustrated",
+  "The model follows the outer nostril contour and estimates the muscle’s depth."
+ ],
+ "nasalis_transverse": [
+  "Nasalis, transverse part",
+  "It compresses the sides of the nose to narrow the nasal openings.",
+  "Illustrated",
+  "The illustrated sheet crosses the nose, following the curve of the nasal bridge."
+ ],
+ "occipitalis": [
+  "Occipitalis",
+  "It draws the scalp backward and tightens the broad tendon over the crown.",
+  "Illustrated",
+  "The back of the skull and fitted scalp guide the muscle, with estimated attachment lines."
+ ],
+ "orbicularis_oculi": [
+  "Orbicularis oculi",
+  "It closes the eyelids during blinking and squinting.",
+  "Illustrated",
+  "The ring follows the fitted eye and socket, with the fine eyelid fibers combined."
+ ],
+ "procerus": [
+  "Procerus",
+  "It pulls the skin between the eyebrows down, making horizontal creases over the nose.",
+  "Illustrated",
+  "The model places a narrow band over the nasal bridge between the inner brows."
+ ],
+ "risorius": [
+  "Risorius",
+  "It pulls the corner of the mouth sideways.",
+  "Illustrated",
+  "The model estimates a thin band between the outer cheek and the corner of the mouth."
+ ],
+ "zygomaticus_major": [
+  "Zygomaticus major",
+  "It lifts the corner of the mouth up and outward in a smile.",
+  "Illustrated",
+  "The cheekbone and mouth corner guide its path, with estimated width and depth."
+ ],
+ "zygomaticus_minor": [
+  "Zygomaticus minor",
+  "It raises the upper lip as the cheek lifts.",
+  "Illustrated",
+  "The model places a smaller band beside zygomaticus major, running from cheekbone to upper lip."
+ ],
+ "orbicularis_oris": [
+  "Orbicularis oris",
+  "It closes, purses and pushes the lips forward.",
+  "Illustrated",
+  "The lip contours guide a continuous ring that simplifies the interwoven muscle fibers."
+ ],
+ "alar_cartilage": [
+  "Alar cartilage",
+  "It shapes the nose tip and helps support the nostril rim.",
+  "Illustrated",
+  "The tip and nostril contours guide this curved support, with estimated thickness and edges."
+ ],
+ "lateral_nasal_cartilage": [
+  "Upper lateral nasal cartilage",
+  "It supports the side of the nasal bridge and helps keep the nasal airway open.",
+  "Illustrated",
+  "The model fits a thin plate between the outer nose contour and the estimated nasal septum."
+ ],
+ "septal_cartilage": [
+  "Septal cartilage",
+  "It separates the front of the two nasal passages and supports the nasal bridge.",
+  "Illustrated",
+  "The nasal opening and nose profile guide a central plate with modeled edges and thickness."
+ ],
+ "lateral_pterygoid": [
+  "Lateral pterygoid",
+  "It draws the jaw forward and helps open the mouth and move the jaw sideways.",
+  "MRI-guided",
+  "The oblique band near the jaw joint guides a single shape that combines both muscle heads.",
+  "#contrast?left=t1&right=t2&slice=6"
+ ],
+ "masseter": [
+  "Masseter",
+  "It raises the lower jaw and supplies much of the force for biting.",
+  "MRI-guided",
+  "The muscle outline beside the jaw guides the main shape, with estimated attachments at both ends.",
+  "#contrast?left=t1&right=t2&slice=3"
+ ],
+ "medial_pterygoid": [
+  "Medial pterygoid",
+  "It helps close the jaw and move it from side to side during chewing.",
+  "MRI-guided",
+  "The muscle on the inner face of the jaw guides the shape, with the two heads combined.",
+  "#contrast?left=t1&right=t2&slice=3"
+ ],
+ "temporalis": [
+  "Temporalis",
+  "It closes the jaw, and its rear fibers pull the lower jaw backward.",
+  "MRI-guided",
+  "The skull and the overlying fat layer guide the fan shape, with an estimated lower tendon.",
+  "#contrast?left=t1&right=t2&slice=15"
+ ],
+ "deep_cervical_extensors": [
+  "Deep neck extensors",
+  "These muscles help straighten the neck and steady the cervical vertebrae.",
+  "MRI-guided",
+  "The model groups several muscles beside the spine where the scan leaves their borders unclear.",
+  "#contrast?left=t1&right=t2&slice=1"
+ ],
+ "genioglossus": [
+  "Genioglossus",
+  "It pushes the tongue forward and can lower its center.",
+  "Illustrated",
+  "The model separates a central fan on each side of the tongue, with estimated borders and jaw attachments."
+ ],
+ "levator_scapulae": [
+  "Levator scapulae",
+  "It raises the shoulder blade and can help bend the neck to the same side.",
+  "MRI-guided",
+  "Only the upper bands beside the neck vertebrae are shown, with individual attachments estimated.",
+  "#contrast?left=t1&right=t2&slice=1"
+ ],
+ "longissimus_capitis": [
+  "Longissimus capitis",
+  "It tilts the head back and turns it toward the same side.",
+  "Illustrated",
+  "A narrow band behind the ear guides its course, with an estimated boundary beside splenius capitis."
+ ],
+ "longus_capitis": [
+  "Longus capitis",
+  "It helps nod the head forward at the base of the skull.",
+  "MRI-guided",
+  "Paired bands in front of C1 guide the shape, with an estimated border beside longus colli.",
+  "#contrast?left=t1&right=t2&slice=3"
+ ],
+ "longus_colli": [
+  "Longus colli",
+  "It bends the neck forward and helps stabilize the cervical spine.",
+  "Illustrated",
+  "The model separates only the upper part from the muscle layer in front of the vertebrae."
+ ],
+ "mylohyoid": [
+  "Mylohyoid, upper margin",
+  "It forms much of the mouth floor and lifts it during swallowing.",
+  "Illustrated",
+  "Thin bands guide the upper edge, with the attachment fitted to the modeled lower jaw."
+ ],
+ "obliquus_capitis_inferior": [
+  "Obliquus capitis inferior",
+  "It turns the first neck vertebra and the head toward the same side.",
+  "MRI-guided",
+  "A diagonal band between C2 and C1 guides the shape, with estimated attachments.",
+  "#contrast?left=t1&right=t2&slice=2"
+ ],
+ "obliquus_capitis_superior": [
+  "Obliquus capitis superior",
+  "It tips the head back and bends it toward the same side.",
+  "Illustrated",
+  "Visible muscle and skull landmarks guide the shape, with a modeled tendon to the side of C1."
+ ],
+ "posterior_digastric": [
+  "Digastric, posterior belly",
+  "It helps pull the hyoid bone upward and backward during swallowing.",
+  "MRI-guided",
+  "The model follows a visible band behind the jaw and ends before the shared tendon.",
+  "#contrast?left=t1&right=t2&slice=2"
+ ],
+ "rectus_capitis_posterior_major": [
+  "Rectus capitis posterior major",
+  "It tips the head back and helps turn it toward the same side.",
+  "Illustrated",
+  "Paired bands guide the muscle shape, with modeled tendons at the back of C2."
+ ],
+ "rectus_capitis_posterior_minor": [
+  "Rectus capitis posterior minor",
+  "It helps tilt the head back and steady the joint between the skull and C1.",
+  "Illustrated",
+  "A few slices guide this short band from C1 to the skull, with an estimated upper attachment."
+ ],
+ "semispinalis_capitis": [
+  "Semispinalis capitis",
+  "It extends the head and helps turn it toward the opposite side.",
+  "MRI-guided",
+  "The broad muscle beside the midline at the back of the neck guides the fit, with estimated outer edges.",
+  "#contrast?left=t1&right=t2&slice=3"
+ ],
+ "splenius_capitis": [
+  "Splenius capitis",
+  "It tips the head back and turns it toward the same side.",
+  "MRI-guided",
+  "A band behind the ear guides the muscle, with an estimated upper edge and deep border.",
+  "#contrast?left=t1&right=t2&slice=3"
+ ],
+ "sternocleidomastoid": [
+  "Sternocleidomastoid",
+  "It turns the face toward the opposite side and tilts the head toward the same shoulder.",
+  "MRI-guided",
+  "The curved band along the side of the neck guides the upper portion and its modeled skull attachment.",
+  "#contrast?left=t1&right=t2&slice=3"
+ ],
+ "upper_trapezius": [
+  "Upper trapezius",
+  "It lifts and rotates the shoulder blade and helps extend the neck.",
+  "Illustrated",
+  "The model estimates the thin upper part near the skull where it blends with deeper neck muscles."
+ ],
+ "tongue": [
+  "Tongue body",
+  "It shapes speech sounds and moves food during chewing and swallowing.",
+  "MRI-guided",
+  "The visible surface guides the tongue body, with most of its internal muscles grouped together.",
+  "#contrast?left=t1&right=t2&slice=1"
+ ],
+ "maxilla": [
+  "Maxilla (upper tooth ridge)",
+  "The upper jaw supports the upper teeth and forms the front part of the hard palate.",
+  "Illustrated",
+  "This piece extends the cropped upper jaw with a modeled ridge fitted to the estimated dental arch."
+ ],
+ "mandible": [
+  "Mandible (lower jaw)",
+  "It holds the lower teeth and moves at the jaw joints for chewing and speech.",
+  "MRI-guided",
+  "MRI guides the upright branches, while the chin, lower border and much of the tooth ridge are modeled.",
+  "#contrast?left=t1&right=t2&slice=3"
+ ],
+ "tooth_11": [
+  "Upper right central incisor (11)",
+  "Its broad cutting edge bites through food at the front of the mouth.",
+  "Adapted",
+  "A mirrored University of Dundee crown fits the estimated arch, with a solid base in place of roots."
+ ],
+ "tooth_12": [
+  "Upper right lateral incisor (12)",
+  "It works beside the central incisor to cut food.",
+  "Adapted",
+  "A mirrored University of Dundee crown fits the estimated arch, with a solid base in place of roots."
+ ],
+ "tooth_13": [
+  "Upper right canine (13)",
+  "Its pointed tip grips and tears food.",
+  "Adapted",
+  "A mirrored University of Dundee crown fits the estimated arch, with a solid base in place of roots."
+ ],
+ "tooth_14": [
+  "Upper right first premolar (14)",
+  "Its raised points help tear and crush food behind the canine.",
+  "Adapted",
+  "A mirrored University of Dundee crown fits the estimated arch, with a solid base in place of roots."
+ ],
+ "tooth_15": [
+  "Upper right second premolar (15)",
+  "Its chewing surface helps crush and grind food between the first premolar and first molar.",
+  "Adapted",
+  "A mirrored University of Dundee crown fits the estimated arch, with a solid base in place of roots."
+ ],
+ "tooth_16": [
+  "Upper right first molar (16)",
+  "Its broad chewing surface crushes and grinds food.",
+  "Adapted",
+  "A mirrored University of Dundee crown fits the estimated arch, with a solid base in place of roots."
+ ],
+ "tooth_17": [
+  "Upper right second molar (17)",
+  "It works with the first molar to grind food farther back in the mouth.",
+  "Adapted",
+  "A mirrored University of Dundee crown fits the estimated arch, with a solid base in place of roots."
+ ],
+ "tooth_18": [
+  "Upper right third molar (18)",
+  "This wisdom tooth can help grind food at the back of the jaw.",
+  "Adapted",
+  "A mirrored University of Dundee crown illustrates one possible position on the estimated arch."
+ ],
+ "tooth_21": [
+  "Upper left central incisor (21)",
+  "Its broad cutting edge bites through food at the front of the mouth.",
+  "Adapted",
+  "A resized University of Dundee crown fits the estimated arch, with a solid base in place of roots."
+ ],
+ "tooth_22": [
+  "Upper left lateral incisor (22)",
+  "It works beside the central incisor to cut food.",
+  "Adapted",
+  "A resized University of Dundee crown fits the estimated arch, with a solid base in place of roots."
+ ],
+ "tooth_23": [
+  "Upper left canine (23)",
+  "Its pointed tip grips and tears food.",
+  "Adapted",
+  "A resized University of Dundee crown fits the estimated arch, with a solid base in place of roots."
+ ],
+ "tooth_24": [
+  "Upper left first premolar (24)",
+  "Its raised points help tear and crush food behind the canine.",
+  "Adapted",
+  "A resized University of Dundee crown fits the estimated arch, with a solid base in place of roots."
+ ],
+ "tooth_25": [
+  "Upper left second premolar (25)",
+  "Its chewing surface helps crush and grind food between the first premolar and first molar.",
+  "Adapted",
+  "A resized University of Dundee crown fits the estimated arch, with a solid base in place of roots."
+ ],
+ "tooth_26": [
+  "Upper left first molar (26)",
+  "Its broad chewing surface crushes and grinds food.",
+  "Adapted",
+  "A resized University of Dundee crown fits the estimated arch, with a solid base in place of roots."
+ ],
+ "tooth_27": [
+  "Upper left second molar (27)",
+  "It works with the first molar to grind food farther back in the mouth.",
+  "Adapted",
+  "A resized University of Dundee crown fits the estimated arch, with a solid base in place of roots."
+ ],
+ "tooth_28": [
+  "Upper left third molar (28)",
+  "This wisdom tooth can help grind food at the back of the jaw.",
+  "Adapted",
+  "A resized University of Dundee crown illustrates one possible position on the estimated arch."
+ ],
+ "tooth_31": [
+  "Lower left central incisor (31)",
+  "Its broad cutting edge bites through food at the front of the mouth.",
+  "Adapted",
+  "A resized University of Dundee crown fits the estimated arch, with a solid base in place of roots."
+ ],
+ "tooth_32": [
+  "Lower left lateral incisor (32)",
+  "It works beside the central incisor to cut food.",
+  "Adapted",
+  "A resized University of Dundee crown fits the estimated arch, with a solid base in place of roots."
+ ],
+ "tooth_33": [
+  "Lower left canine (33)",
+  "Its pointed tip grips and tears food.",
+  "Adapted",
+  "A resized University of Dundee crown fits the estimated arch, with a solid base in place of roots."
+ ],
+ "tooth_34": [
+  "Lower left first premolar (34)",
+  "Its raised points help tear and crush food behind the canine.",
+  "Adapted",
+  "A resized University of Dundee crown fits the estimated arch, with a solid base in place of roots."
+ ],
+ "tooth_35": [
+  "Lower left second premolar (35)",
+  "Its chewing surface helps crush and grind food between the first premolar and first molar.",
+  "Adapted",
+  "A resized University of Dundee crown fits the estimated arch, with a solid base in place of roots."
+ ],
+ "tooth_36": [
+  "Lower left first molar (36)",
+  "Its broad chewing surface crushes and grinds food.",
+  "Adapted",
+  "A resized University of Dundee crown fits the estimated arch, with a solid base in place of roots."
+ ],
+ "tooth_37": [
+  "Lower left second molar (37)",
+  "It works with the first molar to grind food farther back in the mouth.",
+  "Adapted",
+  "A resized University of Dundee crown fits the estimated arch, with a solid base in place of roots."
+ ],
+ "tooth_38": [
+  "Lower left third molar (38)",
+  "This wisdom tooth can help grind food at the back of the jaw.",
+  "Adapted",
+  "A resized University of Dundee crown illustrates one possible position on the estimated arch."
+ ],
+ "tooth_41": [
+  "Lower right central incisor (41)",
+  "Its broad cutting edge bites through food at the front of the mouth.",
+  "Adapted",
+  "A mirrored University of Dundee crown fits the estimated arch, with a solid base in place of roots."
+ ],
+ "tooth_42": [
+  "Lower right lateral incisor (42)",
+  "It works beside the central incisor to cut food.",
+  "Adapted",
+  "A mirrored University of Dundee crown fits the estimated arch, with a solid base in place of roots."
+ ],
+ "tooth_43": [
+  "Lower right canine (43)",
+  "Its pointed tip grips and tears food.",
+  "Adapted",
+  "A mirrored University of Dundee crown fits the estimated arch, with a solid base in place of roots."
+ ],
+ "tooth_44": [
+  "Lower right first premolar (44)",
+  "Its raised points help tear and crush food behind the canine.",
+  "Adapted",
+  "A mirrored University of Dundee crown fits the estimated arch, with a solid base in place of roots."
+ ],
+ "tooth_45": [
+  "Lower right second premolar (45)",
+  "Its chewing surface helps crush and grind food between the first premolar and first molar.",
+  "Adapted",
+  "A mirrored University of Dundee crown fits the estimated arch, with a solid base in place of roots."
+ ],
+ "tooth_46": [
+  "Lower right first molar (46)",
+  "Its broad chewing surface crushes and grinds food.",
+  "Adapted",
+  "A mirrored University of Dundee crown fits the estimated arch, with a solid base in place of roots."
+ ],
+ "tooth_47": [
+  "Lower right second molar (47)",
+  "It works with the first molar to grind food farther back in the mouth.",
+  "Adapted",
+  "A mirrored University of Dundee crown fits the estimated arch, with a solid base in place of roots."
+ ],
+ "tooth_48": [
+  "Lower right third molar (48)",
+  "This wisdom tooth can help grind food at the back of the jaw.",
+  "Adapted",
+  "A mirrored University of Dundee crown illustrates one possible position on the estimated arch."
+ ],
+ "nuchal_ligament": [
+  "Nuchal ligament, upper part",
+  "This midline sheet supports the head and anchors muscles at the back of the neck.",
+  "Illustrated",
+  "The skull and upper spine guide this sheet, whose thickness and attachment edges are modeled."
+ ],
+ "auricular_cartilage": [
+  "Auricular cartilage",
+  "This flexible framework gives the outer ear its folds and helps direct sound into the ear canal.",
+  "Illustrated",
+  "The sculpted outer ear guides this shape. The lobule has no cartilage. The canal is omitted."
+ ]
+}

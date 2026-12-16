@@ -1,6 +1,6 @@
 # insideDevin
 
-Explore the same MRI as acquired slices, a volume, a printable brain, an estimated skull and a set of anatomical regions. **For education and visualization only.** The public images and meshes include facial anatomy that may be recognizable even after identifying metadata is removed.
+Explore the same MRI as acquired slices, a volume, a layered portrait, a brain surface and a skull you can print. **For education and visualization only.** The public images and meshes include facial anatomy that may be recognizable even after identifying metadata is removed.
 
 ## Run locally
 
@@ -20,7 +20,8 @@ Open [the viewer](http://127.0.0.1:8765/) in a recent browser with WebGL 2. Serv
 | Slice Studio | `#slices` | Browse native slices independently, compare two axial contrasts at `#contrast`, or follow linked crosshairs at `#linked-volume`. |
 | Volume Studio | `#volume` | Rotate the T2 volume, sweep a cut through it or use depth coloring to locate bright signal along a viewing ray. |
 | Skull | `#skull` | Rotate the skull, select a landmark and jump to its nearest MRI slice. Open a movable window onto the pink brain at `#skull?mode=reveal&view=window`. |
-| Print lab | `#print` | Choose a stand, add lettering to Strata at `#print?model=strata`, or export a pair of hemispheres. All STLs use millimeters. |
+| Face | `#face` | Peel the skin, move a window between layers and follow a muscle from the model to an MRI slice. |
+| Print lab | `#print` | Choose a brain stand, export two hemispheres or open the removable skull kit at `#print?model=skull`. All STLs use millimeters. |
 | Statistics | `#statistics` | Scrub the area chart, follow the matching outline and open the same level in the atlas or Slice Studio. |
 | AI interpretation | `#ai-interpretation` | Compare annotations with the images, inspect regional estimates and see how results vary by model and sequence. |
 
@@ -55,12 +56,23 @@ The [atlas build notes](tools/atlas/README.md) document registration, weighting,
 The [Skull viewer](https://dev1niscool.github.io/brain-mri-explorer/#skull) uses [SimNIBS CHARM](https://pubmed.ncbi.nlm.nih.gov/32534963/) to estimate the cranium and upper face from aligned T1 and T2 images. Dense bone and air can both look dark. Thin walls, small openings and the skull base depend heavily on the fitted template. The lower face is cropped. This display cannot establish bone thickness or injury.
 
 - **Bone** has seven viewpoints, movable lighting and a landmark guide. Zoom toward any marked point and keep it centered while switching to its MRI slice. Use the arrow keys to rotate, plus and minus to zoom, and Home to reset the view. Blender Cycles rendered the angle previews. They remain available if live 3D fails.
+- **[Jaw](https://dev1niscool.github.io/brain-mri-explorer/#skull?mode=jaw&hinge=14&color=1)** adds an illustrated hinged mandible and 32 adapted tooth crowns to the cropped model. Toggle the colors to distinguish the four tooth groups. These shapes do not establish a tooth count or bite.
 - **Reveal** exposes the Five Scans surface with a cut from the crown down, a movable circular window or [a glass shell](https://dev1niscool.github.io/brain-mri-explorer/#skull?mode=reveal&view=glass). Drag the window or use Shift and the arrow keys. The inner skull was adjusted to reduce overlap with the separate brain estimate. Small gaps or intersections are possible.
 - **MRI** traces the model on the acquired axial T1 or T2 image. Top view shows the entire frame with anatomical left on the left. A landmark ring marks a 3D point projected onto the nearest image. The gold outline comes from the mesh, so it cannot independently verify the anatomy.
 - **[Across the crown](https://dev1niscool.github.io/brain-mri-explorer/#skull?profile=back)** compares three sections to their mirror images. Switch to MRI to see the closest acquired coronal FLAIR slice, with an optional line marking the fitted skull.
 - **AR & 3D files** include the same cropped display mesh as USDZ for Quick Look and GLB for Blender. On compatible Apple devices, use **View in AR**. The cut, light and labels stay in the web viewer. Physical placement and scale are approximate.
 
 The [skull build notes](tools/skull/README.md) cover segmentation, geometry checks and rendering.
+
+### Face
+
+[Open the portrait](https://dev1niscool.github.io/brain-mri-explorer/#face) and choose **Peel layers**. Drag the divider to stop between layers. To compare a small area, open [Window](https://dev1niscool.github.io/brain-mri-explorer/#face?window=bone). Drag the circle, use the slider to change its size and pick a different layer. Outside the circle, drag to rotate or tap to move the window. Inside, tap to select a structure. The arrow keys move a focused window, Enter selects its center and Escape closes it.
+
+**Find anatomy** lists 99 structures. You can [isolate an optic nerve](https://dev1niscool.github.io/brain-mri-explorer/#face?part=optic_nerve&side=left&solo=1), [return the eyes to their estimated scan position](https://dev1niscool.github.io/brain-mri-explorer/#face?layer=eyes&gaze=scan) or [inspect the crowns](https://dev1niscool.github.io/brain-mri-explorer/#face?layer=teeth&crowns=1). The 100 muscle parts count the two sides separately and include grouped fibers and the tongue. The neck stops partway down, with a gap between the skull crop and C1.
+
+**Locate on MRI** traces the selected mesh on an acquired image. **3D section** places the same image inside the portrait, muscles or skull. [Try the eyes on axial T2](https://dev1niscool.github.io/brain-mri-explorer/#face?part=globe&section=skin&series=t2&slice=12) and flip the cut. The letters track the anatomical edges of the image as you turn it. The viewer uses the center plane of a 5 mm slab. A thin structure can fall between planes. The chin can extend past the lower image edge. A contour shows where the model crosses the slice, so use **Outline** to compare it with the underlying signal.
+
+The [structure notes](public/data/face/anatomy.json) explain which shapes the MRI guided, which are anatomical illustrations and which adapt reference geometry. The sculpt uses [MakeHuman](https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj) base topology (CC0) with modeled brows, lashes and procedural shading. Blink and jaw movement are illustrative. The [dental credits](public/data/face/CREDITS.md) list the original University of Dundee models, their license and the changes made to them.
 
 ### Slice and volume displays
 
@@ -69,6 +81,14 @@ The [series index](public/data/linked-series.json) describes nine public 8-bit v
 **Swipe**, **Lens** and **Two-tone** compare T1, T2, FLAIR and MERGE on a shared axial grid. The linked viewer samples one selected volume in three planes using the NIfTI affine and linear interpolation. Its 0.5 mm navigation steps and axial display tilt affect the view. Switching series preserves scanner position, but movement between acquisitions can shift anatomy. Follow each view’s orientation markers.
 
 Volume Studio uses the native display volumes and a separate T1-derived HD-BET mask. The depth view colors the brightest sample along each ray. Vessel detail can combine the darkest samples across adjacent slices, making unrelated structures appear connected. These views cannot establish vessel identity or blood flow. ADC display brightness lacks verified physical units.
+
+### Cutaway skull kit
+
+[Explore the assembly](https://dev1niscool.github.io/brain-mri-explorer/#print?model=skull&view=apart) or download the [full kit](public/data/skull-print/skull-kit.zip), [illustrated guide](public/data/skull-print/skull-guide.pdf) or [plain text instructions](public/data/skull-print/skull-guide.txt). The reinforced upper shell and separate jaw rest on different supports. Browsers without WebGL 2 can switch among still views of both stands and each part, size and label the kit, and download files. Lift the lid to remove a miniature Five Scans brain. The insert is scaled to fit the cavity and cannot show anatomical clearance.
+
+Choose Gallery with optional raised lettering or Open Y. Lettering stays in the current tab until you leave the project. Exported geometry includes the letters. Match the scale of all parts from 85% to 100%, then import the files in millimeters without resizing. Print the fit coupon and **two pins** first. The shell needs about 150 × 191 × 115 mm at full size before allowing for supports and margins.
+
+The meshes passed digital fit and slicing checks. Physical fit is untested. Start with 0.16 mm layers and a 0.4 mm nozzle. One 0.12 mm shell test hit an internal assertion in CuraEngine 5.0.0. PrusaSlicer 2.9.2 sliced the same shell at that setting. Check the narrow tips, support paths and seating surfaces in the layer preview before printing.
 
 ### Print and measurement limits
 

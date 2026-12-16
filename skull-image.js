@@ -1,7 +1,7 @@
 // Render a clean still from the live framebuffer. Use only controls and
 // landmark names defined by the viewer. No URL, page title or metadata.
-import {lensCircle, angleLabel, poseName} from './skull-geometry.js?v=1';
-import {describe, landmarks} from './skull-controls.js?v=1';
+import {lensCircle, angleLabel, poseName} from './skull-geometry.js?v=jaw-1';
+import {describe, landmarks} from './skull-controls.js?v=jaw-1';
 import {sectionZ} from './atlas-scans.js?v=2';
 
 export const anchor = (s,idx) => {
@@ -52,6 +52,9 @@ export function snapshot(source, s, guide, cam) {
   g.fillText(title,w/2,h+unit*2,w);
   g.fillStyle = '#b2c9e8';
   g.font = '500 '+unit+'px system-ui';
-  g.fillText('MRI estimate · '+subtitle,w/2,h+unit*3.66,w);
+  if (s.mode === 'jaw') {
+    g.font = '500 '+Math.max(10,Math.round(.79*unit))+'px system-ui';
+    g.fillText('Illustrated jaw and crowns · University of Dundee · CC BY 4.0 · Adapted',w/2,h+unit*3.66,w*.94);
+  } else g.fillText('MRI estimate · '+subtitle,w/2,h+unit*3.66,w);
   return out;
 }

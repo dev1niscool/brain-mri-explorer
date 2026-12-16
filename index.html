@@ -154,7 +154,9 @@
   <link rel="stylesheet" href="./print-lab.css?v=3">
   <link rel="stylesheet" href="./print-collection.css?v=1">
   <link rel="stylesheet" href="./review-exhibit.css?v=2">
-  <link rel="stylesheet" href="./skull.css?v=1">
+  <link rel="stylesheet" href="./skull.css?v=jaw-1">
+  <link rel="stylesheet" href="./face.css?v=1">
+  <link rel="stylesheet" href="./skull-kit.css?v=1">
 </head>
 <body>
   <div id="film" role="dialog" aria-modal="true" aria-label="Opening film">
@@ -193,6 +195,7 @@
       <a class="tab" href="#slices" data-view="slices" aria-label="Slice Studio"><span class="nav-wide">Slice Studio</span><span class="nav-compact" aria-hidden="true"><svg class="ui-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8V4h5m8 0h5v4m0 8v4h-5m-8 0H3v-4M2 12h20M7 9q1-3 5-3t5 3M7 15q1 3 5 3t5-3"/></svg>Slices</span></a>
       <a class="tab" href="#volume" data-view="volume" aria-label="Volume Studio"><span class="nav-wide">Volume Studio</span><span class="nav-compact" aria-hidden="true"><svg class="ui-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 11-18 0 9 9 0 1118 0zM3 12h18M12 3q8 9 0 18-8-9 0-18"/></svg>Volume</span></a>
       <a class="tab" href="#skull" data-view="skull" aria-label="Skull"><span class="nav-wide">Skull</span><span class="nav-compact" aria-hidden="true"><svg class="ui-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 11C3.5 5.9 6.9 3 12 3s8.5 2.9 8.5 8.1v2.1q0 2-2.2 2.7L17 16.4V20a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-3.6L5.7 16q-2.2-.7-2.2-2.7ZM7 12a1.9 1.9 0 1 1 3.8 0A1.9 1.9 0 1 1 7 12zm6.2 0a1.9 1.9 0 1 1 3.8 0 1.9 1.9 0 1 1-3.8 0zM11 16.5l1-1.3 1 1.3M10.4 19v1.8m3.2-1.8v1.8"/></svg>Skull</span></a>
+      <a class="tab" href="#face" data-view="face" aria-label="Face"><span class="nav-wide">Face</span><span class="nav-compact" aria-hidden="true"><svg class="ui-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.8 11.2C3.8 6 6.4 2 12 2s8.2 4 8.2 9.2c0 4.4-4 10.8-8.2 10.8s-8.2-6.4-8.2-10.8Zm3.5-.7.9-.4 1.2.4m5.2 0 1.2-.4.9.4M12 10v3.4l-1 .5m-1 2.7q2 1.3 4 0"/></svg>Face</span></a>
       <a class="tab" href="#print" data-view="print" aria-label="Print lab"><span class="nav-wide">Print lab</span><span class="nav-compact" aria-hidden="true"><svg class="ui-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v13m-5-5 5 5 5-5M4 17v3h16v-3"/></svg>Print</span></a>
       <a class="tab" href="#statistics" data-view="statistics" aria-label="Statistics"><span class="nav-wide">Statistics</span><span class="nav-compact" aria-hidden="true"><svg class="ui-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10v4M7 6v12M11 3v18M15 8v8M19 6v12M23 11v2"/></svg>Stats</span></a>
       <a class="tab" href="#ai-interpretation" data-view="ai-interpretation" aria-label="AI interpretation"><span class="nav-wide">AI interpretation</span><span class="nav-compact" aria-hidden="true"><svg class="ui-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2q0 10 10 10-10 0-10 10 0-10-10-10Q12 12 12 2z"/></svg>AI</span></a>
@@ -482,7 +485,37 @@
           <p><strong>Check the fit.</strong> In MRI mode the gold line shows where the model crosses the slice. Choose <b>Top view</b> for the full image. Left is on the left, with the front (A) at the top and the back (P) at the bottom. A landmark ring marks the nearest slice to a 3D point. The pink brain comes from Five Scans. A small adjustment to the inner skull reduces overlap. Gaps or intersections can remain.</p>
         </div>
       </details>
-      <nav class="exhibit-related" aria-label="Related skull views"><a href="#volume">Explore the head volume <span aria-hidden="true">→</span></a><a href="#split">Separate the hemispheres <span aria-hidden="true">→</span></a></nav>
+      <nav class="exhibit-related" aria-label="Related skull views"><a href="#print?model=skull">Print the skull <span aria-hidden="true">→</span></a><a href="#volume">Explore the head volume <span aria-hidden="true">→</span></a><a href="#face?layer=bone">See the jaw and teeth <span aria-hidden="true">→</span></a></nav>
+    </section>
+
+    <section id="view-face" class="view" hidden aria-labelledby="face-title">
+      <div id="face-studio" aria-busy="true">
+        <header class="face-title">
+          <h1 id="face-title">Face</h1>
+          <span>3D portrait</span>
+        </header>
+        <div class="face-stage">
+          <img class="face-poster" alt="Three-quarter view of the modeled face" src="./public/data/face/face.webp" loading="lazy" decoding="async">
+          <canvas id="face-canvas" role="img" aria-label="Rotatable 3D head. Drag or use arrow keys to turn. Use plus and minus to zoom, and Home to reset." tabindex="0"></canvas>
+          <div class="face-status" role="status"><span>Loading the portrait…</span></div>
+        </div>
+      </div>
+      <section class="face-fit" aria-labelledby="face-fit-title">
+        <h2 id="face-fit-title" tabindex="-1">Inside the scan</h2>
+        <p>Match a 3D structure to its outline on an MRI slice.</p>
+        <div id="face-inspector"></div>
+      </section>
+      <details class="skull-about face-about">
+        <summary>How the layers were built</summary>
+        <div>
+          <p><strong>Portrait.</strong> A sculpted surface follows the broad head contour and facial landmarks. The skin, brows, eyelashes, open eyelids and motion are artistic choices. The scan alone cannot recover a likeness. The base topology comes from <a href="https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj" rel="noreferrer">MakeHuman</a> (CC0).</p>
+          <p><strong>Soft tissue.</strong> The eye centers, visible muscle outlines and jaw landmarks guide the larger shapes. The scans sample 5 mm slices with gaps in between. Thin muscles, tendon attachments, fibers and cartilage are illustrated. The neck ends partway down, with a gap between the skull model and C1. The 100 muscle parts count both sides separately and include the tongue and grouped fibers.</p>
+          <p><strong>Bone and teeth.</strong> The <a href="#skull">skull estimate</a> shares a coordinate system with the <a href="#brain2print">Five Scans brain</a>. The added lower jaw and tooth ridges follow approximate landmarks. The 32 crowns illustrate a complete adult set. Their number, shapes and bite come from the model.</p>
+          <p>Dental crowns adapted from <a href="https://sketchfab.com/DundeeDental" rel="noreferrer">University of Dundee, School of Dentistry</a> models under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer">CC BY 4.0</a>. The crowns were resized, mirrored, simplified and fitted to the arches. <a href="./public/data/face/CREDITS.md">Sources and adaptations</a>.</p>
+          <p>These layers illustrate anatomy. They have no clinical or dental validation.</p>
+        </div>
+      </details>
+      <nav class="exhibit-related" aria-label="Related anatomy views"><a href="#skull">Check the skull estimate <span aria-hidden="true">→</span></a><a href="#print?model=skull">Print the skull kit <span aria-hidden="true">→</span></a></nav>
     </section>
 
     <section id="view-print" class="view" hidden aria-label="3D print lab">
@@ -497,10 +530,12 @@
         <nav class="lab-projects" aria-label="Print projects">
           <button type="button" data-project="display" aria-pressed="true"><span class="design-glyph" data-lab-icon="cube" aria-hidden="true"></span><span class="project-full">Brain &amp; stands</span><span class="project-short">Stands</span></button>
           <button type="button" data-project="split" aria-pressed="false"><span class="design-glyph split-glyph" aria-hidden="true"></span><span class="project-full">Split brain</span><span class="project-short">Split</span></button>
-          <button type="button" data-project="light" aria-pressed="false"><span class="design-glyph" data-lab-icon="star" aria-hidden="true"></span>Light print</button>
+          <button type="button" data-project="skull" aria-pressed="false"><span class="design-glyph" aria-hidden="true"><svg class="ui-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 11C3.5 5.9 6.9 3 12 3s8.5 2.9 8.5 8.1v2.1q0 2-2.2 2.7L17 16.4V20a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-3.6L5.7 16q-2.2-.7-2.2-2.7ZM7 12a1.9 1.9 0 1 1 3.8 0A1.9 1.9 0 1 1 7 12zm6.2 0a1.9 1.9 0 1 1 3.8 0 1.9 1.9 0 1 1-3.8 0zM11 16.5l1-1.3 1 1.3M10.4 19v1.8m3.2-1.8v1.8"/></svg></span><span class="project-full">Skull kit</span><span class="project-short">Skull</span></button>
+          <button type="button" data-project="light" aria-pressed="false"><span class="design-glyph" data-lab-icon="star" aria-hidden="true"></span><span class="project-full">Light print</span><span class="project-short">Light</span></button>
           <button type="button" data-project="other" aria-pressed="false"><span class="design-glyph" data-lab-icon="brain" aria-hidden="true"></span><span class="project-full">Other models</span><span class="project-short">Other</span></button>
         </nav>
         <section id="lab-light" aria-label="Light print designer" hidden><p class="light-failure" role="status">Preparing light print…</p></section>
+        <section id="lab-skull" aria-label="Skull print designer" hidden><p class="light-failure" role="status">Loading the skull kit…</p></section>
         <div class="lab-scene">
           <div class="lab-scene-head">
             <div class="lab-title">
@@ -663,6 +698,14 @@
       <section class="lab-library" aria-labelledby="lab-files">
         <h2 id="lab-files" tabindex="-1">Original files</h2>
         <p>These downloads stay at 100% with blank nameplates. The planner above exports scaled parts and custom lettering.</p>
+        <article>
+          <div><h3>Cutaway skull</h3><p>Removable lid, pins, miniature brain, shell, jaw and both fitted stands. <a href="./public/data/face/CREDITS.md">Dental model credits</a>.</p></div>
+          <div class="lab-files">
+            <a href="#print?model=skull">Build a kit →</a>
+            <a href="./public/data/skull-print/skull-kit.zip" download="skull-kit.zip">All parts ZIP ↓</a>
+            <a href="./public/data/skull-print/skull-guide.pdf" target="_blank" rel="noopener">Assembly guide ↗</a>
+          </div>
+        </article>
         <article>
           <div><h3>Light prints</h3><p>Hold an MRI slice up to light. Both kits include a relief panel, its slotted foot and print instructions.</p></div>
           <div class="lab-files">
@@ -1161,7 +1204,7 @@
     </form>
   </dialog>
   <div id="toast" role="status" class="toast" hidden></div>
-  <script type="module" src="./app.js?v=skull-1" onerror="document.documentElement.dataset.frame='fallback';document.querySelector('.atlas-notice span').textContent='The site scripts could not load. Reload to try again.'"></script>
+  <script type="module" src="./app.js?v=head-1" onerror="document.documentElement.dataset.frame='fallback';document.querySelector('.atlas-notice span').textContent='The site scripts could not load. Reload to try again.'"></script>
   <script type="module" src="./nifti-downloads.js?v=protected-nifti-1"></script>
 </body>
 </html>

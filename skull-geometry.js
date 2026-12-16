@@ -117,7 +117,7 @@ export const poses = {
   back:[-90,1], crown:[-90,90], base:[90,-90]
 };
 
-export const startPose = mode => mode === 'mri' ? [41,37] : mode === 'reveal' ? [34,27] : poses.oblique;
+export const startPose = mode => mode === 'mri' ? [41,37] : mode === 'reveal' ? [34,27] : mode === 'jaw' ? [55,5] : poses.oblique;
 export const poseName = s => Object.keys(poses).find(k =>
   Math.abs(wrap(s.yaw-poses[k][0])) < .05 && Math.abs(s.pitch-poses[k][1]) < .05);
 
@@ -134,11 +134,12 @@ export function readState(hash) {
     const raw = q.get(key), n = Number(raw);
     return raw?.trim() && Number.isFinite(n) ? clamp(n,min,max) : fallback;
   };
-  const mode = ['reveal','mri'].includes(q.get('mode')) ? q.get('mode') : 'bone';
+  const mode = ['reveal','mri','jaw'].includes(q.get('mode')) ? q.get('mode') : 'bone';
   const pose = q.get('pose');
   const [yaw,pitch] = Object.hasOwn(poses,pose) ? poses[pose] : startPose(mode);
   return {
     view:mode === 'reveal' && ['window','glass'].includes(q.get('view')) ? q.get('view') : 'cut',
+    hinge:Math.round(number('hinge',0,0,14)), color:q.get('color') === '1',
     opacity:Math.round(number('opacity',46,0,100)),
     x:Math.round(number('x',0,-42,42)), y:Math.round(number('y',-8,-42,42)),
     radius:Math.round(number('radius',25,10,42)),
@@ -153,6 +154,10 @@ export function linkHash(state) {
   const q = new URLSearchParams();
   const {mode, yaw, pitch, zoom, light, open, slice, contrast, outline} = state;
   if (mode !== 'bone') q.set('mode',mode);
+  if (mode === 'jaw') {
+    if (state.hinge) q.set('hinge',state.hinge);
+    if (state.color) q.set('color','1');
+  }
   if (mode === 'reveal' && state.view === 'window') {
     q.set('view','window');
     for (const k of ['x','y','radius']) q.set(k,Math.round(state[k]));
@@ -177,7 +182,7 @@ export function linkHash(state) {
   return '#skull' + (q.size ? '?' + q : '');
 }
 
-export function frameFor({yaw,pitch,zoom,mode,slice}, width, height, target) {
+export function frameFor({yaw,pitch,zoom,mode,slice,hinge=0}, width, height, target) {
   const top = Math.abs(Math.sin(pitch*Math.PI/180));
   // The full square field of view fades in near the top. Give its corners
   // enough space when turned diagonally.
@@ -186,6 +191,10 @@ export function frameFor({yaw,pitch,zoom,mode,slice}, width, height, target) {
   const ratio = Math.min(width, height*1.14) / Math.min(width,height);
   const full = clamp((pitch-66)/20,0,1);
   const z = (slice-.5)*axialSpacing-96;
+  if (mode === 'jaw') {
+    return {yaw,pitch,zoom,center:[1,7,-30-hinge*.62],
+      span:(259+hinge*1.16+11*top)*ratio,full:0};
+  }
   const span = scan ? ((219 + 9*top)*(1-full) + (257 + oblique*102)*full)*ratio : 221 + 22*top;
   const center = scan ? [0,9+3*full, z*(.63+.37*top) - (1-top)*32] : [0,7,-1];
   // Keep a magnified landmark in the field of view. At 1× the camera is

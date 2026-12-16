@@ -1,11 +1,11 @@
-import {loadMesh} from './atlas-render.js?v=3';
+import {loadMesh} from './atlas-render.js?v=4';
 import {nativeScan, once} from './atlas-scans.js?v=2';
 import {announce} from './studio-kit.js?v=2';
-import {SkullRenderer} from './skull-render.js?v=1';
-import {clamp, poses, poseName, startPose, readState, linkHash, lensCircle, nearestSlice, angleLabel, wrap} from './skull-geometry.js?v=1';
-import {art, landmarks, mount, nameButton, reflect} from './skull-controls.js?v=1';
+import {SkullRenderer} from './skull-render.js?v=jaw-1';
+import {clamp, poses, poseName, startPose, readState, linkHash, lensCircle, nearestSlice, angleLabel, wrap} from './skull-geometry.js?v=jaw-1';
+import {art, landmarks, mount, nameButton, reflect} from './skull-controls.js?v=jaw-1';
 import {crownChart} from './skull-profile.js?v=1';
-import {anchor, snapshot} from './skull-image.js?v=1';
+import {anchor, snapshot} from './skull-image.js?v=jaw-1';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 async function model(path) {
@@ -60,7 +60,7 @@ export class SkullStudio {
     }
     const next = readState(hash);
     const params = new URLSearchParams(hash.split('?')[1]);
-    const point = key => next.mode === 'reveal' ? -1 : landmarks.findIndex(item => item.id === params.get(key));
+    const point = key => ['reveal','jaw'].includes(next.mode) ? -1 : landmarks.findIndex(item => item.id === params.get(key));
     const pin = point('focus');
     this.profileName = params.get('profile');
     this.profileScan = params.get('image')==='1';
@@ -124,8 +124,9 @@ export class SkullStudio {
     this.canvas.hidden = false;
     if (!this.ready) this.poster(poseName(next) || 'oblique');
     this.status(mode === 'mri' ? 'Loading '+contrast.toUpperCase()+' slices…' :
-      mode === 'reveal' ? 'Aligning the brain…' : 'Preparing the skull…');
+      mode === 'jaw' ? 'Aligning both arches…' : mode === 'reveal' ? 'Aligning the brain…' : 'Preparing the skull…');
     const task = mode === 'mri' ? nativeScan(contrast) :
+      mode === 'jaw' ? once('jaw-model',async () => (await import('./skull-jaw.js?v=1')).jawModel()) :
       mode === 'reveal' ? model('atlas/surface') : null;
     let shell, extra;
     try {
@@ -235,18 +236,22 @@ export class SkullStudio {
     if (this.spinning) s.yaw = wrap(s.yaw+dt*.017);
     if (this.sweep) {
       const t = clamp((now-this.sweep.time)/this.sweep.duration,0,1);
-      const value = Math.round(this.sweep.from+(this.sweep.to-this.sweep.from)*smooth(t));
+      this.sweep.value = this.sweep.from+(this.sweep.to-this.sweep.from)*smooth(t);
+      const value = Math.round(this.sweep.value);
       if (t >= 1) this.sweep = null;
-      if (s.open !== value || !this.sweep) { s.open = value; reflect(this); }
+      const key = s.mode === 'jaw' ? 'hinge' : 'open';
+      if (s[key] !== value || !this.sweep) { s[key] = value; reflect(this); }
       if (!this.sweep) this.updateURL();
     }
     const view = this.current(now);
+    const moving = s.mode === 'jaw' && this.sweep;
+    const display = moving ? {...view,hinge:moving.value} : view;
     let cam;
     try {
       // A manual orbit dismisses the label but retains the zoom pivot, so the
       // detail stays in place as the user turns it.
       const target = s.pivot >= 0 && view.zoom > 1 ? anchor(s,s.pivot) : null;
-      cam = this.renderer.draw(view, s.mode === 'reveal' ? this.extra : null, s.mode === 'mri' ? this.extra : null, target);
+      cam = this.renderer.draw(display, s.mode === 'reveal' ? this.extra : null, s.mode === 'mri' ? this.extra : null, target, s.mode === 'jaw' ? this.extra : null);
     } catch {
       this.stills('Live 3D was interrupted. Choose a Blender view below.',poseName(s));
       return;
@@ -334,7 +339,7 @@ export class SkullStudio {
     this.guide = -1;
     const [yaw,pitch] = startPose(this.state.mode);
     this.tween(this.state);
-    this.state = {...this.state,yaw,pitch,zoom:1,pivot:-1,light:-36,x:0,y:-8};
+    this.state = {...this.state,yaw,pitch,zoom:1,pivot:-1,light:-36,x:0,y:-8,hinge:0,color:false};
     this.sync();
   }
 
@@ -405,6 +410,17 @@ export class SkullStudio {
       case 'flat':
         if (poseName(s) === 'crown' && s.zoom === 1) return this.reset();
         return this.pose('crown');
+      case 'families': s.color = !s.color; break;
+      case 'movejaw': {
+        const playing = this.sweep;
+        this.pause();
+        if (!playing) {
+          const to = s.hinge >= 14 ? 0 : 14;
+          if (reduced.matches) s.hinge = to;
+          else this.sweep = {time:performance.now(),from:s.hinge,to,duration:Math.max(520,Math.abs(to-s.hinge)*103)};
+        }
+        break;
+      }
       case 'outline': s.outline = !s.outline; break;
       case 'fade': {
         this.pause();

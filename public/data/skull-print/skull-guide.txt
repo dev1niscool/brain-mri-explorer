@@ -1,0 +1,124 @@
+THE CUTAWAY SKULL
+Print and assembly guide
+
+This educational display combines an MRI-estimated skull, a reinforced
+shell, a modeled jaw and illustrative teeth. Not for medical or dental use.
+The miniature brain is scaled to fit the display cavity. It does not show
+the anatomical relationship between the brain and the skull.
+
+The clearances were checked digitally. These settings are starting points.
+Fit depends on your printer, material and support removal.
+
+1  PARTS
+
+Use the same scale for every part, including the test pieces and the stand.
+
+  skull.stl    1    Upper shell with the upper teeth
+  jaw.stl      1    Separate jaw with the lower teeth
+  cap.stl      1    Removable lid
+  key.stl      2    Two identical loose alignment pins
+  insert.stl   1    Optional miniature brain, already sized to fit
+  fit.stl      1    Pin test coupon, set aside after testing
+
+Choose one stand to display the jaw with the shell. They rest on separate
+supports. The jaw does not attach to the skull.
+
+  y.stl        Open Y    Open frame, 148 x 162 mm footprint at 100%
+  gallery.stl  Gallery   Broad base, 148 x 168.8 mm at 100%
+                         Optional lettering prints with the Gallery stand.
+
+2  PRINTING
+
+Choose a single scale from 85% to 100%. Import in millimeters. If you
+already selected the scale when downloading, leave the slicer at 100%.
+Disable automatic resizing. Keep the supplied bed orientation.
+
+Check the usable bed. The shell is the largest part. Its dimensions in
+millimeters, width x depth x height, are approximately
+
+  100%    150.4 x 191.3 x 115.1     202 mm square bed with 5 mm margins
+   85%    127.8 x 162.6 x  97.8     173 mm square bed with 5 mm margins
+
+Allow extra space for supports, brims, clips and any excluded bed areas.
+
+Try the pins first
+
+Print fit.stl with its holes facing the bed. Print two upright copies of
+key.stl with a 4 mm brim. Let the pieces cool. Remove the brims and turn
+the coupon over. Try each pin in each hole. One hole is round and the
+other is slightly elongated. Both pins should slide in and lift out by
+hand. If a pin sticks, check for a flared first layer or debris. Adjust
+and repeat the test before printing the larger parts. Never force the fit.
+
+At 100%, a pin is 6 mm in diameter and 10.8 mm long. The narrowest
+nominal side clearance is 0.42 mm at 100% or about 0.36 mm at 85%.
+The coupon checks the local fit. Warping can still affect the lid.
+
+Starting settings for PLA filament
+
+  Nozzle and line width       0.4 mm
+  Layer height                0.16 mm, with a 0.20 mm first layer
+  Walls                       3
+  Top and bottom              5 layers each
+  Infill                      15%, lines
+  Removable supports          48 degrees from vertical, interface on
+  Support gaps                0.16 mm vertically, 0.70 mm horizontally
+  Brim                        4 mm on the jaw, miniature and both pins
+
+Use removable supports for the following four parts. Check that you
+can reach every support for removal, including those inside the shell.
+
+  skull.stl    Flat cut rim down, upper teeth pointing up
+  cap.stl      Flat cut rim down, dome up
+  jaw.stl      Chin down, lower teeth pointing up
+  insert.stl   Brainstem down
+
+Start without supports for the coupon, pins and flat-bottomed stands.
+Preview the layers around the pin sockets, stand cups, optional lettering,
+eye openings, fine folds and incisor tips. Details are most fragile at
+85%. Keep sockets clear. Remove supports in small sections after cooling.
+Avoid levering against teeth or the thin edges of the shell.
+
+3  ASSEMBLY
+
+1. Set the stand on a level surface. Face the short chin rest or the
+   Gallery lettering toward you. Lower the jaw around the tall middle
+   post. Place the chin in the front cup and the back of the jaw on
+   the two middle-height cups.
+
+2. Turn the shell upright. Lower it vertically. Rest the palate on the
+   center post and the back of the shell on the two tall rear posts.
+   The upper and lower teeth should remain apart.
+
+3. For the optional miniature, point the brainstem down and toward the
+   back of the head. Lower the miniature straight onto all four inner
+   rests. If it rocks, lift it out and check its orientation and the
+   rests for support material.
+
+4. Drop one pin into each rim socket. The round socket is at the front,
+   the slightly elongated one at the back. Align the lid over both pins.
+   Lower it evenly until the rims meet. If it catches, lift it off and
+   clear the holes. The lid rests by gravity. It does not lock.
+
+To take the display apart, lift the lid straight up with both hands.
+Collect both loose pins. Use the side recesses to lift the miniature
+straight up. Lift the upper shell before lifting the jaw.
+
+Carry pieces separately. Keep the small pins away from children.
+
+DENTAL MODEL CREDITS
+
+Sixteen original tooth models by the University of Dundee, School of
+Dentistry, are licensed under Creative Commons Attribution 4.0
+International (CC BY 4.0).
+
+The crowns were reoriented, resized, mirrored and fitted to an estimated
+arch. Original materials, roots and internal geometry were removed.
+The adaptation adds tapered attachment bases and simplifies the surfaces
+for printing. Credit does not imply endorsement.
+
+Original models and attribution
+https://dev1niscool.github.io/brain-mri-explorer/public/data/face/CREDITS.md
+
+License
+https://creativecommons.org/licenses/by/4.0/
